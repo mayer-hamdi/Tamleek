@@ -6,11 +6,22 @@ import org.json.JSONObject;
 import java.util.Iterator;
 public class ReminderReceiver extends BroadcastReceiver {
     public static void schedule(Context ctx,String key,String title,long when){
+        scheduleRule(ctx,key,title,when,0,0);
+    }
+    public static void scheduleRule(Context ctx,String key,String title,long when,int repeatDays,long until){
         SharedPreferences p=ctx.getSharedPreferences("meyer_reminders",Context.MODE_PRIVATE);
         try{ JSONObject o=new JSONObject(p.getString("all","{}"));
-            JSONObject r=new JSONObject(); r.put("title",title); r.put("when",when); o.put(key,r);
+            JSONObject r=new JSONObject(); r.put("title",title); r.put("when",when);
+            r.put("repeatDays",repeatDays); r.put("until",until); o.put(key,r);
             p.edit().putString("all",o.toString()).apply(); }catch(Exception ignored){}
         arm(ctx,key,title,when);
+    }
+    static long advance(long when,int repeatDays,long until){
+        if(repeatDays<=0) return 0;
+        long step=repeatDays*86400000L, next=when;
+        while(next<=System.currentTimeMillis()) next+=step;
+        if(until>0&&next>until) return 0;
+        return next;
     }
     public static void cancel(Context ctx,String key){
         SharedPreferences p=ctx.getSharedPreferences("meyer_reminders",Context.MODE_PRIVATE);
@@ -44,7 +55,14 @@ public class ReminderReceiver extends BroadcastReceiver {
             try{ JSONObject o=new JSONObject(p.getString("all","{}"));
                 Iterator<String> it=o.keys();
                 while(it.hasNext()){ String k=it.next(); JSONObject r=o.getJSONObject(k);
-                    arm(ctx,k,r.optString("title","مهمة"),r.optLong("when",0)); }
+                    long when=r.optLong("when",0);
+                    int rd=r.optInt("repeatDays",0); long until=r.optLong("until",0);
+                    if(when<=System.currentTimeMillis()&&rd>0){
+                        when=advance(when,rd,until);
+                        if(when>0){ r.put("when",when); o.put(k,r);
+                            p.edit().putString("all",o.toString()).apply(); }
+                    }
+                    if(when>0) arm(ctx,k,r.optString("title","مهمة"),when); }
             }catch(Exception ignored){}
             return;
         }
@@ -63,5 +81,20 @@ public class ReminderReceiver extends BroadcastReceiver {
         b.setSmallIcon(android.R.drawable.ic_lock_idle_lock).setContentTitle("Meyer Life ⏰")
          .setContentText(title).setContentIntent(pi).setAutoCancel(true);
         try{ nm.notify((int)(System.currentTimeMillis()%100000),b.build()); }catch(Exception ignored){}
+        // repeating reminder (like an alarm): arm the next occurrence
+        try{
+            String key=intent.getStringExtra("key");
+            SharedPreferences p=ctx.getSharedPreferences("meyer_reminders",Context.MODE_PRIVATE);
+            JSONObject o=new JSONObject(p.getString("all","{}"));
+            if(key!=null&&o.has(key)){
+                JSONObject r=o.getJSONObject(key);
+                int rd=r.optInt("repeatDays",0); long until=r.optLong("until",0);
+                long next=advance(r.optLong("when",0),rd,until);
+                if(next>0){ r.put("when",next); o.put(key,r);
+                    p.edit().putString("all",o.toString()).apply();
+                    arm(ctx,key,title,next);
+                }else if(rd>0){ o.remove(key); p.edit().putString("all",o.toString()).apply(); }
+            }
+        }catch(Exception ignored){}
     }
 }

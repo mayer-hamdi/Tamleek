@@ -27,7 +27,17 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setSupportZoom(false);
         webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new android.webkit.WebChromeClient());
+        webView.setWebChromeClient(new android.webkit.WebChromeClient(){
+            // Never show the ugly file:// system dialog: route JS dialogs to the in-app toast.
+            @Override public boolean onJsAlert(WebView v,String url,String message,android.webkit.JsResult result){
+                v.evaluateJavascript("window.showMsg&&showMsg("+org.json.JSONObject.quote(message)+")",null);
+                result.confirm(); return true; }
+            @Override public boolean onJsConfirm(WebView v,String url,String message,android.webkit.JsResult result){
+                v.evaluateJavascript("window.showMsg&&showMsg("+org.json.JSONObject.quote(message)+")",null);
+                result.cancel(); return true; }
+            @Override public boolean onJsPrompt(WebView v,String url,String message,String def,android.webkit.JsPromptResult result){
+                result.cancel(); return true; }
+        });
         webView.addJavascriptInterface(new Object(){
             @JavascriptInterface public void setTasks(String tasks){
                 getSharedPreferences("meyer_widget",Context.MODE_PRIVATE).edit().putString("tasks_json",tasks).apply();
@@ -43,6 +53,16 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void test(){ runOnUiThread(new Runnable(){public void run(){ sendTestNotification(); }}); }
             @JavascriptInterface public void setReminder(String key,String title,long when){ ReminderReceiver.schedule(MainActivity.this,key,title,when); }
             @JavascriptInterface public void cancelReminder(String key){ ReminderReceiver.cancel(MainActivity.this,key); }
+            @JavascriptInterface public void setReminderRule(String key,String title,long when,int repeatDays,long until){
+                ReminderReceiver.scheduleRule(MainActivity.this,key,title,when,repeatDays,until); }
+            @JavascriptInterface public void pickTime(final int hour,final int minute){
+                runOnUiThread(new Runnable(){public void run(){
+                    new android.app.TimePickerDialog(MainActivity.this,
+                        new android.app.TimePickerDialog.OnTimeSetListener(){
+                            public void onTimeSet(android.widget.TimePicker view,int h,int m){
+                                webView.evaluateJavascript("window.onReminderTimePicked&&onReminderTimePicked("+h+","+m+")",null);
+                            }},hour,minute,true).show();
+                }}); }
         },"MeyerNotify");
         if (android.os.Build.VERSION.SDK_INT>=33 &&
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)

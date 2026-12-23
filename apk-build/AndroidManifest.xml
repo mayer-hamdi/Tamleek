@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.meyer.unified"
-    android:versionCode="12"
-    android:versionName="2.1">
+    android:versionCode="14"
+    android:versionName="2.3">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -36,10 +36,6 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="com.meyer.unified.WIDGET_TOGGLE"/><action android:name="com.meyer.unified.WIDGET_CLICK"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_meyer_info"/>
         </receiver>
-    <service android:name=".WidgetService" android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS">
-            <intent-filter><action android:name="android.widget.RemoteViewsService"/></intent-filter>
-        </service>
     <service android:name=".SenderAccessibility" android:exported="true"
             android:label="Meyer Life Sender" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>

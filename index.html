@@ -45,6 +45,23 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
 .addgrid{display:grid;grid-template-columns:1fr;gap:2px;margin-top:12px}
 .addrow{display:flex;gap:8px;align-items:center}.addrow select{width:auto;flex:1}.addrow label{white-space:nowrap;font-size:14px}
 
+.modalwrap{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,6,9,.72)}
+.modalwrap.on{display:flex}
+.modal{width:100%;max-width:420px;background:#111820;border:1px solid #8EB4F0;border-radius:22px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.55);text-align:center}
+.modal h3{margin:0 0 6px;color:#8EB4F0;font-size:21px}
+.modal .mtask{color:#F0F4F8;line-height:1.7;margin:8px 0 4px;word-break:break-word}
+.modal .mtime{width:100%;background:#070B0E;border:1px solid #1A2634;border-radius:16px;color:#F0F4F8;font-family:inherit;font-size:38px;font-weight:800;padding:14px 10px;margin:14px 0 6px;cursor:pointer;direction:ltr}
+.modal .mtime:active{border-color:#8EB4F0}
+.modal input[type=time]{text-align:center;font-size:22px;font-weight:800;direction:ltr;color-scheme:dark}
+.modal .mrow{display:flex;gap:8px;margin-top:14px}
+.modal .mrow .btn{flex:1;margin:0;padding:13px 6px}
+.modal .mdel{width:100%;margin:10px 0 0;background:none;border:1px solid #3A2A2A;color:#E8A0A0;border-radius:12px;padding:11px;font-family:inherit;font-weight:700;cursor:pointer}
+.modal label{display:block;text-align:start;color:#9AAABB;font-size:13px;font-weight:700;margin:10px 0 0}
+.modal select,.modal input[type=date],.modal input[type=number]{margin:4px 0 0;color-scheme:dark}
+.modal .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal .msummary{color:#8EB4F0;font-weight:700;font-size:13px;margin-top:10px;line-height:1.7}
+#toast{position:fixed;left:16px;right:16px;bottom:96px;z-index:60;display:none;max-width:520px;margin:auto;background:#111820;border:1px solid #8EB4F0;color:#F0F4F8;border-radius:16px;padding:14px 16px;font-weight:700;line-height:1.7;box-shadow:0 14px 40px rgba(0,0,0,.5);text-align:center}
+#toast.on{display:block}
 </style></head><body>
 <header><h1>Meyer Life <span>· تمليك</span></h1><div class="sub">النظام الموحد — يومي · أهداف · أفكار · دروس وقراءة · داتا · سندر · ستوديو</div></header>
 <div id="subnav"></div>
@@ -145,10 +162,69 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
 <p class="dim">الجيم: سنة كاملة 12 شهر — تسجيل التمرين اليومي يندمج من قسم الجيم في المرحلة الجاية (Placeholder).</p>
 <button class="btn ghost" onclick="gymToday()">علّم تمرين النهاردة</button><div id="g_out" class="dim"></div></div></section>
 </main>
+<div id="remModal" class="modalwrap" onclick="if(event.target===this)closeReminder()">
+ <div class="modal" role="dialog" aria-modal="true" aria-label="تنبيه المهمة">
+  <h3>🔔 تنبيه المهمة</h3>
+  <div class="mtask" id="remTask"></div>
+  <div class="dim">دوس على الوقت واختار الساعة والدقيقة</div>
+  <button class="mtime" id="remTimeBtn" onclick="pickReminderTime()">07:30</button>
+  <input type="time" id="remTimeInput" style="display:none" onchange="remTimeChanged(this.value)">
+  <label>التكرار</label>
+  <select id="remRepeat" onchange="remRepeatChanged()">
+   <option value="none">مرة واحدة بس</option>
+   <option value="daily">كل يوم</option>
+   <option value="weekly">كل أسبوع</option>
+   <option value="custom">كل كام يوم…</option>
+  </select>
+  <div id="remIntervalRow" style="display:none"><label>كل كام يوم؟</label>
+  <input type="number" id="remInterval" min="2" max="365" value="3" oninput="remSummary()"></div>
+  <div class="mgrid">
+   <div><label>من تاريخ</label><input type="date" id="remFrom" onchange="remSummary()"></div>
+   <div><label>لحد تاريخ (فاضي = من غير نهاية)</label><input type="date" id="remTo" onchange="remSummary()"></div>
+  </div>
+  <div class="msummary" id="remSummary"></div>
+
+  <div class="mrow">
+   <button class="btn" onclick="saveReminder()">احفظ التنبيه</button>
+   <button class="btn ghost" onclick="closeReminder()">إلغاء</button>
+  </div>
+  <button class="mdel" id="remDelete" onclick="deleteReminder()" style="display:none">احذف التنبيه</button>
+ </div>
+</div>
+<div id="taskModal" class="modalwrap" onclick="if(event.target===this)closeTaskRepeat()">
+ <div class="modal" role="dialog" aria-modal="true" aria-label="تكرار المهمة">
+  <h3>🔁 تكرار المهمة</h3>
+  <div class="mtask" id="taskRepName"></div>
+  <label>التكرار</label>
+  <select id="taskRepeat" onchange="taskRepeatChanged()">
+   <option value="none">مش بتتكرر (مرة واحدة)</option>
+   <option value="daily">كل يوم</option>
+   <option value="weekly">كل أسبوع</option>
+   <option value="custom">كل كام يوم…</option>
+  </select>
+  <div id="taskIntervalRow" style="display:none"><label>كل كام يوم؟</label>
+  <input type="number" id="taskInterval" min="2" max="365" value="3" oninput="taskSummary()"></div>
+  <div class="mgrid">
+   <div><label>من تاريخ</label><input type="date" id="taskFrom" onchange="taskSummary()"></div>
+   <div><label>لحد تاريخ (فاضي = من غير نهاية)</label><input type="date" id="taskTo" onchange="taskSummary()"></div>
+  </div>
+  <div class="msummary" id="taskSummary"></div>
+  <div class="mrow">
+   <button class="btn" onclick="saveTaskRepeat()">احفظ التكرار</button>
+   <button class="btn ghost" onclick="closeTaskRepeat()">إلغاء</button>
+  </div>
+  <button class="mdel" id="taskRepDelete" onclick="deleteTaskRepeat()" style="display:none">شيل التكرار</button>
+ </div>
+</div>
+<div id="toast" role="status"></div>
 <nav id="bottomnav"></nav>
 <script src="lessons-data.js"></script><script src="studio-pdf.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+let toastTimer=null;
+function showMsg(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('on');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),4200)}
+window.showMsg=showMsg;
 // Structure like big Meyer app: bottom main tabs, divisions inside each tab. Identity unchanged.
 const MAIN=[['notebook','النوت بوك','▦'],['lessons','الدروس','☰'],['sender','تمليك سندر','➤'],['studio','الستوديو','▧'],['data','الداتا','▤'],['settings','الإعدادات','⚙']];
 const SUB={notebook:[['daily','يومي'],['week','الأسبوع'],['month','الشهر'],['quarter','الكوارتر'],['year','السنة'],['goals','الأهداف'],['ideas','الأفكار']],
@@ -305,7 +381,7 @@ function currentTasks(date){
  ensureRollover();
  const fixed=fixedTasks(date), st=dayState(date);
  const yest=new Date(date);yest.setDate(yest.getDate()-1);
- const rec=recurring.filter(r=>!r.from||iso(date)>=r.from).map(r=>({id:r.id,cat:SECNAME[r.sec]||'أخرى',sec:r.sec,text:r.text,section:'daily',custom:true,repeat:true,
+ const rec=recurring.filter(r=>occursOn(r,date)).map(r=>({id:r.id,cat:SECNAME[r.sec]||'أخرى',sec:r.sec,text:r.text,section:'daily',custom:true,repeat:true,rule:r,
   carried:!!r.from&&r.from<iso(date)&&!(dailyStore[iso(yest)]&&dailyStore[iso(yest)].done[r.id])}));
  // custom tasks added on earlier days and still unfinished carry over, same task, until done
  const carriedCustom=[];
@@ -339,50 +415,168 @@ function drawDaily(){
   return `<div class="sec-head"><b>${name}</b><span class="badge">${gd}/${g.length}</span></div>`+
   g.map(([t,i])=>`<div class="task ${t.done?'done':''}" data-id="${t.id}" data-idx="${i}">
   <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')">
-  <label style="flex:1;cursor:pointer" onclick="openTask('${t.id}')">${esc(t.text)}${t.repeat?' <span class="badge">🔁 كل يوم</span>':''}${t.carried&&!t.done?' <span class="badge">↩ مترحلة</span>':''}</label>
-  ${t.custom?`<button class="btn ghost mini rep ${t.repeat?'on':''}" title="تتكرر كل يوم" onclick="toggleRepeat('${t.id}')">🔁</button>
+  <label style="flex:1;cursor:pointer" onclick="openTask('${t.id}')">${esc(t.text)}${t.repeat?' <span class="badge">🔁 '+repeatLabel(t.rule)+'</span>':''}${t.carried&&!t.done?' <span class="badge">↩ مترحلة</span>':''}</label>
+  ${t.custom?`<button class="btn ghost mini rep ${t.repeat?'on':''}" title="تكرار المهمة" onclick="openTaskRepeat('${t.id}')">🔁</button>
   <button class="btn ghost mini" onclick="delTask('${t.id}')">✕</button>`:''}
-  <button class="btn ghost mini ${remTime(t.id)?'rep on':''}" title="تنبيه" onclick="setReminder('${t.id}')">${remTime(t.id)?'🔔 '+remTime(t.id):'🔔'}</button>
+  <button class="btn ghost mini ${remTime(t.id)?'rep on':''}" title="تنبيه" onclick="setReminder('${t.id}')">${remTime(t.id)?'🔔 '+remTime(t.id)+(remRule(t.id)&&remRule(t.id).repeat!=='none'?' 🔁':''):'🔔'}</button>
  </div>`).join('')}).join('');
  bindDrag();
  pushWidget();
 }
 function syncLessonDone(id,done,dateIso){try{const t=fixedTasks(parseIso(dateIso)).find(x=>x.id===id);
  if(t&&t.track){if(done)lessonDone[t.track+':'+t.n]=dateIso;else delete lessonDone[t.track+':'+t.n];saveLessonDone()}}catch(e){}}
-function toggleTask(id){if(viewDate>today0()){alert('ده يوم جاي للمعاينة، التعليم لما ييجي اليوم نفسه.');drawDaily();return}
+function toggleTask(id){if(viewDate>today0()){showMsg('ده يوم جاي للمعاينة، التعليم لما ييجي اليوم نفسه.');drawDaily();return}
  const st=dayState(viewDate);st.done[id]=!st.done[id];saveDaily();logDone(id,iso(viewDate),st.done[id]);syncLessonDone(id,st.done[id],iso(viewDate));
  drawDaily();if(window.drawTodaySync)drawTodaySync();if(window.drawLessons)drawLessons()}
 let reminders=JSON.parse(localStorage.getItem('ml_reminders')||'{}');
+let remRules=JSON.parse(localStorage.getItem('ml_reminder_rules')||'{}');
+function saveRemRules(){localStorage.setItem('ml_reminder_rules',JSON.stringify(remRules))}
 function remKey(id){return iso(viewDate)+':'+id}
-function remTime(id){return reminders[remKey(id)]||''}
+function remRule(id){return remRules[id]||null}
+function intervalOf(rule){if(!rule)return 0;
+ if(rule.repeat==='daily')return 1; if(rule.repeat==='weekly')return 7;
+ if(rule.repeat==='custom')return Math.max(2,+rule.interval||2); return 0}
+function occursOn(rule,date){ // rule: {from,to,repeat,interval}
+ if(!rule)return false; const d=iso(date);
+ if(rule.from&&d<rule.from)return false;
+ if(rule.to&&d>rule.to)return false;
+ const iv=intervalOf(rule); if(!iv)return !rule.from||d===rule.from;
+ if(!rule.from)return true;
+ const diff=Math.round((parseIso(d)-parseIso(rule.from))/864e5);
+ return diff>=0&&diff%iv===0}
+function repeatLabel(rule){if(!rule||!rule.repeat||rule.repeat==='none')return 'مرة واحدة';
+ if(rule.repeat==='daily')return 'كل يوم'; if(rule.repeat==='weekly')return 'كل أسبوع';
+ return 'كل '+intervalOf(rule)+' أيام'}
+function ruleSummary(rule,time){let x=repeatLabel(rule);
+ if(time)x+=' الساعة '+time;
+ if(rule.from)x+=' · من '+rule.from;
+ x+=rule.to?(' لحد '+rule.to):(rule.repeat&&rule.repeat!=='none'?' · من غير نهاية':'');
+ return x}
+function remTime(id){const r=remRule(id);
+ if(r)return occursOn(r,viewDate)?r.time:'';
+ return reminders[remKey(id)]||''}
+function nextReminderAt(rule){ // next datetime > now matching rule, or null
+ const parts=rule.time.split(':').map(Number);
+ let d=rule.from?parseIso(rule.from):today0();
+ const now=new Date(), iv=intervalOf(rule);
+ for(let i=0;i<4000;i++){const when=new Date(d);when.setHours(parts[0],parts[1],0,0);
+  if(rule.to&&iso(d)>rule.to)return null;
+  if(when>now)return when;
+  if(!iv)return null;
+  d=new Date(d);d.setDate(d.getDate()+iv)}
+ return null}
+function armReminder(id){const r=remRule(id);if(!r)return;
+ const when=nextReminderAt(r);
+ if(window.MeyerNotify&&MeyerNotify.cancelReminder)MeyerNotify.cancelReminder('rule:'+id);
+ if(!when||!window.MeyerNotify)return;
+ const until=r.to?parseIso(r.to).getTime()+864e5-1:0;
+ if(MeyerNotify.setReminderRule)MeyerNotify.setReminderRule('rule:'+id,r.text,when.getTime(),intervalOf(r),until);
+ else if(MeyerNotify.setReminder)MeyerNotify.setReminder('rule:'+id,r.text,when.getTime())}
+let remEdit=null;
+function fmtTime(h,m){return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
 function setReminder(id){const t=currentTasks(viewDate).find(x=>x.id===id);if(!t)return;
- const cur=remTime(id);
- const v=prompt('وقت التنبيه لمهمة: '+t.text+'\nاكتب الوقت بصيغة 24 ساعة مثال 07:30 — وسيبه فاضي عشان تلغي التنبيه',cur||'');
- if(v===null)return;
- const key=remKey(id);
- if(!v.trim()){delete reminders[key];localStorage.setItem('ml_reminders',JSON.stringify(reminders));
-  if(window.MeyerNotify&&MeyerNotify.cancelReminder)MeyerNotify.cancelReminder(key);
-  drawDaily();return}
- const m=v.trim().match(/^(\d{1,2}):(\d{2})$/);
- if(!m||+m[1]>23||+m[2]>59){alert('اكتب الوقت بصيغة صح، مثال 07:30 أو 21:00');return}
- const time=String(+m[1]).padStart(2,'0')+':'+m[2];
- reminders[key]=time;localStorage.setItem('ml_reminders',JSON.stringify(reminders));
- const when=new Date(viewDate);when.setHours(+m[1],+m[2],0,0);
- if(window.MeyerNotify&&MeyerNotify.setReminder)MeyerNotify.setReminder(key,t.text,when.getTime());
- else alert('التنبيه اتحفظ، وبيشتغل من جوه تطبيق Meyer Life.');
- drawDaily()}
+ const r=remRule(id), legacy=reminders[remKey(id)]||'';
+ let time=r?r.time:legacy;
+ if(!time){const d=new Date();d.setMinutes(0);d.setHours(d.getHours()+1);time=fmtTime(d.getHours(),0)}
+ remEdit={id:id,text:t.text,key:remKey(id),time:time,had:!!(r||legacy)};
+ $('remTask').textContent=t.text;
+ $('remTimeBtn').textContent=time; $('remTimeInput').value=time;
+ $('remRepeat').value=r?(r.repeat||'none'):'none';
+ $('remInterval').value=r&&r.interval?r.interval:3;
+ $('remFrom').value=r&&r.from?r.from:iso(viewDate);
+ $('remTo').value=r&&r.to?r.to:'';
+ $('remDelete').style.display=remEdit.had?'block':'none';
+ remRepeatChanged();
+ $('remModal').classList.add('on')}
+function remRuleFromForm(){return{repeat:$('remRepeat').value,
+ interval:Math.max(2,+$('remInterval').value||2),
+ from:$('remFrom').value||iso(viewDate),to:$('remTo').value||''}}
+function remRepeatChanged(){$('remIntervalRow').style.display=$('remRepeat').value==='custom'?'block':'none';remSummary()}
+function remSummary(){if(!remEdit)return;
+ $('remSummary').textContent=ruleSummary(remRuleFromForm(),remEdit.time)}
+function closeReminder(){$('remModal').classList.remove('on');remEdit=null}
+function remTimeChanged(v){if(!remEdit||!v)return;remEdit.time=v;$('remTimeBtn').textContent=v;remSummary()}
+window.onReminderTimePicked=function(h,m){if(!remEdit)return;remEdit.time=fmtTime(h,m);
+ $('remTimeBtn').textContent=remEdit.time;$('remTimeInput').value=remEdit.time;remSummary()};
+function pickReminderTime(){if(!remEdit)return;
+ const parts=remEdit.time.split(':').map(Number);
+ if(window.MeyerNotify&&MeyerNotify.pickTime){MeyerNotify.pickTime(parts[0],parts[1])}
+ else{const inp=$('remTimeInput');inp.style.display='block';inp.focus();
+  if(inp.showPicker)try{inp.showPicker()}catch(e){}}}
+function saveReminder(){if(!remEdit)return;
+ const m=String(remEdit.time||'').match(/^(\d{1,2}):(\d{2})$/);
+ if(!m||+m[1]>23||+m[2]>59){showMsg('اختار وقت صح الأول');return}
+ const rule=remRuleFromForm();
+ if(rule.to&&rule.to<rule.from){showMsg('تاريخ النهاية قبل تاريخ البداية');return}
+ rule.time=fmtTime(+m[1],+m[2]); rule.text=remEdit.text;
+ if(!nextReminderAt(rule)){showMsg('الوقت ده عدى أو بره فترة التكرار، اختار وقت جاي');return}
+ remRules[remEdit.id]=rule; saveRemRules();
+ delete reminders[remEdit.key];localStorage.setItem('ml_reminders',JSON.stringify(reminders));
+ armReminder(remEdit.id);
+ const msg='اتحفظ التنبيه: '+ruleSummary(rule,rule.time)+' 🔔';
+ closeReminder();drawDaily();showMsg(msg)}
+function deleteReminder(){if(!remEdit)return;
+ delete remRules[remEdit.id]; saveRemRules();
+ delete reminders[remEdit.key];localStorage.setItem('ml_reminders',JSON.stringify(reminders));
+ if(window.MeyerNotify&&MeyerNotify.cancelReminder){
+  MeyerNotify.cancelReminder('rule:'+remEdit.id);MeyerNotify.cancelReminder(remEdit.key)}
+ closeReminder();drawDaily();showMsg('اتحذف التنبيه')}
+// re-arm repeating reminders on open (survives reinstall/boot gaps)
+setTimeout(()=>{try{Object.keys(remRules).forEach(armReminder)}catch(e){}},600);
+// ===== Task repeat settings (same controls, designed modal) =====
+let taskRepEdit=null;
+function openTaskRepeat(id){const t=currentTasks(viewDate).find(x=>x.id===id);if(!t)return;
+ const r=recurring.find(x=>x.id===id);
+ taskRepEdit={id:id,text:t.text,sec:t.sec||secOf(t),had:!!r};
+ $('taskRepName').textContent=t.text;
+ $('taskRepeat').value=r?(r.repeat||'daily'):'none';
+ $('taskInterval').value=r&&r.interval?r.interval:3;
+ $('taskFrom').value=r&&r.from?r.from:iso(viewDate);
+ $('taskTo').value=r&&r.to?r.to:'';
+ $('taskRepDelete').style.display=r?'block':'none';
+ taskRepeatChanged();
+ $('taskModal').classList.add('on')}
+function taskRuleFromForm(){return{repeat:$('taskRepeat').value,
+ interval:Math.max(2,+$('taskInterval').value||2),
+ from:$('taskFrom').value||iso(viewDate),to:$('taskTo').value||''}}
+function taskRepeatChanged(){$('taskIntervalRow').style.display=$('taskRepeat').value==='custom'?'block':'none';taskSummary()}
+function taskSummary(){if(!taskRepEdit)return;
+ $('taskSummary').textContent=ruleSummary(taskRuleFromForm(),'')}
+function closeTaskRepeat(){$('taskModal').classList.remove('on');taskRepEdit=null}
+function saveTaskRepeat(){if(!taskRepEdit)return;
+ const rule=taskRuleFromForm(), id=taskRepEdit.id;
+ if(rule.to&&rule.to<rule.from){showMsg('تاريخ النهاية قبل تاريخ البداية');return}
+ const st=dayState(viewDate);
+ // remove from wherever it lives now
+ recurring=recurring.filter(r=>r.id!==id);
+ st.custom=st.custom.filter(c=>c.id!==id);
+ if(rule.repeat==='none'){
+  // one-off on the from date
+  const target=dayState(parseIso(rule.from));
+  if(!target.custom.some(c=>c.id===id))target.custom.push({id:id,text:taskRepEdit.text,sec:taskRepEdit.sec});
+ }else{
+  recurring.push({id:id,text:taskRepEdit.text,sec:taskRepEdit.sec,
+   repeat:rule.repeat,interval:rule.interval,from:rule.from,to:rule.to});
+ }
+ saveRecurring();saveDaily();
+ const msg='اتحفظ تكرار المهمة: '+ruleSummary(rule,'')+' 🔁';
+ closeTaskRepeat();drawDaily();showMsg(msg)}
+function deleteTaskRepeat(){if(!taskRepEdit)return;
+ $('taskRepeat').value='none';$('taskFrom').value=iso(viewDate);$('taskTo').value='';
+ saveTaskRepeat()}
 function moveTask(i,dir){const list=currentTasks(viewDate),j=i+dir;if(j<0||j>=list.length)return;
  const ids=list.map(t=>t.id);[ids[i],ids[j]]=[ids[j],ids[i]];
  dayState(viewDate).order=ids;saveDaily();drawDaily()}
 function addTask(){const v=$('newtask').value.trim();if(!v)return;
  const sec=$('newsec').value||'other', rep=$('newrepeat').checked, id='c'+Date.now();
- if(rep){recurring.push({id,text:v,sec,from:iso(viewDate)});saveRecurring()}
+ if(rep){recurring.push({id,text:v,sec,repeat:'daily',interval:1,from:iso(viewDate),to:''});saveRecurring()}
  else{const st=dayState(viewDate);st.custom.push({id,text:v,sec});
   if(st.order)st.order.push(id);}
  $('newtask').value='';$('newrepeat').checked=false;saveDaily();drawDaily()}
 function delTask(id){const st=dayState(viewDate);
  st.custom=st.custom.filter(c=>c.id!==id);
  recurring=recurring.filter(r=>r.id!==id);saveRecurring();
+ if(typeof remRules!=='undefined'&&remRules[id]){delete remRules[id];saveRemRules();if(window.MeyerNotify&&MeyerNotify.cancelReminder)MeyerNotify.cancelReminder('rule:'+id)}
  if(st.order)st.order=st.order.filter(x=>x!==id);delete st.done[id];saveDaily();drawDaily()}
 function toggleRepeat(id){const st=dayState(viewDate);
  const ri=recurring.findIndex(r=>r.id===id);
@@ -413,11 +607,11 @@ function bindDrag(){document.querySelectorAll('#tasks .task').forEach(el=>{
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
 })}
 function testNotif(){try{
- if(window.MeyerNotify){window.MeyerNotify.test();alert('اتبعت تنبيه تجريبي، شوف شريط الإشعارات. لو ما ظهرش، فعّل إشعارات Meyer Life من إعدادات الموبايل.')}
+ if(window.MeyerNotify){window.MeyerNotify.test();showMsg('اتبعت تنبيه تجريبي، شوف شريط الإشعارات. لو ما ظهرش، فعّل إشعارات Meyer Life من إعدادات الموبايل.')}
  else if('Notification' in window){Notification.requestPermission().then(p=>{
    if(p==='granted')new Notification('Meyer Life',{body:'ده تنبيه تجريبي، الإشعارات شغالة ✅'});
-   else alert('الإشعارات مش مفعلة، فعّلها من إعدادات المتصفح/الموبايل.')})}
- else alert('الإشعارات مش مدعومة هنا، جرّب من التطبيق نفسه.')}catch(e){alert('حصلت مشكلة في التنبيه: '+e)}}
+   else showMsg('الإشعارات مش مفعلة، فعّلها من إعدادات المتصفح/الموبايل.')})}
+ else showMsg('الإشعارات مش مدعومة هنا، جرّب من التطبيق نفسه.')}catch(e){showMsg('حصلت مشكلة في التنبيه: '+e)}}
 function moveDate(n){viewDate.setDate(viewDate.getDate()+n);if(viewDate<today0())viewDate=today0();drawDaily()}
 function pickDate(v){if(v){viewDate=parseIso(v);if(viewDate<today0())viewDate=today0();drawDaily()}}
 function goToday(){viewDate=today0();drawDaily()}
@@ -442,7 +636,7 @@ function isLessonDone(track,n){const a=assignedFor(track,n);
  if(a)return !!dayState(viewDate).done[a.id];
  return !!lessonDone[track+':'+n]}
 function toggleLesson(track,n){const a=assignedFor(track,n);
- if(a&&viewDate>today0()){alert('ده يوم جاي للمعاينة، التعليم لما ييجي اليوم نفسه.');return}
+ if(a&&viewDate>today0()){showMsg('ده يوم جاي للمعاينة، التعليم لما ييجي اليوم نفسه.');return}
  if(a){const st=dayState(viewDate);st.done[a.id]=!st.done[a.id];logDone(a.id,iso(viewDate),st.done[a.id]);
   if(st.done[a.id])lessonDone[track+':'+n]=iso(viewDate);else delete lessonDone[track+':'+n];
   saveDaily();saveLessonDone();drawDaily()}
@@ -617,9 +811,9 @@ function loadLeads(){if(!window.MeyerSender)return;
 function setWa(){localStorage.setItem('mu_wa',$('swa').value);
  if(window.MeyerSender&&MeyerSender.setWa)showSender(JSON.parse(MeyerSender.setWa($('swa').value)))}
 function manualSend(num){setWa();if(window.MeyerSender)MeyerSender.manual(num,$('smsg').value||'')}
-function queueTier(){if(!window.MeyerSender||!$('stier').value){alert('استورد ملف الداتا الأول من تاب الداتا، وبعدها اختار التير.');openSection('data');return}
+function queueTier(){if(!window.MeyerSender||!$('stier').value){showMsg('استورد ملف الداتا الأول من تاب الداتا، وبعدها اختار التير.');openSection('data');return}
  const st=JSON.parse(MeyerSender.queueTier($('stier').value,+$('slimit').value||50));showSender(st)}
-function startSender(){if(!window.MeyerSender)return;if(!$('smsg').value.trim()){alert('اكتب الرسالة الأول');return}
+function startSender(){if(!window.MeyerSender)return;if(!$('smsg').value.trim()){showMsg('اكتب الرسالة الأول');return}
  setWa();MeyerSender.start($('smsg').value,+$('scap').value||50,+$('sdelay').value||20);setTimeout(refreshSender,800)}
 function stopSender(){if(window.MeyerSender)MeyerSender.stop();refreshSender()}
 function showSender(st){$('sstat').textContent=st.running?'الإرسال شغال':'الإرسال واقف';

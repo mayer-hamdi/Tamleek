@@ -27,6 +27,17 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setSupportZoom(false);
         webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new android.webkit.WebChromeClient(){
+            // Never show the ugly file:// system dialog: route JS dialogs to the in-app toast.
+            @Override public boolean onJsAlert(WebView v,String url,String message,android.webkit.JsResult result){
+                v.evaluateJavascript("window.showMsg&&showMsg("+org.json.JSONObject.quote(message)+")",null);
+                result.confirm(); return true; }
+            @Override public boolean onJsConfirm(WebView v,String url,String message,android.webkit.JsResult result){
+                v.evaluateJavascript("window.showMsg&&showMsg("+org.json.JSONObject.quote(message)+")",null);
+                result.cancel(); return true; }
+            @Override public boolean onJsPrompt(WebView v,String url,String message,String def,android.webkit.JsPromptResult result){
+                result.cancel(); return true; }
+        });
         webView.addJavascriptInterface(new Object(){
             @JavascriptInterface public void setTasks(String tasks){
                 getSharedPreferences("meyer_widget",Context.MODE_PRIVATE).edit().putString("tasks_json",tasks).apply();
@@ -40,15 +51,30 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new SenderBridge(),"MeyerSender");
         webView.addJavascriptInterface(new Object(){
             @JavascriptInterface public void test(){ runOnUiThread(new Runnable(){public void run(){ sendTestNotification(); }}); }
+            @JavascriptInterface public void setReminder(String key,String title,long when){ ReminderReceiver.schedule(MainActivity.this,key,title,when); }
+            @JavascriptInterface public void cancelReminder(String key){ ReminderReceiver.cancel(MainActivity.this,key); }
+            @JavascriptInterface public void setReminderRule(String key,String title,long when,int repeatDays,long until){
+                ReminderReceiver.scheduleRule(MainActivity.this,key,title,when,repeatDays,until); }
+            @JavascriptInterface public void pickTime(final int hour,final int minute){
+                runOnUiThread(new Runnable(){public void run(){
+                    new android.app.TimePickerDialog(MainActivity.this,
+                        new android.app.TimePickerDialog.OnTimeSetListener(){
+                            public void onTimeSet(android.widget.TimePicker view,int h,int m){
+                                webView.evaluateJavascript("window.onReminderTimePicked&&onReminderTimePicked("+h+","+m+")",null);
+                            }},hour,minute,true).show();
+                }}); }
         },"MeyerNotify");
         if (android.os.Build.VERSION.SDK_INT>=33 &&
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},77);
         setContentView(webView);
         final String section=getIntent()!=null?getIntent().getStringExtra("section"):null;
+        final String taskId=getIntent()!=null?getIntent().getStringExtra("taskId"):null;
+        final String taskDate=getIntent()!=null?getIntent().getStringExtra("date"):null;
         webView.setWebViewClient(new WebViewClient(){
             @Override public void onPageFinished(WebView view,String url){
-                if(section!=null) view.evaluateJavascript("window.openSection&&openSection('"+section+"')",null);
+                if(taskId!=null&&!taskId.isEmpty()) view.evaluateJavascript("window.openTaskById&&openTaskById('"+taskId+"','"+(taskDate==null?"":taskDate)+"')",null);
+                else if(section!=null) view.evaluateJavascript("window.openSection&&openSection('"+section+"')",null);
             }
         });
         if (savedInstanceState != null && section==null) {
@@ -61,7 +87,11 @@ public class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent); setIntent(intent);
         String section=intent!=null?intent.getStringExtra("section"):null;
-        if(webView!=null && section!=null)
+        String taskId=intent!=null?intent.getStringExtra("taskId"):null;
+        String taskDate=intent!=null?intent.getStringExtra("date"):null;
+        if(webView!=null && taskId!=null && !taskId.isEmpty())
+            webView.evaluateJavascript("window.openTaskById&&openTaskById('"+taskId+"','"+(taskDate==null?"":taskDate)+"')",null);
+        else if(webView!=null && section!=null)
             webView.evaluateJavascript("window.openSection&&openSection('"+section+"')",null);
     }
     @Override
@@ -94,7 +124,7 @@ public class MainActivity extends Activity {
         android.app.Notification.Builder b=android.os.Build.VERSION.SDK_INT>=26
             ? new android.app.Notification.Builder(this,"meyer_life")
             : new android.app.Notification.Builder(this);
-        b.setSmallIcon(android.R.drawable.ic_dialog_info)
+        b.setSmallIcon(android.R.drawable.ic_lock_idle_lock)
          .setContentTitle("Meyer Life")
          .setContentText("ده تنبيه تجريبي، الإشعارات شغالة ✅")
          .setContentIntent(pi).setAutoCancel(true);
