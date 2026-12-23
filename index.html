@@ -7,10 +7,15 @@
 *{box-sizing:border-box}body{margin:0;background:#070B0E;color:#F0F4F8;font-family:Cairo,system-ui,sans-serif}
 header{padding:18px 16px 8px}h1{margin:0;font-size:26px}h1 span{color:#8EB4F0}
 .sub{color:#9AAABB;font-size:13px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;position:sticky;top:0;background:#070B0E;z-index:5}
-nav button{background:#111820;color:#F0F4F8;border:1px solid #1A2634;border-radius:14px;padding:10px 16px;font-family:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
-nav button.on{border-color:#8EB4F0;color:#8EB4F0}
-main{padding:4px 16px 40px;max-width:760px;margin:auto}
+#subnav{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;position:sticky;top:0;background:#070B0E;z-index:5}
+#subnav:empty{display:none}
+#subnav button{background:#111820;color:#F0F4F8;border:1px solid #1A2634;border-radius:14px;padding:9px 15px;font-family:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
+#subnav button.on{border-color:#8EB4F0;color:#8EB4F0}
+#bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:#0B1219;border-top:1px solid #1A2634;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#bottomnav button{flex:1;background:none;border:0;color:#9AAABB;font-family:inherit;font-weight:700;font-size:12px;padding:6px 2px;cursor:pointer;border-radius:12px}
+#bottomnav button .ic{display:block;font-size:19px;line-height:1.2}
+#bottomnav button.on{color:#8EB4F0;background:#111820}
+main{padding:4px 16px 110px;max-width:760px;margin:auto}
 section{display:none}section.on{display:block}
 .card{background:#111820;border:1px solid #1A2634;border-radius:18px;padding:16px;margin:12px 0}
 .card h2{margin:0 0 8px;font-size:19px;color:#8EB4F0}
@@ -41,7 +46,7 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
 
 </style></head><body>
 <header><h1>Meyer Life <span>· تمليك</span></h1><div class="sub">النظام الموحد — يومي · أهداف · أفكار · دروس وقراءة · داتا · سندر · ستوديو</div></header>
-<nav id="nav"></nav>
+<div id="subnav"></div>
 <main>
 <section id="daily">
  <div class="card"><h2>يومي</h2><div id="dayinfo" class="dim"></div>
@@ -132,19 +137,30 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
 <label class="dim">المساحة م²</label><input id="c_area" type="number" value="150">
 <label class="dim">المقدم المدفوع كاش</label><input id="c_cash" type="number" value="1000000">
 <button class="btn" onclick="calcAll()">احسب</button><div id="c_out"></div></div></section>
-<section id="more"><div class="card"><h2>باقي أقسام ماير</h2><div id="morelist"></div></div>
+<section id="settings"><div class="card"><h2>الإعدادات وباقي أقسام ماير</h2><div id="morelist"></div></div>
 <div class="card"><h2>الميزانية والجيم</h2>
 <label class="dim">صرفت كام النهاردة؟</label><input id="b_today" type="number"><button class="btn ghost" onclick="saveBudget()">سجل مصروف</button><div id="b_out" class="dim"></div>
 <p class="dim">الجيم: سنة كاملة 12 شهر — تسجيل التمرين اليومي يندمج من قسم الجيم في المرحلة الجاية (Placeholder).</p>
 <button class="btn ghost" onclick="gymToday()">علّم تمرين النهاردة</button><div id="g_out" class="dim"></div></div></section>
 </main>
+<nav id="bottomnav"></nav>
 <script src="lessons-data.js"></script><script src="studio-pdf.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const tabs=[['daily','يومي'],['goals','الأهداف'],['ideas','الأفكار'],['week','الأسبوع'],['month','الشهر'],['quarter','الكوارتر'],['year','السنة'],['learn','الدروس والقراءة'],['lessons','كل الدروس'],['data','تمليك داتا'],['sender','واتساب سندر'],['studio','تمليك ستوديو'],['calc','الحاسبات'],['more','باقي الأقسام']];
-tabs.forEach(([id,t],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(id,b);if(!i)b.className='on';$('nav').appendChild(b)});
-function show(id,b){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b))}
-window.openSection=function(id){const i=tabs.findIndex(t=>t[0]===id);if(i<0)return;show(id,document.querySelectorAll('nav button')[i]);window.scrollTo(0,0)}
+// Structure like big Meyer app: bottom main tabs, divisions inside each tab. Identity unchanged.
+const MAIN=[['notebook','النوت بوك','▦'],['lessons','الدروس','☰'],['sender','تمليك سندر','➤'],['studio','الستوديو','▧'],['data','الداتا','▤'],['settings','الإعدادات','⚙']];
+const SUB={notebook:[['daily','يومي'],['week','الأسبوع'],['month','الشهر'],['quarter','الكوارتر'],['year','السنة'],['goals','الأهداف'],['ideas','الأفكار']],
+lessons:[['learn','القراءة'],['track:sales','سيلز'],['track:invest','استثمار'],['track:branded','براندات'],['track:talk','كلام'],['calc','كالكوليتر']]};
+const GROUP={daily:'notebook',week:'notebook',month:'notebook',quarter:'notebook',year:'notebook',goals:'notebook',ideas:'notebook',learn:'lessons',lessons:'lessons',calc:'lessons',sender:'sender',studio:'studio',data:'data',settings:'settings',more:'settings'};
+let curMain='notebook',curSub='daily';
+MAIN.forEach(([id,t,ic])=>{const b=document.createElement('button');b.dataset.main=id;b.innerHTML='<span class="ic">'+ic+'</span>'+t;b.onclick=()=>openMain(id);$('bottomnav').appendChild(b)});
+function drawSub(){const box=$('subnav');box.innerHTML='';(SUB[curMain]||[]).forEach(([id,t])=>{const b=document.createElement('button');b.textContent=t;const active=id===curSub||(id.startsWith('track:')&&curSub==='lessons'&&$('ltrack').value===id.slice(6));if(active)b.className='on';b.onclick=()=>openSub(id);box.appendChild(b)})}
+function renderNav(){document.querySelectorAll('#bottomnav button').forEach(x=>x.classList.toggle('on',x.dataset.main===curMain));drawSub()}
+function showSection(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));renderNav();window.scrollTo(0,0)}
+function openMain(id){curMain=id;const subs=SUB[id];if(subs){openSub(subs[0][0])}else{curSub=id;showSection(id)}}
+function openSub(id){if(id.startsWith('track:')){curSub='lessons';const tr=id.slice(6);if($('ltrack')){$('ltrack').value=tr;if(window.drawLessons)drawLessons()}showSection('lessons')}else{curSub=id;showSection(id)}}
+window.openSection=function(id){const g=GROUP[id];if(!g)return;curMain=g;curSub=id==='more'?'settings':id;showSection(curSub)};
+renderNav();
 $('daily').classList.add('on');
 
 // ===== Meyer Life standalone daily / roadmap (no old-app sync) =====
@@ -189,7 +205,7 @@ function fixedTasks(date){
  t.push({id:'listen',cat:'سماع',text:'سماع 15 دقيقة: '+LISTEN[(day-1)%LISTEN.length],section:'learn'});
  t.push({id:'work',cat:'شغل',text:'شغل اليوم: متابعة العملاء والليدز وتسجيل النتيجة',section:'sender'});
  t.push({id:'content',cat:'محتوى',text:'محتوى تمليك: بوست أو فكرة بوست جاهزة',section:'studio'});
- t.push({id:'gym',cat:'جيم',text:'تمرين أو حركة اليوم',section:'more'});
+ t.push({id:'gym',cat:'جيم',text:'تمرين أو حركة اليوم',section:'settings'});
  t.push({id:'idea',cat:'أفكار',text:'كتابة فكرة واحدة في قسم الأفكار',section:'ideas'});
  t.push({id:'close',cat:'إغلاق اليوم',text:'إغلاق اليوم: أهم حاجة اتعلمتها وبكرة أول مهمة إيه',section:'goals'});
  return t;
