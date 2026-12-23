@@ -241,11 +241,45 @@ public class MainActivity extends Activity {
         try{LeadsDb h=new LeadsDb(this);int n=h.total();h.close();return n;}
         catch(Exception e){return 0;}
     }
+    // v4: merge the new «مدينتي 2022 VIP» tier into an existing install
+    // without wiping sent-tracking: insert only numbers not already present
+    // in any tier (duplicates untouched).
+    void mergeBundledNewTier() throws Exception{
+        java.io.File tmp=new java.io.File(getCacheDir(),"bundled_merge.db");
+        java.io.InputStream din=getAssets().open("datavip.db");
+        java.io.OutputStream dout=new java.io.FileOutputStream(tmp);
+        byte[] buf=new byte[262144];int r;
+        while((r=din.read(buf))>0)dout.write(buf,0,r);
+        dout.flush();dout.close();din.close();
+        LeadsDb h=new LeadsDb(this);
+        android.database.sqlite.SQLiteDatabase db=h.getWritableDatabase();
+        try{
+            db.execSQL("ATTACH DATABASE '"+tmp.getAbsolutePath().replace("'","''")+"' AS bundled");
+            db.beginTransaction();
+            try{
+                db.execSQL("INSERT OR IGNORE INTO leads(number,name,tier,area,project) "+
+                    "SELECT number,name,tier,area,project FROM bundled.leads "+
+                    "WHERE tier='مدينتي 2022 VIP' AND NOT EXISTS "+
+                    "(SELECT 1 FROM leads WHERE leads.number=bundled.leads.number)");
+                db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+            db.execSQL("DETACH DATABASE bundled");
+        }finally{h.close();tmp.delete();}
+    }
     // Returns total leads, or -1 on error (error stored in prefs).
     int seedBundledSync(){
-        if(drivePrefs().getBoolean("seeded_v3",false)&&existingLeads()>0)return existingLeads();
+        if(drivePrefs().getBoolean("seeded_v4",false)&&existingLeads()>0)return existingLeads();
         int have=existingLeads();
-        if(have>0){drivePrefs().edit().putBoolean("seeded_v3",true).apply();return have;}
+        if(have>0){
+            try{mergeBundledNewTier();}
+            catch(Exception e){
+                drivePrefs().edit().putString("error",String.valueOf(e.getMessage())).apply();
+                return have;
+            }
+            drivePrefs().edit().putBoolean("seeded_v4",true).putBoolean("seeded_v3",true)
+                .putString("error","").apply();
+            return existingLeads();
+        }
         seeding=true;
         try{
             java.io.File dbFile=getDatabasePath("meyer_leads.db");
@@ -266,7 +300,7 @@ public class MainActivity extends Activity {
             if(!tmp.renameTo(dbFile))throw new Exception("مش قادر أكتب قاعدة الداتا");
             int seeded=existingLeads();
             if(seeded<=0)throw new Exception("قاعدة الداتا المضمّنة فاضية");
-            drivePrefs().edit().putBoolean("seeded_v3",true).putString("error","")
+            drivePrefs().edit().putBoolean("seeded_v4",true).putBoolean("seeded_v3",true).putString("error","")
                 .putLong("last_sync",System.currentTimeMillis()).apply();
             dataProgress(100,"الداتا جاهزة");
             return seeded;
