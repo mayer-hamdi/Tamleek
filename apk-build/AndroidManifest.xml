@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.meyer.unified"
-    android:versionCode="19"
-    android:versionName="2.8">
+    android:versionCode="20"
+    android:versionName="2.9">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -26,12 +26,16 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+    <activity android:name=".WidgetActionActivity" android:exported="true"
+            android:excludeFromRecents="true" android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     <activity android:name=".QuickAddActivity" android:exported="true" android:label="مهمة جديدة" android:theme="@android:style/Theme.Material.NoActionBar"/>
     <receiver android:name=".MeyerWidget" android:exported="true" android:label="Meyer Life">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="com.meyer.unified.WIDGET_ITEM"/><action android:name="com.meyer.unified.WIDGET_REFRESH"/></intent-filter>

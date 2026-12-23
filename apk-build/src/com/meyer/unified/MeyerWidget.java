@@ -39,7 +39,13 @@ public class MeyerWidget extends AppWidgetProvider {
     }
     private static PendingIntent openIntent(Context ctx, int req, String section, String taskId, String date) {
         Intent open = new Intent(ctx, MainActivity.class)
-                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                // Unique data URI: PendingIntent equality ignores extras, so
+                // without this different destinations can collapse into one.
+                .setData(Uri.parse("meyerlife://open/" + req + "/"
+                        + Uri.encode(section == null ? "" : section) + "/"
+                        + Uri.encode(taskId == null ? "" : taskId)))
                 .putExtra("section", section).putExtra("taskId", taskId).putExtra("date", date);
         return PendingIntent.getActivity(ctx, req, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -86,6 +92,9 @@ public class MeyerWidget extends AppWidgetProvider {
         try { v.setProgressBar(rid(ctx, "widget_progress_bar"), 100,
                 arr.length() == 0 ? 0 : (done * 100 / arr.length()), false); } catch (Exception ignored) {}
         v.setOnClickPendingIntent(rid(ctx, "widget_title"), openIntent(ctx, 3000, "daily", "", ""));
+        v.setOnClickPendingIntent(rid(ctx, "widget_day"), openIntent(ctx, 3003, "daily", "", ""));
+        v.setOnClickPendingIntent(rid(ctx, "widget_progress"), openIntent(ctx, 3004, "daily", "", ""));
+        v.setOnClickPendingIntent(rid(ctx, "widget_empty"), openIntent(ctx, 3005, "daily", "", ""));
         Intent add = new Intent(ctx, QuickAddActivity.class)
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         v.setOnClickPendingIntent(rid(ctx, "widget_add"),
@@ -104,15 +113,20 @@ public class MeyerWidget extends AppWidgetProvider {
         v.setRemoteAdapter(rid(ctx, "widget_list"), svc);
         v.setEmptyView(rid(ctx, "widget_list"), rid(ctx, "widget_empty"));
 
-        // One mutable template; each row fills in kind/index/section/taskId/date.
-        Intent item = new Intent(ctx, MeyerWidget.class).setAction(ACTION_ITEM);
-        PendingIntent template = PendingIntent.getBroadcast(ctx, 3100, item,
+        // One mutable DIRECT-ACTIVITY template; each row fills in
+        // kind/index/section/taskId/date. The old broadcast template +
+        // startActivity() from the receiver is blocked by Android 12+/
+        // Samsung background activity-launch restrictions (tap did nothing).
+        Intent item = new Intent(ctx, WidgetActionActivity.class)
+                .setAction(ACTION_ITEM)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent template = PendingIntent.getActivity(ctx, 3100, item,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
         v.setPendingIntentTemplate(rid(ctx, "widget_list"), template);
         m.updateAppWidget(id, v);
         m.notifyAppWidgetViewDataChanged(id, rid(ctx, "widget_list"));
     }
-    private void toggle(Context ctx, int idx) {
+    static void toggleTask(Context ctx, int idx) {
         if (idx < 0) return;
         SharedPreferences p = ctx.getSharedPreferences("meyer_widget", Context.MODE_PRIVATE);
         try {
@@ -142,10 +156,11 @@ public class MeyerWidget extends AppWidgetProvider {
             if (ACTION_REFRESH.equals(action)) updateAll(ctx);
             else if (ACTION_ITEM.equals(action)) {
                 if ("toggle".equals(intent.getStringExtra("kind")))
-                    toggle(ctx, intent.getIntExtra("index", -1));
+                    toggleTask(ctx, intent.getIntExtra("index", -1));
                 else {
                     Intent open = new Intent(ctx, MainActivity.class)
-                            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                    | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                             .putExtra("section", intent.getStringExtra("section"))
                             .putExtra("taskId", intent.getStringExtra("taskId"))
                             .putExtra("date", intent.getStringExtra("date"));

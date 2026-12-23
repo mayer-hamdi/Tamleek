@@ -74,8 +74,8 @@ public class MainActivity extends Activity {
         final String taskDate=getIntent()!=null?getIntent().getStringExtra("date"):null;
         webView.setWebViewClient(new WebViewClient(){
             @Override public void onPageFinished(WebView view,String url){
-                if(taskId!=null&&!taskId.isEmpty()) view.evaluateJavascript("window.openTaskById&&openTaskById('"+taskId+"','"+(taskDate==null?"":taskDate)+"')",null);
-                else if(section!=null) view.evaluateJavascript("window.openSection&&openSection('"+section+"')",null);
+                if(taskId!=null&&!taskId.isEmpty()) view.evaluateJavascript("window.openTaskById&&openTaskById("+org.json.JSONObject.quote(taskId)+","+org.json.JSONObject.quote(taskDate==null?"":taskDate)+")",null);
+                else if(section!=null) view.evaluateJavascript("window.openSection&&openSection("+org.json.JSONObject.quote(section)+")",null);
             }
         });
         if (savedInstanceState != null && section==null) {
@@ -91,9 +91,9 @@ public class MainActivity extends Activity {
         String taskId=intent!=null?intent.getStringExtra("taskId"):null;
         String taskDate=intent!=null?intent.getStringExtra("date"):null;
         if(webView!=null && taskId!=null && !taskId.isEmpty())
-            webView.evaluateJavascript("window.openTaskById&&openTaskById('"+taskId+"','"+(taskDate==null?"":taskDate)+"')",null);
+            webView.evaluateJavascript("window.openTaskById&&openTaskById("+org.json.JSONObject.quote(taskId)+","+org.json.JSONObject.quote(taskDate==null?"":taskDate)+")",null);
         else if(webView!=null && section!=null)
-            webView.evaluateJavascript("window.openSection&&openSection('"+section+"')",null);
+            webView.evaluateJavascript("window.openSection&&openSection("+org.json.JSONObject.quote(section)+")",null);
     }
     @Override
     protected void onSaveInstanceState(Bundle outState) {
