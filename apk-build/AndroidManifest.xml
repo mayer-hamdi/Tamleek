@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.meyer.unified"
-    android:versionCode="18"
-    android:versionName="2.7">
+    android:versionCode="19"
+    android:versionName="2.8">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -34,13 +34,17 @@
         </activity>
     <activity android:name=".QuickAddActivity" android:exported="true" android:label="مهمة جديدة" android:theme="@android:style/Theme.Material.NoActionBar"/>
     <receiver android:name=".MeyerWidget" android:exported="true" android:label="Meyer Life">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="com.meyer.unified.WIDGET_TOGGLE"/><action android:name="com.meyer.unified.WIDGET_CLICK"/><action android:name="com.meyer.unified.WIDGET_REFRESH"/><action android:name="com.meyer.unified.WIDGET_PAGE"/></intent-filter>
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="com.meyer.unified.WIDGET_ITEM"/><action android:name="com.meyer.unified.WIDGET_REFRESH"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_meyer_info"/>
         </receiver>
     <service android:name=".SenderAccessibility" android:exported="true"
             android:label="Meyer Life Sender" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service"/>
+        </service>
+        <service android:name=".WidgetService" android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS">
+            <intent-filter><action android:name="android.widget.RemoteViewsService"/></intent-filter>
         </service>
         <service android:name=".BubbleService" android:exported="false"/>
     <receiver android:name=".ReminderReceiver" android:exported="false">

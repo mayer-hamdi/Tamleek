@@ -1,17 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/task_root" android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical" android:layoutDirection="rtl"
-    android:paddingTop="3dp" android:paddingBottom="3dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl"
-        android:paddingLeft="10dp" android:paddingRight="6dp" android:paddingTop="8dp" android:paddingBottom="8dp"
-        android:background="@drawable/widget_row_bg">
-        <TextView android:id="@+id/item_check" android:layout_width="44dp" android:layout_height="44dp"
-            android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="24sp"/>
-        <TextView android:id="@+id/item_task" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" android:layout_marginStart="4dp" android:gravity="start"
-            android:textColor="#F2F6FC" android:textSize="15sp" android:lineSpacingMultiplier="1.25"
-            android:maxLines="2" android:ellipsize="end"/>
-    </LinearLayout>
+    android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl"
+    android:layout_marginTop="6dp" android:paddingLeft="12dp" android:paddingRight="8dp"
+    android:paddingTop="6dp" android:paddingBottom="6dp" android:background="@drawable/widget_row_bg">
+    <TextView android:id="@+id/item_check" android:layout_width="48dp" android:layout_height="48dp"
+        android:gravity="center" android:text="☐" android:textColor="#8EB4F0" android:textSize="27sp"/>
+    <TextView android:id="@+id/item_task" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="wrap_content" android:gravity="start|center_vertical"
+        android:fontFamily="@font/cairo" android:textColor="#FFFFFF" android:textSize="17sp"
+        android:lineSpacingMultiplier="1.15" android:maxLines="2" android:ellipsize="end"/>
 </LinearLayout>

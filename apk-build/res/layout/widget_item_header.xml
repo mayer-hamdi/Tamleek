@@ -2,14 +2,13 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/header_root" android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl"
-    android:paddingTop="12dp" android:paddingBottom="6dp" android:paddingLeft="2dp" android:paddingRight="2dp">
-    <View android:layout_width="4dp" android:layout_height="18dp" android:background="@drawable/widget_accent_bar"/>
+    android:paddingLeft="10dp" android:paddingRight="6dp" android:paddingTop="12dp" android:paddingBottom="2dp">
+    <TextView android:id="@+id/header_dot" android:layout_width="24dp" android:layout_height="wrap_content"
+        android:gravity="center" android:text="●" android:textColor="#8EB4F0" android:textSize="12sp"/>
     <TextView android:id="@+id/header_name" android:layout_width="0dp" android:layout_weight="1"
-        android:layout_height="wrap_content" android:layout_marginStart="8dp" android:gravity="start"
-        android:textColor="#96BDF6" android:textSize="15sp" android:textStyle="bold"
+        android:layout_height="wrap_content" android:gravity="start" android:fontFamily="@font/cairo_bold"
+        android:textColor="#8EB4F0" android:textSize="14sp" android:textStyle="bold"
         android:maxLines="1" android:ellipsize="end"/>
     <TextView android:id="@+id/header_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="2dp" android:paddingBottom="2dp"
-        android:background="@drawable/widget_badge_bg"
-        android:textColor="#9FB3C8" android:textSize="11sp" android:textStyle="bold"/>
+        android:fontFamily="@font/cairo_bold" android:textColor="#8EB4F0" android:textSize="13sp" android:textStyle="bold"/>
 </LinearLayout>

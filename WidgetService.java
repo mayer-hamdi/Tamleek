@@ -49,7 +49,7 @@ public class WidgetService extends RemoteViewsService {
         @Override public boolean hasStableIds() { return true; }
         @Override public long getItemId(int pos) {
             Row r = rows.get(pos);
-            return r.header ? (100000L + pos) : r.index;
+            return r.header ? (100000L + (r.name == null ? pos : Math.abs(r.name.hashCode()))) : r.index;
         }
         @Override public RemoteViews getLoadingView() { return null; }
 
@@ -101,7 +101,8 @@ public class WidgetService extends RemoteViewsService {
         }
 
         @Override public RemoteViews getViewAt(int pos) {
-            if (pos < 0 || pos >= rows.size()) return null;
+            if (pos < 0 || pos >= rows.size())
+            return new RemoteViews(ctx.getPackageName(), id("widget_item_header", "layout"));
             Row r = rows.get(pos);
             String pkg = ctx.getPackageName();
             if (r.header) {
@@ -121,20 +122,20 @@ public class WidgetService extends RemoteViewsService {
             boolean carried = t.optBoolean("carried", false)
                     || r.text.startsWith("↩");
             String text = r.text;
-            if (carried && !text.startsWith("↩")) text = "↩ مترحلة: " + text;
+            if (carried && !done && !text.startsWith("↩")) text = "↩ " + text;
 
             RemoteViews v = new RemoteViews(pkg, id("widget_item_task", "layout"));
             v.setTextViewText(id("item_check", "id"), done ? "☑" : "☐");
-            v.setTextColor(id("item_check", "id"), Color.parseColor(done ? "#5F7EA6" : "#96BDF6"));
+            v.setTextColor(id("item_check", "id"), Color.parseColor("#8EB4F0"));
             if (done) {
                 SpannableString ss = new SpannableString(text);
                 ss.setSpan(new StrikethroughSpan(), 0, text.length(),
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 v.setTextViewText(id("item_task", "id"), ss);
-                v.setTextColor(id("item_task", "id"), Color.parseColor("#7E93AB"));
+                v.setTextColor(id("item_task", "id"), Color.parseColor("#9AAABB"));
             } else {
                 v.setTextViewText(id("item_task", "id"), text);
-                v.setTextColor(id("item_task", "id"), Color.parseColor("#F2F6FC"));
+                v.setTextColor(id("item_task", "id"), Color.parseColor("#FFFFFF"));
             }
             Intent toggle = new Intent()
                     .putExtra("kind", "toggle")
