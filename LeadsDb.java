@@ -81,6 +81,15 @@ public class LeadsDb extends SQLiteOpenHelper{
   while(c.moveToNext()){try{JSONObject o=new JSONObject();o.put("number",c.getString(0));o.put("name",c.getString(1));
    o.put("tier",c.getString(2));o.put("area",c.getString(3));o.put("project",c.getString(4));a.put(o);}catch(Exception e){}}
   c.close();return a;}
+ public JSONArray queryUnsent(String tier,int limit,java.util.Set<String> sent){
+  JSONArray out=new JSONArray();int offset=0;
+  while(out.length()<limit){
+   JSONArray page=query(tier,"",500,offset); if(page.length()==0)break;
+   for(int i=0;i<page.length()&&out.length()<limit;i++){
+    try{JSONObject o=page.getJSONObject(i);
+     if(sent==null||!sent.contains(o.optString("number")))out.put(o);}catch(Exception e){}}
+   offset+=page.length(); if(page.length()<500)break;}
+  return out;}
  public int total(){Cursor c=getReadableDatabase().rawQuery("SELECT COUNT(*) FROM leads",null);
   int n=c.moveToFirst()?c.getInt(0):0;c.close();return n;}
 }

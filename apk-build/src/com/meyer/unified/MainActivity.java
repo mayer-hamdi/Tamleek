@@ -68,6 +68,7 @@ public class MainActivity extends Activity {
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},77);
         setContentView(webView);
+        autoRefreshDrive(false);
         final String section=getIntent()!=null?getIntent().getStringExtra("section"):null;
         final String taskId=getIntent()!=null?getIntent().getStringExtra("taskId"):null;
         final String taskDate=getIntent()!=null?getIntent().getStringExtra("date"):null;
@@ -140,9 +141,14 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable(){public void run(){
                 Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
                 startActivityForResult(i,42);}});}
+        @JavascriptInterface public String driveState(){return driveStateJson().toString();}
+        @JavascriptInterface public void refreshDrive(){autoRefreshDrive(true);}
         @JavascriptInterface public String queueTier(String tier,int limit){
-            org.json.JSONArray leads=db().query(tier,"",limit,0);
+            java.util.Set<String> sent=getSharedPreferences("meyer_sender",Context.MODE_PRIVATE)
+                .getStringSet("sent_before",new java.util.HashSet<String>());
+            org.json.JSONArray leads=db().queryUnsent(tier,limit>0?limit:50,sent);
             SenderEngine.setQueue(MainActivity.this,leads.toString());
             return SenderEngine.state(MainActivity.this).toString();}
         @JavascriptInterface public void start(String msg,int cap,int delay){
@@ -162,18 +168,42 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                  android.net.Uri.parse("package:"+getPackageName())));}});}
     }
+    android.content.SharedPreferences drivePrefs(){return getSharedPreferences("meyer_drive",Context.MODE_PRIVATE);}
+    org.json.JSONObject driveStateJson(){org.json.JSONObject o=new org.json.JSONObject();try{
+        String uri=drivePrefs().getString("uri","");
+        o.put("linked",!uri.isEmpty());o.put("name",drivePrefs().getString("name",""));
+        o.put("lastSync",drivePrefs().getLong("last_sync",0));
+        o.put("leads",new LeadsDb(this).total());
+        o.put("error",drivePrefs().getString("error",""));}catch(Exception e){}return o;}
+    String displayName(android.net.Uri uri){String n="";
+        try{android.database.Cursor c=getContentResolver().query(uri,null,null,null,null);
+         if(c!=null){if(c.moveToFirst()){int i=c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+          if(i>=0)n=c.getString(i);}c.close();}}catch(Exception e){}
+        return n==null?"":n;}
+    void importDriveUri(final android.net.Uri uri,final boolean notify){
+        new Thread(new Runnable(){public void run(){
+            String out;boolean ok=false;
+            try{java.io.InputStream in=getContentResolver().openInputStream(uri);
+                if(in==null)throw new Exception("مش قادر أفتح ملف الدرايف");
+                out=new LeadsDb(MainActivity.this).importXlsx(in).toString();ok=true;
+            }catch(Exception e){out="{\"error\":\""+String.valueOf(e.getMessage()).replace("\"","")+"\"}";}
+            drivePrefs().edit().putLong("last_sync",System.currentTimeMillis())
+                .putString("error",ok?"":out).apply();
+            if(notify||ok){final String js="window.onDriveSync&&onDriveSync("+org.json.JSONObject.quote(out)+","+driveStateJson().toString()+")";
+                runOnUiThread(new Runnable(){public void run(){if(webView!=null)webView.evaluateJavascript(js,null);}});}
+        }}).start();}
+    void autoRefreshDrive(boolean notify){
+        String uri=drivePrefs().getString("uri","");
+        if(uri.isEmpty()){if(notify&&webView!=null)webView.evaluateJavascript(
+            "window.onDriveSync&&onDriveSync(null,"+driveStateJson().toString()+")",null);return;}
+        importDriveUri(android.net.Uri.parse(uri),notify);}
     @Override protected void onActivityResult(int req,int res,Intent data){
         super.onActivityResult(req,res,data);
         if(req==42&&res==RESULT_OK&&data!=null&&data.getData()!=null){
             final android.net.Uri uri=data.getData();
-            new Thread(new Runnable(){public void run(){
-                String out;
-                try{java.io.InputStream in=getContentResolver().openInputStream(uri);
-                    out=new LeadsDb(MainActivity.this).importXlsx(in).toString();
-                }catch(Exception e){out="{\"error\":\""+e.getMessage()+"\"}";}
-                final String js="window.onImportDone&&onImportDone("+org.json.JSONObject.quote(out)+")";
-                runOnUiThread(new Runnable(){public void run(){webView.evaluateJavascript(js,null);}});
-            }}).start();
+            try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}
+            drivePrefs().edit().putString("uri",uri.toString()).putString("name",displayName(uri)).apply();
+            importDriveUri(uri,true);
         }
     }
     @Override

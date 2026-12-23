@@ -100,8 +100,10 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
 </section>
 <section id="data">
  <div class="card"><h2>تمليك داتا — من الدرايف</h2>
- <p class="dim">الداتا بتستورد من ملف Excel على الدرايف (datavip) وبتعيش على جهازك بس، متقسمة تيرز زي الشيتات. مفيش سيرفر ولا لينك عام.</p>
- <button class="btn" onclick="pickData()">استورد ملف الداتا من الدرايف</button>
+ <p class="dim">اربط ملف الداتا اللي على الدرايف مرة واحدة بس، وبعدها التطبيق بيقراه لوحده كل مرة يفتح وقبل كل دفعة، متقسم تيرز زي الشيتات. الداتا على جهازك بس، مفيش سيرفر ولا لينك عام.</p>
+ <div id="drivestat" class="badge">لسه ما ربطتش ملف الداتا</div>
+ <button class="btn" id="pickbtn" onclick="pickData()">اربط ملف الداتا من الدرايف</button>
+ <button class="btn ghost" onclick="refreshDrive()">حدّث من الدرايف دلوقتي</button>
  <div id="impstat" class="dim"></div>
  <select id="dtier" onchange="loadLeads()"><option value="">كل التيرز</option></select>
  <input id="dsearch" placeholder="دور باسم أو رقم أو منطقة أو مشروع…" oninput="loadLeads()">
@@ -110,15 +112,19 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
 <section id="sender">
  <div class="card"><h2>واتساب سندر</h2>
  <p><span class="badge" id="sstat">الإرسال واقف</span></p>
- <p class="dim">بيبعت من داتا الدرايف المستوردة حسب التير. الإرسال ما بيبدأش إلا لما تدوس ابدأ بنفسك، وبيقف من هنا أو من الفقاعة العائمة.</p>
- <button class="btn ghost" onclick="MeyerSender&&MeyerSender.openAccessibility()">فعّل Accessibility</button>
- <button class="btn ghost" onclick="MeyerSender&&MeyerSender.openOverlay()">فعّل الفقاعة العائمة</button>
+ <p class="dim">بيسحب من ملف الدرايف المربوط حسب التير والعدد، وبيكمل من اللي لسه ما اتبعتش. الإرسال ما بيبدأش إلا لما تدوس ابدأ بنفسك، وبيقف من هنا أو من الفقاعة العائمة.</p>
+ <div id="sdrivestat" class="badge"></div>
+ <div id="permstat" class="badge"></div>
+ <button class="btn ghost" id="btnacc" onclick="MeyerSender&&MeyerSender.openAccessibility()">فعّل Accessibility</button>
+ <button class="btn ghost" id="btnoverlay" onclick="MeyerSender&&MeyerSender.openOverlay()">فعّل الفقاعة العائمة</button>
  <label class="dim">ابعت من</label><select id="swa" onchange="setWa()">
  <option value="com.whatsapp">واتساب عادي</option>
  <option value="com.whatsapp.w4b">واتساب بيزنس</option></select>
  <label class="dim">التير</label><select id="stier"></select>
- <div id="stierempty" class="card" style="margin:8px 0;display:none"><b>لسه ما استوردتش الداتا</b><p class="dim">التيرز هتظهر هنا بعد ما تستورد ملف الداتا من الدرايف في تاب الداتا.</p><button class="btn" onclick="openSection('data')">روح استورد الداتا</button></div>
- <label class="dim">عدد الليدز في الطابور</label><input id="slimit" type="number" value="50">
+ <div id="stierempty" class="card" style="margin:8px 0;display:none"><b>اربط ملف الداتا مرة واحدة</b><p class="dim">اختار ملف الداتا من الدرايف مرة واحدة، وبعدها التطبيق هيقراه لوحده والتيرز هتظهر هنا على طول.</p><button class="btn" onclick="pickData()">اربط ملف الداتا من الدرايف</button></div>
+ <label class="dim">عدد الأرقام في الدفعة</label>
+ <div><button class="btn ghost" onclick="setBatch(50)">50</button><button class="btn ghost" onclick="setBatch(100)">100</button><button class="btn ghost" onclick="setBatch(200)">200</button></div>
+ <input id="slimit" type="number" value="50">
  <label class="dim">الرسالة (واحدة لكل الليدز)</label>
  <textarea id="smsg" rows="4" placeholder="اكتب رسالتك…"></textarea>
  <label class="dim">حد النهاردة</label><input id="scap" type="number" value="50">
@@ -792,14 +798,21 @@ function drawGym(){$('g_out').textContent=`أيام تمرين متعلمة: ${g
 
 /* ===== Tamleek Data (Drive import) + WhatsApp Sender ===== */
 function esc(x){return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function pickData(){if(window.MeyerSender)MeyerSender.pickFile();else $('impstat').textContent='الاستيراد بيشتغل من جوه تطبيق Meyer Life.'}
-function onImportDone(json){try{const r=JSON.parse(json);
- $('impstat').textContent=r.error?('غلطة: '+r.error):('تم الاستيراد: '+r.total+' ليد. التيرز: '+Object.entries(r.sheets).map(e=>e[0]+' '+e[1]).join(' · '));
- fillTiers();loadLeads();}catch(e){$('impstat').textContent=json}}
+function pickData(){if(window.MeyerSender)MeyerSender.pickFile();else $('impstat').textContent='الربط بيشتغل من جوه تطبيق Meyer Life.'}
+function setBatch(n){$('slimit').value=n;$('scap').value=n}
+function refreshDrive(){if(window.MeyerSender&&MeyerSender.refreshDrive){$('impstat').textContent='بيحدّث من الدرايف…';MeyerSender.refreshDrive()}}
+function showDrive(st){if(!st)return;const txt=st.linked?('مربوط: '+(st.name||'ملف الداتا')+' · '+st.leads+' ليد · بيتحدث لوحده من الدرايف'):'لسه ما ربطتش ملف الداتا';
+ if($('drivestat'))$('drivestat').textContent=txt;if($('sdrivestat'))$('sdrivestat').textContent=txt;
+ if($('pickbtn'))$('pickbtn').textContent=st.linked?'غيّر ملف الداتا':'اربط ملف الداتا من الدرايف';}
+function onDriveSync(json,st){showDrive(st);
+ if(json){try{const r=JSON.parse(json);$('impstat').textContent=r.error?('غلطة: '+r.error):('اتحدث من الدرايف: '+r.total+' ليد متقسمين تيرز.')}catch(e){}}
+ fillTiers();loadLeads();refreshSender();
+ if(window._queueAfterSync){window._queueAfterSync=false;doQueueTier()}}
+function onImportDone(json){onDriveSync(json,null)}
 function fillTiers(){let t=[];try{if(window.MeyerSender)t=JSON.parse(MeyerSender.tiers())||[]}catch(e){}
  const opts='<option value="">كل التيرز</option>'+t.map(x=>`<option value="${esc(x.tier)}">${esc(x.tier)} (${x.count})</option>`).join('');
  $('dtier').innerHTML=opts;
- if(!t.length){$('stier').innerHTML='<option value="">لسه ما استوردتش الداتا</option>';$('stier').disabled=true;
+ if(!t.length){$('stier').innerHTML='<option value="">اربط ملف الداتا الأول</option>';$('stier').disabled=true;
   if($('stierempty'))$('stierempty').style.display='block';}
  else{$('stier').disabled=false;$('stier').innerHTML=t.map(x=>`<option value="${esc(x.tier)}">${esc(x.tier)} (${x.count})</option>`).join('');
   if($('stierempty'))$('stierempty').style.display='none';}}
@@ -807,18 +820,28 @@ function loadLeads(){if(!window.MeyerSender)return;
  const leads=JSON.parse(MeyerSender.query($('dtier').value,$('dsearch').value,50,0));
  $('dcount').textContent=leads.length+' نتيجة (أول 50)';
  $('dlist').innerHTML=leads.map(l=>`<div class="book"><b>${esc(l.name)||'—'}<br><span class="dim">${esc(l.number)} · ${esc(l.tier)} · ${esc(l.area)} · ${esc(l.project)}</span></b>
- <button class="btn ghost" onclick="manualSend('${esc(l.number)}')">واتساب</button></div>`).join('')||'<p class="dim">مفيش ليدز. استورد ملف الداتا الأول.</p>';}
+ <button class="btn ghost" onclick="manualSend('${esc(l.number)}')">واتساب</button></div>`).join('')||'<p class="dim">مفيش ليدز. اربط ملف الداتا من الدرايف الأول.</p>';}
 function setWa(){localStorage.setItem('mu_wa',$('swa').value);
  if(window.MeyerSender&&MeyerSender.setWa)showSender(JSON.parse(MeyerSender.setWa($('swa').value)))}
 function manualSend(num){setWa();if(window.MeyerSender)MeyerSender.manual(num,$('smsg').value||'')}
-function queueTier(){if(!window.MeyerSender||!$('stier').value){showMsg('استورد ملف الداتا الأول من تاب الداتا، وبعدها اختار التير.');openSection('data');return}
- const st=JSON.parse(MeyerSender.queueTier($('stier').value,+$('slimit').value||50));showSender(st)}
+function doQueueTier(){if(!window.MeyerSender||!$('stier').value)return;
+ const st=JSON.parse(MeyerSender.queueTier($('stier').value,+$('slimit').value||50));showSender(st);
+ showMsg(st.queue?('الطابور جاهز: '+st.queue+' رقم لسه ما اتبعتش من التير ده'):'مفيش أرقام جديدة في التير ده، كله اتبعت قبل كده')}
+function queueTier(){if(!window.MeyerSender)return;
+ let linked=false;try{linked=JSON.parse(MeyerSender.driveState()).linked}catch(e){}
+ if(!linked){showMsg('اربط ملف الداتا من الدرايف مرة واحدة الأول');pickData();return}
+ window._queueAfterSync=true;$('sreport').textContent='بيسحب أحدث داتا من الدرايف…';MeyerSender.refreshDrive()}
 function startSender(){if(!window.MeyerSender)return;if(!$('smsg').value.trim()){showMsg('اكتب الرسالة الأول');return}
  setWa();MeyerSender.start($('smsg').value,+$('scap').value||50,+$('sdelay').value||20);setTimeout(refreshSender,800)}
 function stopSender(){if(window.MeyerSender)MeyerSender.stop();refreshSender()}
 function showSender(st){$('sstat').textContent=st.running?'الإرسال شغال':'الإرسال واقف';
+ if($('btnacc'))$('btnacc').style.display=st.accessibility?'none':'';
+ if($('btnoverlay'))$('btnoverlay').style.display=st.overlay?'none':'';
+ if($('permstat'))$('permstat').textContent=(st.accessibility?'Accessibility شغالة ✓':'Accessibility مش مفعلة')+' · '+(st.overlay?'الفقاعة مفعلة ✓':'الفقاعة مش مفعلة');
  if(st.wa&&$('swa'))$('swa').value=st.wa;
  $('sreport').innerHTML=`ليدز مستوردة: ${st.leads} · الطابور: ${st.queue} · اتبعت النهاردة: ${st.sentToday}/${st.cap} · اتخطى مكرر: ${st.skipped}<br>${esc(st.last)}<br>الإرسال من: ${esc(st.waName||'واتساب عادي')}${(st.wa==='com.whatsapp.w4b'?!st.w4bInstalled:!st.waInstalled)?' (مش متثبت!)':''}<br>Accessibility: ${st.accessibility?'شغالة':'مش مفعلة'} · الفقاعة: ${st.overlay?'مفعلة':'مش مفعلة'}`}
 function refreshSender(){if(window.MeyerSender)showSender(JSON.parse(MeyerSender.state()))}
-if(localStorage.getItem('mu_wa'))$('swa').value=localStorage.getItem('mu_wa');fillTiers();loadLeads();setWa();refreshSender();setInterval(refreshSender,5000);
+if(localStorage.getItem('mu_wa'))$('swa').value=localStorage.getItem('mu_wa');
+try{if(window.MeyerSender&&MeyerSender.driveState)showDrive(JSON.parse(MeyerSender.driveState()))}catch(e){}
+fillTiers();loadLeads();setWa();refreshSender();setInterval(refreshSender,5000);
 </script></body></html>

@@ -40,7 +40,7 @@ javac -encoding UTF-8 --release 8 -cp "$ANDROID_JAR" -d "$WORK/classes" \
   -A "$ROOT/assets" \
   "$WORK"/compiled/*.flat \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 14 --version-name 2.3
+  --version-code 15 --version-name 2.4
 
 # add classes.dex
 (cd "$WORK/dex" && zip -q "$WORK/unsigned.apk" classes.dex)
