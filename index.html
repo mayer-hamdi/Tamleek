@@ -104,6 +104,7 @@ const $=id=>document.getElementById(id);
 const tabs=[['daily','يومي / النوت بوك'],['learn','الدروس والقراءة'],['data','تمليك داتا'],['sender','واتساب سندر'],['studio','تمليك ستوديو'],['lessons','كل الدروس'],['calc','الحاسبات'],['more','باقي الأقسام']];
 tabs.forEach(([id,t],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(id,b);if(!i)b.className='on';$('nav').appendChild(b)});
 function show(id,b){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b))}
+window.openSection=function(id){const i=tabs.findIndex(t=>t[0]===id);if(i<0)return;show(id,document.querySelectorAll('nav button')[i]);window.scrollTo(0,0)}
 $('daily').classList.add('on');
 // Roadmap day
 const start=new Date('2026-12-23T00:00:00'),now=new Date();now.setHours(0,0,0,0);
@@ -115,9 +116,12 @@ let tasks=JSON.parse(localStorage.getItem('mu_tasks')||'[]');
 function drawTasks(){$('tasks').innerHTML=tasks.map((t,i)=>`<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})"><label>${t.text}</label></div>`).join('')||'<p class="dim">مفيش مهام لسه.</p>'}
 function addTask(){const v=$('newtask').value.trim();if(!v)return;tasks.push({text:v,done:false});$('newtask').value='';saveTasks()}
 function toggleTask(i){tasks[i].done=!tasks[i].done;saveTasks()}
-function pushWidget(){try{if(window.MeyerWidget){const open=tasks.filter(t=>!t.done);window.MeyerWidget.setTasks(open.length?open.slice(0,4).map(t=>'• '+t.text).join('\n'):'كل مهام النهاردة خلصت ✓')}}catch(e){}}
-function saveTasks(){localStorage.setItem('mu_tasks',JSON.stringify(tasks));drawTasks();pushWidget();pushWidget()}
-drawTasks();
+let nbRows=[];
+function sectionFor(t){t=t||'';if(/خلوة|مرقس|مزمور|مزامير|صلاة|وقفة/.test(t))return 'daily';if(/درس|قراءة|كتاب|صفحات|سيلز|استثمار|براند/.test(t))return 'learn';if(/ستوديو|بوست|كاروسيل|انستجرام|فيسبوك/.test(t))return 'studio';if(/سندر|واتساب|ليد/.test(t))return 'sender';if(/داتا|كتالوج/.test(t))return 'data';if(/حاسبة|عائد|cap/i.test(t))return 'calc';if(/جيم|ميزانية|أخبار|تمرين/.test(t))return 'more';return 'daily'}
+function pushWidget(){try{if(window.MeyerWidget){const all=tasks.map((t,i)=>({src:'local',index:i,text:t.text,done:!!t.done,section:sectionFor(t.text)})).concat(nbRows.map(r=>({src:'nb',id:r.id,text:r.title,done:!!r.done,section:sectionFor(r.title)})));window.MeyerWidget.setTasks(JSON.stringify(all.slice(0,5)))}}catch(e){}}
+function applyWidgetPending(){try{if(!window.MeyerWidget||!window.MeyerWidget.getPending)return;const acts=JSON.parse(window.MeyerWidget.getPending()||'[]');acts.forEach(a=>{if(a.src==='local'&&tasks[a.index])tasks[a.index].done=a.done;else if(a.src==='nb'&&typeof nbTick==='function')nbTick(a.id,a.done)});if(acts.length)saveTasks()}catch(e){}}
+function saveTasks(){localStorage.setItem('mu_tasks',JSON.stringify(tasks));drawTasks();pushWidget()}
+drawTasks();applyWidgetPending();
 let ideas=JSON.parse(localStorage.getItem('mu_ideas')||'[]');
 function saveIdea(){const v=$('idea').value.trim();if(!v)return;ideas.unshift(v);$('idea').value='';localStorage.setItem('mu_ideas',JSON.stringify(ideas));drawIdeas()}
 function drawIdeas(){$('ideas').innerHTML=ideas.map(i=>`<p>• ${i}</p>`).join('')}drawIdeas();
@@ -183,7 +187,7 @@ drawLessons();
 // Notebook sync
 function nbStat(){$('nbstat').textContent='مزامنة النوت بوك: '+(window.NotebookSync&&NotebookSync.isPaired()?'مربوط':'مش مربوط')}
 async function nbPair(){try{await NotebookSync.pairWithCode($('nbcode').value.trim(),'ماير الموحد');nbStat();nbLoad()}catch(e){$('nbstat').textContent='الربط فشل: '+e.message}}
-async function nbLoad(){try{const d=await NotebookSync.fetchToday();$('nbtasks').innerHTML=(d.rows||[]).map(r=>`<div class="task ${r.done?'done':''}"><input type="checkbox" ${r.done?'checked':''} onchange="nbTick('${r.id}',this.checked)"><label>${esc(r.title)}</label></div>`).join('')||'<p class="dim">مفيش صفوف النهاردة.</p>'}catch(e){$('nbstat').textContent='جلب المهام فشل: '+e.message}}
+async function nbLoad(){try{const d=await NotebookSync.fetchToday();nbRows=d.rows||[];pushWidget();$('nbtasks').innerHTML=(d.rows||[]).map(r=>`<div class="task ${r.done?'done':''}"><input type="checkbox" ${r.done?'checked':''} onchange="nbTick('${r.id}',this.checked)"><label>${esc(r.title)}</label></div>`).join('')||'<p class="dim">مفيش صفوف النهاردة.</p>'}catch(e){$('nbstat').textContent='جلب المهام فشل: '+e.message}}
 async function nbTick(id,done){try{await NotebookSync.tick(id,done)}catch(e){}}
 nbStat(); if(window.NotebookSync&&NotebookSync.isPaired())nbLoad();
 function calcAll(){const P=+$('c_price').value,R=+$('c_rent').value*12,E=+$('c_exp').value,A=+$('c_area').value,C=+$('c_cash').value;

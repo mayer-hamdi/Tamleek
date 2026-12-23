@@ -2,6 +2,7 @@ package com.meyer.unified;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.Intent;
 import android.view.KeyEvent;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -28,18 +29,34 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient());
         webView.addJavascriptInterface(new Object(){
             @JavascriptInterface public void setTasks(String tasks){
-                getSharedPreferences("meyer_widget",Context.MODE_PRIVATE).edit().putString("tasks",tasks).apply();
+                getSharedPreferences("meyer_widget",Context.MODE_PRIVATE).edit().putString("tasks_json",tasks).apply();
                 MeyerWidget.updateAll(MainActivity.this);
+            }
+            @JavascriptInterface public String getPending(){
+                android.content.SharedPreferences p=getSharedPreferences("meyer_widget",Context.MODE_PRIVATE);
+                String v=p.getString("pending","[]"); p.edit().remove("pending").apply(); return v;
             }
         },"MeyerWidget");
         setContentView(webView);
-        if (savedInstanceState != null) {
+        final String section=getIntent()!=null?getIntent().getStringExtra("section"):null;
+        webView.setWebViewClient(new WebViewClient(){
+            @Override public void onPageFinished(WebView view,String url){
+                if(section!=null) view.evaluateJavascript("window.openSection&&openSection('"+section+"')",null);
+            }
+        });
+        if (savedInstanceState != null && section==null) {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl("file:///android_asset/index.html");
         }
     }
 
+    @Override protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent); setIntent(intent);
+        String section=intent!=null?intent.getStringExtra("section"):null;
+        if(webView!=null && section!=null)
+            webView.evaluateJavascript("window.openSection&&openSection('"+section+"')",null);
+    }
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);

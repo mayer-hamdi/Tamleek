@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.meyer.unified"
-    android:versionCode="2"
-    android:versionName="1.1">
+    android:versionCode="3"
+    android:versionName="1.2">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -26,7 +26,7 @@
             </intent-filter>
         </activity>
     <receiver android:name=".MeyerWidget" android:exported="true" android:label="Meyer Life">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="com.meyer.unified.WIDGET_TOGGLE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_meyer_info"/>
         </receiver>
     </application>
