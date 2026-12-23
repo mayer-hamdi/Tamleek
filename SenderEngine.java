@@ -6,6 +6,15 @@ public class SenderEngine {
  static String today(){return new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());}
  static int sentToday(Context c){SharedPreferences p=p(c);return today().equals(p.getString("day",""))?p.getInt("day_count",0):0;}
  static boolean running(Context c){return p(c).getBoolean("running",false);}
+ static final String WA="com.whatsapp", W4B="com.whatsapp.w4b";
+ static String waPackage(Context c){String v=p(c).getString("wa_package","");
+  if(W4B.equals(v)||WA.equals(v))return v;
+  return isInstalled(c,W4B)&&!isInstalled(c,WA)?W4B:WA;}
+ static String waName(String pkg){return W4B.equals(pkg)?"واتساب بيزنس":"واتساب عادي";}
+ static void setWaPackage(Context c,String pkg){
+  if(!W4B.equals(pkg)&&!WA.equals(pkg))return;
+  p(c).edit().putString("wa_package",pkg)
+   .putString("last","الإرسال من "+waName(pkg)).apply();}
  static JSONArray queue(Context c){try{return new JSONArray(p(c).getString("queue","[]"));}catch(Exception e){return new JSONArray();}}
  static String enc(String s){try{return URLEncoder.encode(s==null?"":s,"UTF-8");}catch(Exception e){return "";}}
  static String digits(String s){return s==null?"":s.replaceAll("[^0-9]","");}
@@ -27,6 +36,8 @@ public class SenderEngine {
    o.put("sentToday",sentToday(c));o.put("cap",p(c).getInt("cap",50));
    o.put("skipped",p(c).getInt("skipped",0));o.put("leads",new LeadsDb(c).total());
    o.put("last",p(c).getString("last",""));o.put("accessibility",SenderAccessibility.connected);
+   String wa=waPackage(c);o.put("wa",wa);o.put("waName",waName(wa));
+   o.put("waInstalled",isInstalled(c,WA));o.put("w4bInstalled",isInstalled(c,W4B));
    o.put("overlay",Build.VERSION.SDK_INT<23||android.provider.Settings.canDrawOverlays(c));
   }catch(Exception e){} return o;
  }
@@ -47,9 +58,10 @@ public class SenderEngine {
   try{JSONObject lead=q.getJSONObject(idx);String num=lead.getString("number");
    p(c).edit().putString("current",num).putLong("opened_at",System.currentTimeMillis())
     .putBoolean("clicked",false).putString("last","فاتح شات "+num).apply();
-   String msg=p(c).getString("message","");
+   String msg=p(c).getString("message","");String wa=waPackage(c);
+   if(!isInstalled(c,wa)){stop(c,waName(wa)+" مش متثبت على الجهاز");return;}
    Intent i=new Intent(Intent.ACTION_VIEW,Uri.parse("https://wa.me/"+num+"?text="+enc(msg)));
-   i.setPackage(isInstalled(c,"com.whatsapp.w4b")&&!isInstalled(c,"com.whatsapp")?"com.whatsapp.w4b":"com.whatsapp");
+   i.setPackage(wa);
    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);c.startActivity(i);
    BubbleService.update(c);
    new Handler(Looper.getMainLooper()).postDelayed(new Runnable(){public void run(){
@@ -75,7 +87,10 @@ public class SenderEngine {
   new Handler(Looper.getMainLooper()).postDelayed(new Runnable(){public void run(){next(c);}},delay);
  }
  static void manualOpen(Context c,String num,String msg){
+  String wa=waPackage(c);
+  if(!isInstalled(c,wa)){p(c).edit().putString("last",waName(wa)+" مش متثبت على الجهاز").apply();return;}
   Intent i=new Intent(Intent.ACTION_VIEW,Uri.parse("https://wa.me/"+digits(num)+"?text="+enc(msg)));
+  i.setPackage(wa);
   i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);c.startActivity(i);
  }
  static void markSent(Context c,String num){

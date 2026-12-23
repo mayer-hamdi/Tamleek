@@ -8,12 +8,12 @@ public class SenderAccessibility extends AccessibilityService{
  public void onAccessibilityEvent(AccessibilityEvent ev){
   if(!SenderEngine.running(this))return;
   String pkg=ev.getPackageName()==null?"":ev.getPackageName().toString();
-  if(!pkg.contains("whatsapp"))return;
+  String wa=SenderEngine.waPackage(this);
+  if(!pkg.equals(wa))return;
   AccessibilityNodeInfo root=getRootInActiveWindow(); if(root==null)return;
   // find send button by id or description (EN/AR)
   List<AccessibilityNodeInfo> nodes=new ArrayList<>();
-  nodes.addAll(root.findAccessibilityNodeInfosByViewId("com.whatsapp:id/send"));
-  nodes.addAll(root.findAccessibilityNodeInfosByViewId("com.whatsapp.w4b:id/send"));
+  nodes.addAll(root.findAccessibilityNodeInfosByViewId(wa+":id/send"));
   if(nodes.isEmpty())nodes.addAll(root.findAccessibilityNodeInfosByText("Send"));
   if(nodes.isEmpty())nodes.addAll(root.findAccessibilityNodeInfosByText("إرسال"));
   for(AccessibilityNodeInfo n:nodes){

@@ -67,6 +67,9 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
  <p class="dim">بيبعت من داتا الدرايف المستوردة حسب التير. الإرسال ما بيبدأش إلا لما تدوس ابدأ بنفسك، وبيقف من هنا أو من الفقاعة العائمة.</p>
  <button class="btn ghost" onclick="MeyerSender&&MeyerSender.openAccessibility()">فعّل Accessibility</button>
  <button class="btn ghost" onclick="MeyerSender&&MeyerSender.openOverlay()">فعّل الفقاعة العائمة</button>
+ <label class="dim">ابعت من</label><select id="swa" onchange="setWa()">
+ <option value="com.whatsapp">واتساب عادي</option>
+ <option value="com.whatsapp.w4b">واتساب بيزنس</option></select>
  <label class="dim">التير</label><select id="stier"></select>
  <label class="dim">عدد الليدز في الطابور</label><input id="slimit" type="number" value="50">
  <label class="dim">الرسالة (واحدة لكل الليدز)</label>
@@ -228,14 +231,17 @@ function loadLeads(){if(!window.MeyerSender)return;
  $('dcount').textContent=leads.length+' نتيجة (أول 50)';
  $('dlist').innerHTML=leads.map(l=>`<div class="book"><b>${esc(l.name)||'—'}<br><span class="dim">${esc(l.number)} · ${esc(l.tier)} · ${esc(l.area)} · ${esc(l.project)}</span></b>
  <button class="btn ghost" onclick="manualSend('${esc(l.number)}')">واتساب</button></div>`).join('')||'<p class="dim">مفيش ليدز. استورد ملف الداتا الأول.</p>';}
-function manualSend(num){if(window.MeyerSender)MeyerSender.manual(num,$('smsg').value||'')}
+function setWa(){localStorage.setItem('mu_wa',$('swa').value);
+ if(window.MeyerSender&&MeyerSender.setWa)showSender(JSON.parse(MeyerSender.setWa($('swa').value)))}
+function manualSend(num){setWa();if(window.MeyerSender)MeyerSender.manual(num,$('smsg').value||'')}
 function queueTier(){if(!window.MeyerSender)return;
  const st=JSON.parse(MeyerSender.queueTier($('stier').value,+$('slimit').value||50));showSender(st)}
 function startSender(){if(!window.MeyerSender)return;if(!$('smsg').value.trim()){alert('اكتب الرسالة الأول');return}
- MeyerSender.start($('smsg').value,+$('scap').value||50,+$('sdelay').value||20);setTimeout(refreshSender,800)}
+ setWa();MeyerSender.start($('smsg').value,+$('scap').value||50,+$('sdelay').value||20);setTimeout(refreshSender,800)}
 function stopSender(){if(window.MeyerSender)MeyerSender.stop();refreshSender()}
 function showSender(st){$('sstat').textContent=st.running?'الإرسال شغال':'الإرسال واقف';
- $('sreport').innerHTML=`ليدز مستوردة: ${st.leads} · الطابور: ${st.queue} · اتبعت النهاردة: ${st.sentToday}/${st.cap} · اتخطى مكرر: ${st.skipped}<br>${esc(st.last)}<br>Accessibility: ${st.accessibility?'شغالة':'مش مفعلة'} · الفقاعة: ${st.overlay?'مفعلة':'مش مفعلة'}`}
+ if(st.wa&&$('swa'))$('swa').value=st.wa;
+ $('sreport').innerHTML=`ليدز مستوردة: ${st.leads} · الطابور: ${st.queue} · اتبعت النهاردة: ${st.sentToday}/${st.cap} · اتخطى مكرر: ${st.skipped}<br>${esc(st.last)}<br>الإرسال من: ${esc(st.waName||'واتساب عادي')}${(st.wa==='com.whatsapp.w4b'?!st.w4bInstalled:!st.waInstalled)?' (مش متثبت!)':''}<br>Accessibility: ${st.accessibility?'شغالة':'مش مفعلة'} · الفقاعة: ${st.overlay?'مفعلة':'مش مفعلة'}`}
 function refreshSender(){if(window.MeyerSender)showSender(JSON.parse(MeyerSender.state()))}
-fillTiers();loadLeads();refreshSender();setInterval(refreshSender,5000);
+if(localStorage.getItem('mu_wa'))$('swa').value=localStorage.getItem('mu_wa');fillTiers();loadLeads();setWa();refreshSender();setInterval(refreshSender,5000);
 </script></body></html>

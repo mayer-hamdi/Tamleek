@@ -91,6 +91,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void start(String msg,int cap,int delay){
             SenderEngine.start(MainActivity.this,msg,cap,delay);}
         @JavascriptInterface public void stop(){SenderEngine.stop(MainActivity.this,"وقفته من التطبيق");}
+        @JavascriptInterface public String setWa(String pkg){
+            SenderEngine.setWaPackage(MainActivity.this,pkg);
+            return SenderEngine.state(MainActivity.this).toString();}
         @JavascriptInterface public void manual(String num,String msg){
             SenderEngine.manualOpen(MainActivity.this,num,msg);}
         @JavascriptInterface public void markSent(String num){SenderEngine.markSent(MainActivity.this,num);}

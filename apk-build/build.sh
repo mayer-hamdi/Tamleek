@@ -24,9 +24,9 @@ cp "$HOME/workspace/meyer-unified/vendor/pdf.min.js" "$HOME/workspace/meyer-unif
 
 # compile Java against android.jar
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$WORK/classes" \
-  "$ROOT/src/com/meyer/unified/MainActivity.java" "$ROOT/src/com/meyer/unified/MeyerWidget.java" 2>/dev/null || \
+  $(find "$ROOT/src" -name "*.java") 2>/dev/null || \
 javac -encoding UTF-8 --release 8 -cp "$ANDROID_JAR" -d "$WORK/classes" \
-  "$ROOT/src/com/meyer/unified/MainActivity.java" "$ROOT/src/com/meyer/unified/MeyerWidget.java"
+  $(find "$ROOT/src" -name "*.java")
 
 # dex
 "$BT/d8" --lib "$ANDROID_JAR" --min-api 24 --output "$WORK/dex" \
@@ -40,7 +40,7 @@ javac -encoding UTF-8 --release 8 -cp "$ANDROID_JAR" -d "$WORK/classes" \
   -A "$ROOT/assets" \
   "$WORK"/compiled/*.flat \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 3 --version-name 1.2
+  --version-code 5 --version-name 1.4
 
 # add classes.dex
 (cd "$WORK/dex" && zip -q "$WORK/unsigned.apk" classes.dex)
