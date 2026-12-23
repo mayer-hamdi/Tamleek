@@ -70,7 +70,7 @@ public class MeyerWidget extends AppWidgetProvider {
                 boolean done=!t.optBoolean("done",false); t.put("done",done);
                 JSONArray pending; try{ pending=new JSONArray(p.getString("pending","[]")); }catch(Exception e){ pending=new JSONArray(); }
                 JSONObject act=new JSONObject();
-                act.put("src",t.optString("src","local")); act.put("index",t.optInt("index",idx));
+                act.put("src",t.optString("src","daily")); act.put("date",t.optString("date",""));
                 act.put("id",t.optString("id","")); act.put("done",done); pending.put(act);
                 p.edit().putString("tasks_json",arr.toString()).putString("pending",pending.toString()).apply();
             }catch(Exception ignored){}

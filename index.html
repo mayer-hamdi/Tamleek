@@ -28,24 +28,29 @@ input,textarea,select{width:100%;background:#070B0E;color:#F0F4F8;border:1px sol
 a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;background:#8EB4F0}
 </style></head><body>
-<header><h1>Meyer Life <span>· تمليك</span></h1><div class="sub">النظام الموحد — نوت بوك · دروس وقراءة · داتا · سندر · ستوديو</div></header>
+<header><h1>Meyer Life <span>· تمليك</span></h1><div class="sub">النظام الموحد — يومي · أهداف · أفكار · دروس وقراءة · داتا · سندر · ستوديو</div></header>
 <nav id="nav"></nav>
 <main>
 <section id="daily">
  <div class="card"><h2>يومي</h2><div id="dayinfo" class="dim"></div>
+ <div style="display:flex;gap:8px;align-items:center;margin:8px 0">
+  <button class="btn ghost" onclick="moveDate(-1)">اليوم اللي قبله</button>
+  <input type="date" id="datepick" style="width:auto" onchange="pickDate(this.value)">
+  <button class="btn ghost" onclick="moveDate(1)">اليوم اللي بعده</button>
+  <button class="btn ghost" onclick="goToday()">النهاردة</button></div>
  <div class="prog" style="margin:10px 0"><i id="dayprog"></i></div>
+ <div id="daycount" class="badge"></div>
+ <p class="dim">مهام ثابتة كل يوم من الرود ماب والدروس والقراءة والسماع والخلوة. علّم على اللي خلص، وحرّك أي مهمة فوق وتحت بالأسهم، الترتيب بيتحفظ.</p>
  <div id="tasks"></div>
- <div id="nbsync" style="margin-top:12px"><div class="dim" id="nbstat">مزامنة النوت بوك: مش مربوط</div>
- <input id="nbcode" placeholder="كود الربط من إعدادات ماير (6 خانات)" maxlength="12">
- <button class="btn ghost" onclick="nbPair()">اربط الجهاز</button>
- <button class="btn ghost" onclick="nbLoad()">هات مهام النهاردة من النوت بوك</button>
- <div id="nbtasks"></div></div>
- <input id="newtask" placeholder="مهمة جديدة…"><button class="btn" onclick="addTask()">ضيف مهمة</button>
- <p class="dim">المهام بتتحفظ على الجهاز. مزامنة النوت بوك الحقيقية في المرحلة الجاية.</p></div>
- <div class="card"><h2>الخلوة والأفكار</h2>
- <textarea id="idea" rows="3" placeholder="اكتب فكرة أو خاطرة…"></textarea>
- <button class="btn ghost" onclick="saveIdea()">احفظ</button><div id="ideas" class="dim"></div></div>
+ <input id="newtask" placeholder="مهمة إضافية لليوم ده…"><button class="btn" onclick="addTask()">ضيف مهمة</button>
+ <p class="dim">كل حاجة بتتحفظ على الجهاز بس، من غير ربط بأي تطبيق قديم.</p></div>
 </section>
+<section id="goals"><div class="card"><h2>الأهداف</h2><div id="goals-body"></div></div></section>
+<section id="ideas"><div class="card"><h2>الأفكار</h2><div id="ideas-body"></div></div></section>
+<section id="week"><div class="card"><h2>الأسبوع</h2><div id="week-body"></div></div></section>
+<section id="month"><div class="card"><h2>الشهر</h2><div id="month-body"></div></div></section>
+<section id="quarter"><div class="card"><h2>الكوارتر</h2><div id="quarter-body"></div></div></section>
+<section id="year"><div class="card"><h2>السنة</h2><div id="year-body"></div></div></section>
 <section id="learn">
  <div class="card"><h2>الدروس والقراءة</h2>
  <p>الرود ماب المعدلة: بداية <b>الأربعاء 23 ديسمبر 2026</b> · أول 4 أسابيع تدريبات عملية · الكتب من <b>20 يناير 2027</b> · 10 صفحات سيلز + 10 استثمار يومياً، 6 أيام في الأسبوع · مراجعة الثلاثاء · نهاية 2 يناير 2029.</p>
@@ -115,33 +120,176 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
 <p class="dim">الجيم: سنة كاملة 12 شهر — تسجيل التمرين اليومي يندمج من قسم الجيم في المرحلة الجاية (Placeholder).</p>
 <button class="btn ghost" onclick="gymToday()">علّم تمرين النهاردة</button><div id="g_out" class="dim"></div></div></section>
 </main>
-<script src="lessons-data.js"></script><script src="notebook-sync.js"></script><script src="studio-pdf.js"></script>
+<script src="lessons-data.js"></script><script src="studio-pdf.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const tabs=[['daily','يومي / النوت بوك'],['learn','الدروس والقراءة'],['data','تمليك داتا'],['sender','واتساب سندر'],['studio','تمليك ستوديو'],['lessons','كل الدروس'],['calc','الحاسبات'],['more','باقي الأقسام']];
+const tabs=[['daily','يومي'],['goals','الأهداف'],['ideas','الأفكار'],['week','الأسبوع'],['month','الشهر'],['quarter','الكوارتر'],['year','السنة'],['learn','الدروس والقراءة'],['lessons','كل الدروس'],['data','تمليك داتا'],['sender','واتساب سندر'],['studio','تمليك ستوديو'],['calc','الحاسبات'],['more','باقي الأقسام']];
 tabs.forEach(([id,t],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(id,b);if(!i)b.className='on';$('nav').appendChild(b)});
 function show(id,b){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b))}
 window.openSection=function(id){const i=tabs.findIndex(t=>t[0]===id);if(i<0)return;show(id,document.querySelectorAll('nav button')[i]);window.scrollTo(0,0)}
 $('daily').classList.add('on');
-// Roadmap day
-const start=new Date('2026-12-23T00:00:00'),now=new Date();now.setHours(0,0,0,0);
-const day=Math.max(1,Math.floor((now-start)/864e5)+1);
-$('dayinfo').textContent=`النهاردة يوم ${day} من 742 في الرود ماب المعدلة`+(day<=28?' · مرحلة التدريبات العملية، الكتب تبدأ 20 يناير 2027':'');
-$('dayprog').style.width=Math.min(100,day/742*100)+'%';
-// Tasks (local)
-let tasks=JSON.parse(localStorage.getItem('mu_tasks')||'[]');
-function drawTasks(){$('tasks').innerHTML=tasks.map((t,i)=>`<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})"><label>${t.text}</label></div>`).join('')||'<p class="dim">مفيش مهام لسه.</p>'}
-function addTask(){const v=$('newtask').value.trim();if(!v)return;tasks.push({text:v,done:false});$('newtask').value='';saveTasks()}
-function toggleTask(i){tasks[i].done=!tasks[i].done;saveTasks()}
-let nbRows=[];
-function sectionFor(t){t=t||'';if(/خلوة|مرقس|مزمور|مزامير|صلاة|وقفة/.test(t))return 'daily';if(/درس|قراءة|كتاب|صفحات|سيلز|استثمار|براند/.test(t))return 'learn';if(/ستوديو|بوست|كاروسيل|انستجرام|فيسبوك/.test(t))return 'studio';if(/سندر|واتساب|ليد/.test(t))return 'sender';if(/داتا|كتالوج/.test(t))return 'data';if(/حاسبة|عائد|cap/i.test(t))return 'calc';if(/جيم|ميزانية|أخبار|تمرين/.test(t))return 'more';return 'daily'}
-function pushWidget(){try{if(window.MeyerWidget){const all=tasks.map((t,i)=>({src:'local',index:i,text:t.text,done:!!t.done,section:sectionFor(t.text)})).concat(nbRows.map(r=>({src:'nb',id:r.id,text:r.title,done:!!r.done,section:sectionFor(r.title)})));window.MeyerWidget.setTasks(JSON.stringify(all.slice(0,5)))}}catch(e){}}
-function applyWidgetPending(){try{if(!window.MeyerWidget||!window.MeyerWidget.getPending)return;const acts=JSON.parse(window.MeyerWidget.getPending()||'[]');acts.forEach(a=>{if(a.src==='local'&&tasks[a.index])tasks[a.index].done=a.done;else if(a.src==='nb'&&typeof nbTick==='function')nbTick(a.id,a.done)});if(acts.length)saveTasks()}catch(e){}}
-function saveTasks(){localStorage.setItem('mu_tasks',JSON.stringify(tasks));drawTasks();pushWidget()}
-drawTasks();applyWidgetPending();
-let ideas=JSON.parse(localStorage.getItem('mu_ideas')||'[]');
-function saveIdea(){const v=$('idea').value.trim();if(!v)return;ideas.unshift(v);$('idea').value='';localStorage.setItem('mu_ideas',JSON.stringify(ideas));drawIdeas()}
-function drawIdeas(){$('ideas').innerHTML=ideas.map(i=>`<p>• ${i}</p>`).join('')}drawIdeas();
+
+// ===== Meyer Life standalone daily / roadmap (no old-app sync) =====
+const RM_START=new Date(2026,11,23), BOOKS_START=new Date(2027,0,20);
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseIso(v){const[a,b,c]=v.split('-').map(Number);return new Date(a,b-1,c)}
+let viewDate=new Date();viewDate.setHours(0,0,0,0);
+const DRILLS=['مكالمات متابعة عملاء: 10 مكالمات وتسجيل النتيجة','تحليل وحدة حقيقية بالحاسبة: عائد وCap Rate','مقارنة 3 وحدات في منطقة واحدة بسعر المتر','كتابة رسالة واتساب استئذان وتجربتها','معاينة أو دراسة مشروع: مطور وموقع وخطة سداد','دراسة اعتراض عميل والرد عليه بتلات جمل','تحديث قائمة العملاء والمتابعات','تحليل خطة سداد: مقدم وأقساط وصيانة','بوست محتوى: فكرة واحدة في 60 ثانية','مراجعة أرقام الأسبوع: مكالمات ومعاينات وحجوزات'];
+const LISTEN=['ملخص كتاب سيلز','درس تفاوض','تحليل سوق عقاري مصري','درس براندات وفنادق','مهارة كلام وعرض','درس استثمار عقاري','قصة صفقة وتحليلها'];
+function readingIndex(date){ // reading days since BOOKS_START excluding Tuesdays, 0-based; -1 before
+ if(date<BOOKS_START)return -1;let n=0;const d=new Date(BOOKS_START);
+ while(d<date){if(d.getDay()!==2)n++;d.setDate(d.getDate()+1)}return date.getDay()===2?-2:n}
+function bookAt(track,idx){ // 10 pages/day through BOOKS list (defined below, hoisted via function call time)
+ let pages=idx*10;for(const b of BOOKS.filter(x=>x.track===track)){if(pages<b.pages)return{title:b.title,from:pages+1,to:Math.min(b.pages,pages+10)};pages-=b.pages}
+ return null}
+function lessonTitle(track,n){const l=(window.LESSONS||[]).find(x=>x.track===track&&x.n===n);return l?l.title:''}
+function fixedTasks(date){
+ const day=Math.floor((date-RM_START)/864e5)+1, tue=date.getDay()===2;
+ const study=Math.max(0,day-1-Math.floor((day+5)/7)); // approx non-review index
+ const salesN=study%251+1, invN=study%251+1, brN=study%259+1, talkN=study%10+1;
+ const t=[];
+ t.push({id:'khalwa',cat:'الخلوة',text:'الخلوة: صلاة وقراءة ومزمور وكلمة لليوم',section:'daily'});
+ if(tue){
+  t.push({id:'review-week',cat:'مراجعة',text:'مراجعة الأسبوع: إيه خلص وإيه اتأجل وليه',section:'week'});
+  t.push({id:'review-lessons',cat:'مراجعة',text:'مراجعة دروس وقراءة الأسبوع وكتابة أهم 3 نقط',section:'learn'});
+  t.push({id:'review-numbers',cat:'مراجعة',text:'مراجعة أرقام الشغل: مكالمات ومعاينات ومتابعات وحجوزات',section:'month'});
+ }else{
+  t.push({id:'lesson-sales',cat:'درس سيلز',text:`درس سيلز ${salesN}: ${lessonTitle('sales',salesN)}`,section:'lessons'});
+  t.push({id:'lesson-invest',cat:'درس استثمار',text:`درس استثمار ${invN}: ${lessonTitle('invest',invN)}`,section:'lessons'});
+  t.push({id:'lesson-brands',cat:'درس براندات',text:`درس براندات وفنادق ${brN}: ${lessonTitle('branded',brN)}`,section:'lessons'});
+  t.push({id:'lesson-talk',cat:'كلام',text:`درس كلام ${talkN}: ${lessonTitle('talk',talkN)}`,section:'lessons'});
+  const ri=readingIndex(date);
+  if(ri<0){
+   t.push({id:'drill1',cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[(day-1)%DRILLS.length],section:'daily'});
+   t.push({id:'drill2',cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[(day+4)%DRILLS.length],section:'calc'});
+  }else{
+   const sb=bookAt('سيلز',ri), ib=bookAt('استثمار',ri);
+   if(sb)t.push({id:'read-sales',cat:'قراءة سيلز',text:`قراءة سيلز 10 صفحات: ${sb.title} (ص ${sb.from}–${sb.to})`,section:'learn'});
+   if(ib)t.push({id:'read-invest',cat:'قراءة استثمار',text:`قراءة استثمار 10 صفحات: ${ib.title} (ص ${ib.from}–${ib.to})`,section:'learn'});
+  }
+ }
+ t.push({id:'listen',cat:'سماع',text:'سماع 15 دقيقة: '+LISTEN[(day-1)%LISTEN.length],section:'learn'});
+ t.push({id:'work',cat:'شغل',text:'شغل اليوم: متابعة العملاء والليدز وتسجيل النتيجة',section:'sender'});
+ t.push({id:'content',cat:'محتوى',text:'محتوى تمليك: بوست أو فكرة بوست جاهزة',section:'studio'});
+ t.push({id:'gym',cat:'جيم',text:'تمرين أو حركة اليوم',section:'more'});
+ t.push({id:'idea',cat:'أفكار',text:'كتابة فكرة واحدة في قسم الأفكار',section:'ideas'});
+ t.push({id:'close',cat:'إغلاق اليوم',text:'إغلاق اليوم: أهم حاجة اتعلمتها وبكرة أول مهمة إيه',section:'goals'});
+ return t;
+}
+let dailyStore=JSON.parse(localStorage.getItem('ml_daily')||'{}');
+function dayState(date){const k=iso(date);if(!dailyStore[k])dailyStore[k]={order:null,done:{},custom:[]};return dailyStore[k]}
+function saveDaily(){localStorage.setItem('ml_daily',JSON.stringify(dailyStore))}
+function currentTasks(date){
+ const fixed=fixedTasks(date), st=dayState(date);
+ const all=fixed.concat(st.custom.map(c=>({id:c.id,cat:'إضافية',text:c.text,section:'daily',custom:true})));
+ if(st.order){const pos={};st.order.forEach((id,i)=>pos[id]=i);
+  all.sort((a,b)=>(pos[a.id]??999)-(pos[b.id]??999))}
+ return all.map(t=>({...t,done:!!st.done[t.id]}));
+}
+function drawDaily(){
+ const date=viewDate, day=Math.floor((date-RM_START)/864e5)+1;
+ const names=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ $('datepick').value=iso(date);
+ $('dayinfo').textContent=`${names[date.getDay()]} ${iso(date)} · يوم ${day} من 742 في الرود ماب`+
+  (day<1?' · الرود ماب تبدأ 23 ديسمبر 2026':day<=28?' · أول 4 أسابيع تدريبات عملية، الكتب من 20 يناير 2027':date.getDay()===2?' · يوم مراجعة الثلاثاء':' · قراءة 10+10 ودروس');
+ $('dayprog').style.width=Math.max(0,Math.min(100,day/742*100))+'%';
+ const list=currentTasks(date), done=list.filter(t=>t.done).length;
+ $('daycount').textContent=`خلص ${done} من ${list.length} مهمة`;
+ $('tasks').innerHTML=list.map((t,i)=>`<div class="task ${t.done?'done':''}">
+  <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')">
+  <label style="flex:1;cursor:pointer" onclick="openSection('${t.section}')"><span class="badge">${t.cat}</span> ${esc(t.text)}</label>
+  <button class="btn ghost" style="padding:4px 10px" onclick="moveTask(${i},-1)" ${i===0?'disabled':''}>↑</button>
+  <button class="btn ghost" style="padding:4px 10px" onclick="moveTask(${i},1)" ${i===list.length-1?'disabled':''}>↓</button>
+  ${t.custom?`<button class="btn ghost" style="padding:4px 10px" onclick="delTask('${t.id}')">✕</button>`:''}
+ </div>`).join('');
+ pushWidget();
+}
+function toggleTask(id){const st=dayState(viewDate);st.done[id]=!st.done[id];saveDaily();drawDaily()}
+function moveTask(i,dir){const list=currentTasks(viewDate),j=i+dir;if(j<0||j>=list.length)return;
+ const ids=list.map(t=>t.id);[ids[i],ids[j]]=[ids[j],ids[i]];
+ dayState(viewDate).order=ids;saveDaily();drawDaily()}
+function addTask(){const v=$('newtask').value.trim();if(!v)return;
+ const st=dayState(viewDate);st.custom.push({id:'c'+Date.now(),text:v});
+ if(st.order)st.order.push(st.custom[st.custom.length-1].id);
+ $('newtask').value='';saveDaily();drawDaily()}
+function delTask(id){const st=dayState(viewDate);st.custom=st.custom.filter(c=>c.id!==id);
+ if(st.order)st.order=st.order.filter(x=>x!==id);delete st.done[id];saveDaily();drawDaily()}
+function moveDate(n){viewDate.setDate(viewDate.getDate()+n);drawDaily()}
+function pickDate(v){if(v){viewDate=parseIso(v);drawDaily()}}
+function goToday(){viewDate=new Date();viewDate.setHours(0,0,0,0);drawDaily()}
+function pushWidget(){try{if(window.MeyerWidget){
+ const today=new Date();today.setHours(0,0,0,0);
+ const all=currentTasks(today).slice(0,5).map(t=>({src:'daily',id:t.id,date:iso(today),text:t.text,done:t.done,section:t.section}));
+ window.MeyerWidget.setTasks(JSON.stringify(all))}}catch(e){}}
+function applyWidgetPending(){try{if(!window.MeyerWidget||!window.MeyerWidget.getPending)return;
+ const acts=JSON.parse(window.MeyerWidget.getPending()||'[]');let changed=false;
+ acts.forEach(a=>{if(a.date&&a.id){const st=dayState(parseIso(a.date));st.done[a.id]=a.done;changed=true}});
+ if(changed){saveDaily();drawDaily()}}catch(e){}}
+// ===== Goals / Ideas / Week / Month / Quarter / Year =====
+let periodStore=JSON.parse(localStorage.getItem('ml_periods')||'{}');
+function savePeriods(){localStorage.setItem('ml_periods',JSON.stringify(periodStore))}
+function esc2(x){return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function periodBlock(key,title,hint){
+ const items=periodStore[key]||[];
+ const done=items.filter(i=>i.done).length;
+ const prog=items.length?Math.round(items.reduce((a,i)=>a+(i.done?100:(i.prog||0)),0)/items.length):0;
+ return `<div class="card" style="margin:8px 0"><h2 style="font-size:16px">${title}</h2>
+ <p class="dim">${hint}</p>
+ <div class="prog"><i style="width:${prog}%"></i></div>
+ <p class="dim">التقدم ${prog}% · خلص ${done} من ${items.length}</p>
+ ${items.map((it,i)=>`<div class="task ${it.done?'done':''}">
+   <input type="checkbox" ${it.done?'checked':''} onchange="periodToggle('${key}',${i})">
+   <label style="flex:1">${esc2(it.text)}</label>
+   <input type="number" min="0" max="100" value="${it.prog||0}" style="width:70px" onchange="periodProg('${key}',${i},this.value)">
+   <button class="btn ghost" style="padding:4px 10px" onclick="periodDel('${key}',${i})">✕</button></div>`).join('')}
+ <input id="add-${key}" placeholder="ضيف هنا…">
+ <button class="btn ghost" onclick="periodAdd('${key}')">ضيف</button></div>`;
+}
+function periodAdd(key){const el=$('add-'+key),v=el.value.trim();if(!v)return;
+ (periodStore[key]=periodStore[key]||[]).push({text:v,done:false,prog:0});savePeriods();drawPeriods()}
+function periodToggle(key,i){periodStore[key][i].done=!periodStore[key][i].done;savePeriods();drawPeriods()}
+function periodProg(key,i,v){periodStore[key][i].prog=Math.max(0,Math.min(100,+v||0));savePeriods();drawPeriods()}
+function periodDel(key,i){periodStore[key].splice(i,1);savePeriods();drawPeriods()}
+function drawPeriods(){
+ const now=new Date();now.setHours(0,0,0,0);
+ const y=now.getFullYear(),m=now.getMonth(),q=Math.floor(m/3)+1;
+ const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ $('goals-body').innerHTML=
+  periodBlock('goal-big','الهدف الكبير','هدف واحد كبير فوق، وتحته الأهداف الفرعية اللي توصله.')+
+  periodBlock('goal-sub','أهداف فرعية','كل هدف فرعي له تقدمه، علّم عليه لما يخلص.')+
+  periodBlock('goal-habits','عادات ثابتة','اللي بيتكرر كل يوم ويخدم الهدف.');
+ $('ideas-body').innerHTML=
+  periodBlock('idea-work','أفكار شغل','عملاء، مشاريع، طرق بيع.')+
+  periodBlock('idea-content','أفكار محتوى','بوستات وريلز وكاروسيل.')+
+  periodBlock('idea-invest','أفكار استثمار','فرص وحسابات وملاحظات سوق.')+
+  periodBlock('idea-personal','أفكار شخصية','أي فكرة تانية ما تضيعش.');
+ // week: Wednesday-start roadmap week containing today
+ const dayNum=Math.floor((now-RM_START)/864e5)+1;
+ const weekNo=Math.max(1,Math.ceil(dayNum/7));
+ const weekStart=new Date(RM_START);weekStart.setDate(weekStart.getDate()+(weekNo-1)*7);
+ const dayNames=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ let weekDays='';
+ for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(d.getDate()+i);
+  const list=currentTasks(d),done=list.filter(t=>t.done).length;
+  weekDays+=`<div class="task"><label style="flex:1;cursor:pointer" onclick="viewDate=parseIso('${iso(d)}');drawDaily();openSection('daily')">${dayNames[d.getDay()]} ${iso(d)}${d.getDay()===2?' · مراجعة':''}</label><span class="badge">${done}/${list.length}</span></div>`}
+ $('week-body').innerHTML=`<p class="dim">أسبوع ${weekNo} من الرود ماب · من ${iso(weekStart)} · المراجعة الثلاثاء. دوس على أي يوم تفتحه في يومي.</p>`+weekDays+
+  periodBlock('week-'+y+'-w'+weekNo,'هدف الأسبوع','أهم نتيجة للأسبوع ده.')+
+  periodBlock('week-review-'+y+'-w'+weekNo,'مراجعة الثلاثاء','إيه خلص، إيه اتأجل، وإيه يتغير الأسبوع الجاي.');
+ $('month-body').innerHTML=`<p class="dim">${monthNames[m]} ${y} · متقسم أسابيع وهدف وأرقام.</p>`+
+  periodBlock('month-goal-'+y+'-'+m,'هدف الشهر','نتيجة الشهر الأساسية.')+
+  periodBlock('month-weeks-'+y+'-'+m,'أسابيع الشهر','هدف صغير لكل أسبوع.')+
+  periodBlock('month-numbers-'+y+'-'+m,'أرقام الشهر','مكالمات، معاينات، حجوزات، صفقات، دخل.');
+ $('quarter-body').innerHTML=`<p class="dim">كوارتر ${q} من ${y} · ${monthNames[(q-1)*3]} – ${monthNames[(q-1)*3+2]}</p>`+
+  periodBlock('quarter-goal-'+y+'-'+q,'هدف الكوارتر','نتيجة التلات شهور.')+
+  periodBlock('quarter-months-'+y+'-'+q,'تقسيم الشهور','كل شهر من التلاتة هدفه إيه.')+
+  periodBlock('quarter-review-'+y+'-'+q,'مراجعة الكوارتر','إيه اتحقق وإيه يتنقل للكوارتر اللي بعده.');
+ $('year-body').innerHTML=`<p class="dim">سنة ${y} · متقسمة كوارترات وشهور.</p>`+
+  periodBlock('year-goal-'+y,'هدف السنة','الصورة الكبيرة للسنة.')+
+  periodBlock('year-quarters-'+y,'الكوارترات الأربعة','هدف كل كوارتر في سطر.')+
+  periodBlock('year-months-'+y,'الشهور الاتناشر','هدف كل شهر في سطر.')+
+  periodBlock('year-review-'+y,'مراجعة السنة','الحصاد والدروس والسنة الجاية.');
+}
+setTimeout(()=>{drawDaily();applyWidgetPending();drawPeriods()},0);
 // Books
 const BOOKS=[{"track": "سيلز", "title": "Influence: The Psychology of Persuasion", "author": "Robert Cialdini", "pages": 351}, {"track": "سيلز", "title": "The Millionaire Real Estate Agent", "author": "Gary Keller & Jay Papasan", "pages": 330}, {"track": "سيلز", "title": "How to Win Friends and Influence People", "author": "Dale Carnegie", "pages": 288}, {"track": "سيلز", "title": "SPIN Selling", "author": "Neil Rackham", "pages": 240}, {"track": "سيلز", "title": "Never Split the Difference", "author": "Chris Voss", "pages": 320}, {"track": "سيلز", "title": "Fanatical Prospecting", "author": "Jeb Blount", "pages": 400}, {"track": "سيلز", "title": "Sell It Like Serhant", "author": "Ryan Serhant", "pages": 320}, {"track": "سيلز", "title": "Question Based Selling", "author": "Thomas Freese", "pages": 300}, {"track": "سيلز", "title": "The Sandler Rules", "author": "David Sandler", "pages": 170}, {"track": "سيلز", "title": "Exactly What to Say", "author": "Phil M. Jones", "pages": 110}, {"track": "سيلز", "title": "Secrets of Closing the Sale", "author": "Zig Ziglar", "pages": 350}, {"track": "سيلز", "title": "The Closer's Survival Guide", "author": "Grant Cardone", "pages": 230}, {"track": "سيلز", "title": "Way of the Wolf", "author": "Jordan Belfort", "pages": 240}, {"track": "سيلز", "title": "The Psychology of Selling", "author": "Brian Tracy", "pages": 240}, {"track": "سيلز", "title": "What Every BODY is Saying", "author": "Joe Navarro", "pages": 260}, {"track": "سيلز", "title": "Ninja Selling", "author": "Larry Kendall", "pages": 260}, {"track": "سيلز", "title": "SHIFT: How Top Real Estate Agents Tackle Tough Times", "author": "Gary Keller", "pages": 250}, {"track": "سيلز", "title": "$100M Leads: How to Get Strangers to Want to Buy Your Stuff", "author": "Alex Hormozi", "pages": 280}, {"track": "سيلز", "title": "Gap Selling: Getting the Customer to Yes", "author": "Keenan", "pages": 288}, {"track": "سيلز", "title": "Building a StoryBrand", "author": "Donald Miller", "pages": 256}, {"track": "سيلز", "title": "To Sell Is Human", "author": "Daniel H. Pink", "pages": 272}, {"track": "سيلز", "title": "Atomic Habits", "author": "James Clear", "pages": 320}, {"track": "استثمار", "title": "The ABCs of Real Estate Investing", "author": "Ken McElroy", "pages": 200}, {"track": "استثمار", "title": "What Every Real Estate Investor Needs to Know About Cash Flow... And 36 Other Key Financial Measures", "author": "Frank Gallinelli", "pages": 300}, {"track": "استثمار", "title": "Commercial Real Estate Investing For Dummies", "author": "Peter Conti & Peter Harris", "pages": 380}, {"track": "استثمار", "title": "The Commercial Real Estate Investor's Handbook", "author": "Steven D. Fisher", "pages": 300}, {"track": "استثمار", "title": "Negotiating Commercial Real Estate Leases", "author": "Martin I. Zankel", "pages": 280}, {"track": "استثمار", "title": "The Millionaire Real Estate Investor", "author": "Gary Keller, Dave Jenks & Jay Papasan", "pages": 410}, {"track": "استثمار", "title": "The Book on Rental Property Investing", "author": "Brandon Turner", "pages": 400}, {"track": "استثمار", "title": "How to Succeed in Commercial Real Estate", "author": "John L. Bowman", "pages": 250}, {"track": "استثمار", "title": "The Book on Investing in Real Estate with No", "author": "Brandon Turner", "pages": 234}, {"track": "استثمار", "title": "Best Ever Apartment Syndication Book", "author": "Joe Fairless & Theo Hicks", "pages": 280}, {"track": "استثمار", "title": "Real Estate Finance and Investments", "author": "William Brueggeman & Jeffrey Fisher", "pages": 300}, {"track": "استثمار", "title": "Commercial Real Estate Analysis and Investments", "author": "David Geltner et al.", "pages": 300}, {"track": "استثمار", "title": "Real Estate Development: Principles and Process", "author": "Mike Miles et al.", "pages": 300}, {"track": "استثمار", "title": "نشتري كل شيء: تحولات السكن والعمران في مصر", "author": "تحرير: يحيى شوكت وشهيب فخري إسماعيل (دار المرايا، 2022)", "pages": 300}, {"track": "استثمار", "title": "عندما يدخل الدولار إلى موقع البناء", "author": "د. أحمد ياسين حامد الديب", "pages": 250}, {"track": "استثمار", "title": "The Intelligent Investor", "author": "Benjamin Graham", "pages": 300}, {"track": "استثمار", "title": "Real Estate by the Numbers", "author": "J Scott & Dave Meyer", "pages": 350}];
 let bstat=JSON.parse(localStorage.getItem('mu_books')||'{}');
@@ -201,12 +349,6 @@ $('lcount').textContent=`${list.length} من ${ALL.filter(l=>l.track===t).length
 $('llist').innerHTML=list.slice(0,300).map(l=>`<div class="task"><label style="cursor:pointer" onclick="openLesson('${l.track}',${l.n})">${l.n}. ${esc(l.title)}</label></div>`).join('')}
 function openLesson(t,n){const l=ALL.find(x=>x.track===t&&x.n===n);if(!l)return;const r=$('lreader');r.style.display='block';r.innerHTML=`<h3>${esc(l.title)}</h3>`+esc(l.body);r.scrollIntoView()}
 drawLessons();
-// Notebook sync
-function nbStat(){$('nbstat').textContent='مزامنة النوت بوك: '+(window.NotebookSync&&NotebookSync.isPaired()?'مربوط':'مش مربوط')}
-async function nbPair(){try{await NotebookSync.pairWithCode($('nbcode').value.trim(),'ماير الموحد');nbStat();nbLoad()}catch(e){$('nbstat').textContent='الربط فشل: '+e.message}}
-async function nbLoad(){try{const d=await NotebookSync.fetchToday();nbRows=d.rows||[];pushWidget();$('nbtasks').innerHTML=(d.rows||[]).map(r=>`<div class="task ${r.done?'done':''}"><input type="checkbox" ${r.done?'checked':''} onchange="nbTick('${r.id}',this.checked)"><label>${esc(r.title)}</label></div>`).join('')||'<p class="dim">مفيش صفوف النهاردة.</p>'}catch(e){$('nbstat').textContent='جلب المهام فشل: '+e.message}}
-async function nbTick(id,done){try{await NotebookSync.tick(id,done)}catch(e){}}
-nbStat(); if(window.NotebookSync&&NotebookSync.isPaired())nbLoad();
 function calcAll(){const P=+$('c_price').value,R=+$('c_rent').value*12,E=+$('c_exp').value,A=+$('c_area').value,C=+$('c_cash').value;
 const noi=R-E,fmt=n=>Math.round(n).toLocaleString('en-US');
 $('c_out').innerHTML=[['سعر المتر',fmt(P/A)+' جنيه'],['العائد الإجمالي',(R/P*100).toFixed(2)+'%'],['صافي الدخل NOI',fmt(noi)+' جنيه/سنة'],['Cap Rate',(noi/P*100).toFixed(2)+'%'],['العائد على الكاش',(noi/C*100).toFixed(2)+'%'],['فترة الاسترداد',(P/noi).toFixed(1)+' سنة']].map(r=>`<div class="book"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}
