@@ -52,7 +52,7 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
 <section id="daily">
  <div class="card"><h2>يومي</h2><div id="dayinfo" class="dim"></div>
  <div class="datenav">
-  <button class="btn ghost" onclick="moveDate(-1)">‹ اللي قبله</button>
+  <button class="btn ghost" id="prevday" onclick="moveDate(-1)">‹ اللي قبله</button>
   <input type="date" id="datepick" onchange="pickDate(this.value)">
   <button class="btn ghost" onclick="moveDate(1)">اللي بعده ›</button></div>
  <div class="todayrow"><button class="btn ghost" onclick="goToday()">النهاردة</button>
@@ -178,53 +178,109 @@ window.openTask=function(id){
  if(t.section&&t.section!=='daily'){openSection(t.section);return}
  openSection('daily');setTimeout(()=>flashEl(document.querySelector('#tasks .task[data-id="'+id+'"]')),80);
 };
-window.openTaskById=function(id,date){if(date&&typeof parseIso==='function'){viewDate=parseIso(date);if(window.drawDaily)drawDaily()}openTask(id)};
+window.openTaskById=function(id,date){if(date&&typeof parseIso==='function'){viewDate=parseIso(date);const t=new Date();t.setHours(0,0,0,0);if(viewDate<t)viewDate=t;if(window.drawDaily)drawDaily()}openTask(id)};
 
 // ===== Meyer Life standalone daily / roadmap (no old-app sync) =====
 const RM_START=new Date(2026,11,23), BOOKS_START=new Date(2027,0,20);
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function parseIso(v){const[a,b,c]=v.split('-').map(Number);return new Date(a,b-1,c)}
-let viewDate=new Date();viewDate.setHours(0,0,0,0);
+function today0(){const d=new Date();d.setHours(0,0,0,0);return d}
+let viewDate=today0();
+// ===== Rollover: start today, no past days. Unfinished task repeats same
+// every day until finished; only then that track advances. Tracks independent.
+// Progress = count of completion-log entries per task id, NOT calendar date.
+let rollover=JSON.parse(localStorage.getItem('ml_rollover')||'null');
+if(!rollover||rollover.v!==2){rollover={v:2,anchor:iso(today0()),log:{},seeded:false};
+ localStorage.setItem('ml_rollover',JSON.stringify(rollover))}
+function saveRollover(){localStorage.setItem('ml_rollover',JSON.stringify(rollover))}
+function anchorDate(){return parseIso(rollover.anchor)}
+function booksStart(){const d=anchorDate();d.setDate(d.getDate()+28);return d}
+function ensureRollover(){ // first run: start from beginning today, drop past days
+ if(rollover.seeded)return; rollover.seeded=true;
+ try{Object.keys(dailyStore).forEach(k=>{if(k<rollover.anchor)delete dailyStore[k]});
+  const st=dailyStore[rollover.anchor];
+  if(st&&st.done)Object.keys(st.done).forEach(id=>{if(st.done[id])rollover.log[id]=[rollover.anchor]});
+  saveDaily();
+  localStorage.removeItem('ml_lessons_done');
+  if(typeof lessonDone!=='undefined'){lessonDone={};
+   const tm={'lesson-sales':'sales','lesson-invest':'invest','lesson-brands':'branded','lesson-talk':'talk'};
+   Object.keys(tm).forEach(id=>{if(st&&st.done&&st.done[id])lessonDone[tm[id]+':1']=rollover.anchor});
+   localStorage.setItem('ml_lessons_done',JSON.stringify(lessonDone))}
+ }catch(e){}
+ saveRollover()}
+function logDone(id,dateIso,done){ensureRollover();
+ const a=rollover.log[id]||(rollover.log[id]=[]);
+ const i=a.indexOf(dateIso);
+ if(done&&i<0)a.push(dateIso); if(!done&&i>=0)a.splice(i,1);
+ a.sort(); saveRollover()}
+function doneOn(id,dateIso){return (rollover.log[id]||[]).includes(dateIso)}
+// pointer = index of current assignment for a track on `date`
+function trackPointer(id,date){
+ ensureRollover();
+ const today=today0(), log=(rollover.log[id]||[]).filter(d=>d>=rollover.anchor);
+ if(date<=today)return log.filter(d=>d<iso(date)).length;
+ // future preview: tomorrow = today + (finished today?1:0); after that assume each day finished
+ const base=log.filter(d=>d<iso(today)).length+(doneOn(id,iso(today))?1:0);
+ const ahead=Math.round((date-today)/864e5);
+ return base+Math.max(0,ahead-1)}
+function trackStart(id){return (id==='read-sales'||id==='read-invest')?booksStart():anchorDate()}
+function isCarried(id,date){
+ if(date<=trackStart(id))return false;
+ const y=new Date(date);y.setDate(y.getDate()-1);
+ if(y<trackStart(id))return false;
+ return trackPointer(id,date)===trackPointer(id,y)&&!doneOn(id,iso(y))}
 const DRILLS=['مكالمات متابعة عملاء: 10 مكالمات وتسجيل النتيجة','تحليل وحدة حقيقية بالحاسبة: عائد وCap Rate','مقارنة 3 وحدات في منطقة واحدة بسعر المتر','كتابة رسالة واتساب استئذان وتجربتها','معاينة أو دراسة مشروع: مطور وموقع وخطة سداد','دراسة اعتراض عميل والرد عليه بتلات جمل','تحديث قائمة العملاء والمتابعات','تحليل خطة سداد: مقدم وأقساط وصيانة','بوست محتوى: فكرة واحدة في 60 ثانية','مراجعة أرقام الأسبوع: مكالمات ومعاينات وحجوزات'];
 const LISTEN=['ملخص كتاب سيلز','درس تفاوض','تحليل سوق عقاري مصري','درس براندات وفنادق','مهارة كلام وعرض','درس استثمار عقاري','قصة صفقة وتحليلها'];
-function readingIndex(date){ // reading days since BOOKS_START excluding Tuesdays, 0-based; -1 before
- if(date<BOOKS_START)return -1;let n=0;const d=new Date(BOOKS_START);
- while(d<date){if(d.getDay()!==2)n++;d.setDate(d.getDate()+1)}return date.getDay()===2?-2:n}
 function bookAt(track,idx){ // 10 pages/day through BOOKS list (defined below, hoisted via function call time)
  let pages=idx*10;for(const b of BOOKS.filter(x=>x.track===track)){if(pages<b.pages)return{title:b.title,from:pages+1,to:Math.min(b.pages,pages+10)};pages-=b.pages}
  return null}
 function lessonTitle(track,n){const l=(window.LESSONS||[]).find(x=>x.track===track&&x.n===n);return l?l.title:''}
+function reviewDue(id,date){ // Tuesday review; if unfinished it carries to following days until done
+ const d=new Date(date);while(d.getDay()!==2)d.setDate(d.getDate()-1);
+ if(d<anchorDate())return false;
+ if(iso(d)===iso(date))return true;
+ return !(rollover.log[id]||[]).some(x=>x>=iso(d)&&x<iso(date))}
 function fixedTasks(date){
- const day=Math.floor((date-RM_START)/864e5)+1, tue=date.getDay()===2;
- const study=Math.max(0,day-1-Math.floor((day+5)/7)); // approx non-review index
- const salesN=study%251+1, invN=study%251+1, brN=study%259+1, talkN=study%10+1;
+ ensureRollover();
+ const tue=date.getDay()===2, bs=booksStart();
+ const salesN=trackPointer('lesson-sales',date)%251+1,
+       invN=trackPointer('lesson-invest',date)%251+1,
+       brN=trackPointer('lesson-brands',date)%259+1,
+       talkN=trackPointer('lesson-talk',date)%10+1;
  const t=[];
- t.push({id:'khalwa',cat:'الخلوة',text:'الخلوة: صلاة وقراءة ومزمور وكلمة لليوم',section:'daily'});
- if(tue){
-  t.push({id:'review-week',cat:'مراجعة',text:'مراجعة الأسبوع: إيه خلص وإيه اتأجل وليه',section:'week'});
-  t.push({id:'review-lessons',cat:'مراجعة',text:'مراجعة دروس وقراءة الأسبوع وكتابة أهم 3 نقط',section:'learn'});
-  t.push({id:'review-numbers',cat:'مراجعة',text:'مراجعة أرقام الشغل: مكالمات ومعاينات ومتابعات وحجوزات',section:'month'});
+ const add=o=>{o.carried=isCarried(o.id,date);t.push(o)};
+ add({id:'khalwa',cat:'الخلوة',text:'الخلوة: صلاة وقراءة ومزمور وكلمة لليوم',section:'daily'});
+ // lessons: same lesson every day until ticked done, then next lesson next day
+ add({id:'lesson-sales',cat:'درس سيلز',track:'sales',n:salesN,text:`درس سيلز ${salesN}: ${lessonTitle('sales',salesN)}`,section:'lessons'});
+ add({id:'lesson-invest',cat:'درس استثمار',track:'invest',n:invN,text:`درس استثمار ${invN}: ${lessonTitle('invest',invN)}`,section:'lessons'});
+ add({id:'lesson-brands',cat:'درس براندات',track:'branded',n:brN,text:`درس براندات وفنادق ${brN}: ${lessonTitle('branded',brN)}`,section:'lessons'});
+ add({id:'lesson-talk',cat:'كلام',track:'talk',n:talkN,text:`درس كلام ${talkN}: ${lessonTitle('talk',talkN)}`,section:'lessons'});
+ if(date<bs){
+  const d1=trackPointer('drill1',date), d2=trackPointer('drill2',date);
+  add({id:'drill1',cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[d1%DRILLS.length],section:'daily'});
+  add({id:'drill2',cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[(d2+5)%DRILLS.length],section:'calc'});
  }else{
-  t.push({id:'lesson-sales',cat:'درس سيلز',track:'sales',n:salesN,text:`درس سيلز ${salesN}: ${lessonTitle('sales',salesN)}`,section:'lessons'});
-  t.push({id:'lesson-invest',cat:'درس استثمار',track:'invest',n:invN,text:`درس استثمار ${invN}: ${lessonTitle('invest',invN)}`,section:'lessons'});
-  t.push({id:'lesson-brands',cat:'درس براندات',track:'branded',n:brN,text:`درس براندات وفنادق ${brN}: ${lessonTitle('branded',brN)}`,section:'lessons'});
-  t.push({id:'lesson-talk',cat:'كلام',track:'talk',n:talkN,text:`درس كلام ${talkN}: ${lessonTitle('talk',talkN)}`,section:'lessons'});
-  const ri=readingIndex(date);
-  if(ri<0){
-   t.push({id:'drill1',cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[(day-1)%DRILLS.length],section:'daily'});
-   t.push({id:'drill2',cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[(day+4)%DRILLS.length],section:'calc'});
-  }else{
-   const sb=bookAt('سيلز',ri), ib=bookAt('استثمار',ri);
-   if(sb)t.push({id:'read-sales',cat:'قراءة سيلز',book:sb.title,from:sb.from,to:sb.to,text:`قراءة سيلز 10 صفحات: ${sb.title} (ص ${sb.from}–${sb.to})`,section:'learn'});
-   if(ib)t.push({id:'read-invest',cat:'قراءة استثمار',book:ib.title,from:ib.from,to:ib.to,text:`قراءة استثمار 10 صفحات: ${ib.title} (ص ${ib.from}–${ib.to})`,section:'learn'});
-  }
+  // unfinished drill from before books start carries until done, then stops
+  ['drill1','drill2'].forEach((id,k)=>{
+   const before=new Date(bs);before.setDate(before.getDate()-1);
+   const finishedSince=(rollover.log[id]||[]).some(x=>x>=iso(bs)&&x<iso(date));
+   if(!doneOn(id,iso(before))&&!finishedSince&&date>=bs){
+    const dp=trackPointer(id,bs);
+    add({id,cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[(dp+(k?5:0))%DRILLS.length],section:k?'calc':'daily'})}});
+  const sb=bookAt('سيلز',trackPointer('read-sales',date)),
+        ib=bookAt('استثمار',trackPointer('read-invest',date));
+  if(sb)add({id:'read-sales',cat:'قراءة سيلز',book:sb.title,from:sb.from,to:sb.to,text:`قراءة سيلز 10 صفحات: ${sb.title} (ص ${sb.from}–${sb.to})`,section:'learn'});
+  if(ib)add({id:'read-invest',cat:'قراءة استثمار',book:ib.title,from:ib.from,to:ib.to,text:`قراءة استثمار 10 صفحات: ${ib.title} (ص ${ib.from}–${ib.to})`,section:'learn'});
  }
- t.push({id:'listen',cat:'سماع',text:'سماع 15 دقيقة: '+LISTEN[(day-1)%LISTEN.length],section:'learn'});
- t.push({id:'work',cat:'شغل',text:'شغل اليوم: متابعة العملاء والليدز وتسجيل النتيجة',section:'sender'});
- t.push({id:'content',cat:'محتوى',text:'محتوى تمليك: بوست أو فكرة بوست جاهزة',section:'studio'});
- t.push({id:'gym',cat:'جيم',text:'تمرين أو حركة اليوم',section:'settings'});
- t.push({id:'idea',cat:'أفكار',text:'كتابة فكرة واحدة في قسم الأفكار',section:'ideas'});
- t.push({id:'close',cat:'إغلاق اليوم',text:'إغلاق اليوم: أهم حاجة اتعلمتها وبكرة أول مهمة إيه',section:'goals'});
+ if(reviewDue('review-week',date))add({id:'review-week',cat:'مراجعة',text:'مراجعة الأسبوع: إيه خلص وإيه اتأجل وليه',section:'week'});
+ if(reviewDue('review-lessons',date))add({id:'review-lessons',cat:'مراجعة',text:'مراجعة دروس وقراءة الأسبوع وكتابة أهم 3 نقط',section:'learn'});
+ if(reviewDue('review-numbers',date))add({id:'review-numbers',cat:'مراجعة',text:'مراجعة أرقام الشغل: مكالمات ومعاينات ومتابعات وحجوزات',section:'month'});
+ add({id:'listen',cat:'سماع',text:'سماع 15 دقيقة: '+LISTEN[trackPointer('listen',date)%LISTEN.length],section:'learn'});
+ add({id:'work',cat:'شغل',text:'شغل اليوم: متابعة العملاء والليدز وتسجيل النتيجة',section:'sender'});
+ add({id:'content',cat:'محتوى',text:'محتوى تمليك: بوست أو فكرة بوست جاهزة',section:'studio'});
+ add({id:'gym',cat:'جيم',text:'تمرين أو حركة اليوم',section:'settings'});
+ add({id:'idea',cat:'أفكار',text:'كتابة فكرة واحدة في قسم الأفكار',section:'ideas'});
+ add({id:'close',cat:'إغلاق اليوم',text:'إغلاق اليوم: أهم حاجة اتعلمتها وبكرة أول مهمة إيه',section:'goals'});
  return t;
 }
 const SECTIONS=[['khalwa','الخلوة'],['sales','سيلز'],['invest','استثمار'],['brands','براندات وفنادق'],['speech','كلام'],['reading','قراءة'],['listen','سماع'],['work','شغل'],['content','محتوى'],['gym','جيم'],['ideas','أفكار'],['personal','شخصي'],['review','مراجعة'],['other','أخرى']];
@@ -246,19 +302,34 @@ let dailyStore=JSON.parse(localStorage.getItem('ml_daily')||'{}');
 function dayState(date){const k=iso(date);if(!dailyStore[k])dailyStore[k]={order:null,done:{},custom:[]};return dailyStore[k]}
 function saveDaily(){localStorage.setItem('ml_daily',JSON.stringify(dailyStore))}
 function currentTasks(date){
+ ensureRollover();
  const fixed=fixedTasks(date), st=dayState(date);
- const rec=recurring.filter(r=>!r.from||iso(date)>=r.from).map(r=>({id:r.id,cat:SECNAME[r.sec]||'أخرى',sec:r.sec,text:r.text,section:'daily',custom:true,repeat:true}));
- const all=fixed.concat(rec).concat(st.custom.map(c=>({id:c.id,cat:SECNAME[c.sec]||'إضافية',sec:c.sec||'other',text:c.text,section:'daily',custom:true,repeat:false})));
+ const yest=new Date(date);yest.setDate(yest.getDate()-1);
+ const rec=recurring.filter(r=>!r.from||iso(date)>=r.from).map(r=>({id:r.id,cat:SECNAME[r.sec]||'أخرى',sec:r.sec,text:r.text,section:'daily',custom:true,repeat:true,
+  carried:!!r.from&&r.from<iso(date)&&!(dailyStore[iso(yest)]&&dailyStore[iso(yest)].done[r.id])}));
+ // custom tasks added on earlier days and still unfinished carry over, same task, until done
+ const carriedCustom=[];
+ Object.keys(dailyStore).filter(k=>k>=rollover.anchor&&k<iso(date)).sort().forEach(k=>{
+  (dailyStore[k].custom||[]).forEach(c=>{
+   if(doneOn(c.id,k)||(rollover.log[c.id]||[]).some(x=>x>k&&x<=iso(date)))return;
+   if(carriedCustom.some(x=>x.id===c.id))return;
+   carriedCustom.push({id:c.id,cat:SECNAME[c.sec]||'إضافية',sec:c.sec||'other',text:c.text,section:'daily',custom:true,repeat:false,carried:true,origin:k})})});
+ const all=fixed.concat(rec).concat(carriedCustom).concat(st.custom.map(c=>({id:c.id,cat:SECNAME[c.sec]||'إضافية',sec:c.sec||'other',text:c.text,section:'daily',custom:true,repeat:false})));
  if(st.order){const pos={};st.order.forEach((id,i)=>pos[id]=i);
   all.sort((a,b)=>(pos[a.id]??999)-(pos[b.id]??999))}
  return all.map(t=>({...t,done:!!st.done[t.id]}));
 }
 function drawDaily(){
- const date=viewDate, day=Math.floor((date-RM_START)/864e5)+1;
+ ensureRollover();
+ if(viewDate<today0())viewDate=today0();
+ const date=viewDate, day=Math.floor((date-anchorDate())/864e5)+1;
  const names=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
- $('datepick').value=iso(date);
+ $('datepick').value=iso(date); $('datepick').min=iso(today0());
+ const pv=$('prevday'); if(pv){pv.disabled=iso(date)<=iso(today0());pv.style.opacity=pv.disabled?'.35':'1'}
  $('dayinfo').textContent=`${names[date.getDay()]} ${iso(date)} · يوم ${day} من 742 في الرود ماب`+
-  (day<1?' · الرود ماب تبدأ 23 ديسمبر 2026':day<=28?' · أول 4 أسابيع تدريبات عملية، الكتب من 20 يناير 2027':date.getDay()===2?' · يوم مراجعة الثلاثاء':' · قراءة 10+10 ودروس');
+  (day<=28?' · أول 4 أسابيع تدريبات عملية، الكتب بعد 28 يوم':' · قراءة 10+10 ودروس')+
+  (date.getDay()===2?' · يوم مراجعة الثلاثاء':'')+
+  ' · اللي ما يخلصش بيترحل لبكرة زي ما هو لحد ما يخلص';
  $('dayprog').style.width=Math.max(0,Math.min(100,day/742*100))+'%';
  const list=currentTasks(date), done=list.filter(t=>t.done).length;
  $('daycount').textContent=`خلص ${done} من ${list.length} مهمة`;
@@ -268,7 +339,7 @@ function drawDaily(){
   return `<div class="sec-head"><b>${name}</b><span class="badge">${gd}/${g.length}</span></div>`+
   g.map(([t,i])=>`<div class="task ${t.done?'done':''}" data-id="${t.id}" data-idx="${i}">
   <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')">
-  <label style="flex:1;cursor:pointer" onclick="openTask('${t.id}')">${esc(t.text)}${t.repeat?' <span class="badge">🔁 كل يوم</span>':''}</label>
+  <label style="flex:1;cursor:pointer" onclick="openTask('${t.id}')">${esc(t.text)}${t.repeat?' <span class="badge">🔁 كل يوم</span>':''}${t.carried&&!t.done?' <span class="badge">↩ مترحلة</span>':''}</label>
   ${t.custom?`<button class="btn ghost mini rep ${t.repeat?'on':''}" title="تتكرر كل يوم" onclick="toggleRepeat('${t.id}')">🔁</button>
   <button class="btn ghost mini" onclick="delTask('${t.id}')">✕</button>`:''}
   <button class="btn ghost mini ${remTime(t.id)?'rep on':''}" title="تنبيه" onclick="setReminder('${t.id}')">${remTime(t.id)?'🔔 '+remTime(t.id):'🔔'}</button>
@@ -276,7 +347,11 @@ function drawDaily(){
  bindDrag();
  pushWidget();
 }
-function toggleTask(id){const st=dayState(viewDate);st.done[id]=!st.done[id];saveDaily();drawDaily();if(window.drawTodaySync)drawTodaySync();if(window.drawLessons)drawLessons()}
+function syncLessonDone(id,done,dateIso){try{const t=fixedTasks(parseIso(dateIso)).find(x=>x.id===id);
+ if(t&&t.track){if(done)lessonDone[t.track+':'+t.n]=dateIso;else delete lessonDone[t.track+':'+t.n];saveLessonDone()}}catch(e){}}
+function toggleTask(id){if(viewDate>today0()){alert('ده يوم جاي للمعاينة، التعليم لما ييجي اليوم نفسه.');drawDaily();return}
+ const st=dayState(viewDate);st.done[id]=!st.done[id];saveDaily();logDone(id,iso(viewDate),st.done[id]);syncLessonDone(id,st.done[id],iso(viewDate));
+ drawDaily();if(window.drawTodaySync)drawTodaySync();if(window.drawLessons)drawLessons()}
 let reminders=JSON.parse(localStorage.getItem('ml_reminders')||'{}');
 function remKey(id){return iso(viewDate)+':'+id}
 function remTime(id){return reminders[remKey(id)]||''}
@@ -343,17 +418,17 @@ function testNotif(){try{
    if(p==='granted')new Notification('Meyer Life',{body:'ده تنبيه تجريبي، الإشعارات شغالة ✅'});
    else alert('الإشعارات مش مفعلة، فعّلها من إعدادات المتصفح/الموبايل.')})}
  else alert('الإشعارات مش مدعومة هنا، جرّب من التطبيق نفسه.')}catch(e){alert('حصلت مشكلة في التنبيه: '+e)}}
-function moveDate(n){viewDate.setDate(viewDate.getDate()+n);drawDaily()}
-function pickDate(v){if(v){viewDate=parseIso(v);drawDaily()}}
-function goToday(){viewDate=new Date();viewDate.setHours(0,0,0,0);drawDaily()}
+function moveDate(n){viewDate.setDate(viewDate.getDate()+n);if(viewDate<today0())viewDate=today0();drawDaily()}
+function pickDate(v){if(v){viewDate=parseIso(v);if(viewDate<today0())viewDate=today0();drawDaily()}}
+function goToday(){viewDate=today0();drawDaily()}
 (function(){const sel=$('newsec');if(sel)sel.innerHTML=SECTIONS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')})();
 function pushWidget(){try{if(window.MeyerWidget){
  const today=new Date();today.setHours(0,0,0,0);
- const all=currentTasks(today).slice(0,8).map(t=>({src:'daily',id:t.id,date:iso(today),text:'['+(SECNAME[secOf(t)]||'')+'] '+t.text,done:t.done,section:t.section,track:t.track||'',n:t.n||0,book:t.book||''}));
+ const all=currentTasks(today).slice(0,8).map(t=>({src:'daily',id:t.id,date:iso(today),text:'['+(SECNAME[secOf(t)]||'')+'] '+(t.carried&&!t.done?'↩ مترحلة: ':'')+t.text,done:t.done,section:t.section,track:t.track||'',n:t.n||0,book:t.book||''}));
  window.MeyerWidget.setTasks(JSON.stringify(all))}}catch(e){}}
 function applyWidgetPending(){try{if(!window.MeyerWidget||!window.MeyerWidget.getPending)return;
  const acts=JSON.parse(window.MeyerWidget.getPending()||'[]');let changed=false;
- acts.forEach(a=>{if(a.date&&a.id){const st=dayState(parseIso(a.date));st.done[a.id]=a.done;changed=true}});
+ acts.forEach(a=>{if(a.date&&a.id){const st=dayState(parseIso(a.date));st.done[a.id]=a.done;logDone(a.id,a.date,a.done);syncLessonDone(a.id,a.done,a.date);changed=true}});
  if(changed){saveDaily();drawDaily();drawTodaySync();if(window.drawLessons)drawLessons()}}catch(e){}}
 
 // ===== Single source of truth: Notebook <-> Lessons/Reading/Khalwa =====
@@ -367,7 +442,8 @@ function isLessonDone(track,n){const a=assignedFor(track,n);
  if(a)return !!dayState(viewDate).done[a.id];
  return !!lessonDone[track+':'+n]}
 function toggleLesson(track,n){const a=assignedFor(track,n);
- if(a){const st=dayState(viewDate);st.done[a.id]=!st.done[a.id];
+ if(a&&viewDate>today0()){alert('ده يوم جاي للمعاينة، التعليم لما ييجي اليوم نفسه.');return}
+ if(a){const st=dayState(viewDate);st.done[a.id]=!st.done[a.id];logDone(a.id,iso(viewDate),st.done[a.id]);
   if(st.done[a.id])lessonDone[track+':'+n]=iso(viewDate);else delete lessonDone[track+':'+n];
   saveDaily();saveLessonDone();drawDaily()}
  else{if(lessonDone[track+':'+n])delete lessonDone[track+':'+n];else lessonDone[track+':'+n]=iso(viewDate);saveLessonDone()}
@@ -380,7 +456,7 @@ window.drawTodaySync=function(){const box=$('todaysync');if(!box)return;
  box.innerHTML=`<div class="card" style="margin:8px 0"><h2 style="font-size:16px">حاجة النهاردة (${iso(viewDate)}) — ${done}/${list.length}</h2>
  <p class="dim">نفس التعليم اللي في النوت بوك بالظبط: علّم هنا يسمع هناك والعكس، والويدجت كمان.</p>`+
  list.map(t=>`<div class="task ${t.done?'done':''}" id="sync-${t.id}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')">
- <label style="flex:1;cursor:pointer" onclick="openTask('${t.id}')">${esc2(t.text)}</label><span class="badge">${esc2(t.cat)}</span></div>`).join('')+'</div>'};
+ <label style="flex:1;cursor:pointer" onclick="openTask('${t.id}')">${esc2(t.text)}${t.carried&&!t.done?' <span class="badge">↩ مترحلة</span>':''}</label><span class="badge">${esc2(t.cat)}</span></div>`).join('')+'</div>'};
 // ===== Goals / Ideas / Week / Month / Quarter / Year =====
 let periodStore=JSON.parse(localStorage.getItem('ml_periods')||'{}');
 function savePeriods(){localStorage.setItem('ml_periods',JSON.stringify(periodStore))}
@@ -420,12 +496,13 @@ function drawPeriods(){
   periodBlock('idea-invest','أفكار استثمار','فرص وحسابات وملاحظات سوق.')+
   periodBlock('idea-personal','أفكار شخصية','أي فكرة تانية ما تضيعش.');
  // week: Wednesday-start roadmap week containing today
- const dayNum=Math.floor((now-RM_START)/864e5)+1;
+ ensureRollover(); const dayNum=Math.max(1,Math.floor((now-anchorDate())/864e5)+1);
  const weekNo=Math.max(1,Math.ceil(dayNum/7));
- const weekStart=new Date(RM_START);weekStart.setDate(weekStart.getDate()+(weekNo-1)*7);
+ const weekStart=anchorDate();weekStart.setDate(weekStart.getDate()+(weekNo-1)*7);
  const dayNames=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  let weekDays='';
  for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(d.getDate()+i);
+  if(d<now)continue; // no past days
   const list=currentTasks(d),done=list.filter(t=>t.done).length;
   weekDays+=`<div class="task"><label style="flex:1;cursor:pointer" onclick="viewDate=parseIso('${iso(d)}');drawDaily();openSection('daily')">${dayNames[d.getDay()]} ${iso(d)}${d.getDay()===2?' · مراجعة':''}</label><span class="badge">${done}/${list.length}</span></div>`}
  $('week-body').innerHTML=`<p class="dim">أسبوع ${weekNo} من الرود ماب · من ${iso(weekStart)} · المراجعة الثلاثاء. دوس على أي يوم تفتحه في يومي.</p>`+weekDays+
