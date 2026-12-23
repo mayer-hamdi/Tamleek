@@ -33,7 +33,7 @@ public class MeyerWidget extends AppWidgetProvider {
         v.setTextViewText(rid(ctx,"widget_day"), day<1 ? "الرود ماب تبدأ 23 ديسمبر 2026" : "يوم "+day+" من 742 في الرود ماب"+(day<=28?" · تدريبات عملية":""));
         SharedPreferences p=ctx.getSharedPreferences("meyer_widget",Context.MODE_PRIVATE);
         JSONArray arr; try{ arr=new JSONArray(p.getString("tasks_json","[]")); }catch(Exception e){ arr=new JSONArray(); }
-        for(int i=0;i<5;i++){
+        for(int i=0;i<8;i++){
             int row=rid(ctx,"row"+i), check=rid(ctx,"check"+i), task=rid(ctx,"task"+i);
             if(i>=arr.length()){
                 v.setViewVisibility(row, i==0?View.VISIBLE:View.GONE);
@@ -70,7 +70,7 @@ public class MeyerWidget extends AppWidgetProvider {
                 boolean done=!t.optBoolean("done",false); t.put("done",done);
                 JSONArray pending; try{ pending=new JSONArray(p.getString("pending","[]")); }catch(Exception e){ pending=new JSONArray(); }
                 JSONObject act=new JSONObject();
-                act.put("src",t.optString("src","local")); act.put("index",t.optInt("index",idx));
+                act.put("src",t.optString("src","daily")); act.put("date",t.optString("date",""));
                 act.put("id",t.optString("id","")); act.put("done",done); pending.put(act);
                 p.edit().putString("tasks_json",arr.toString()).putString("pending",pending.toString()).apply();
             }catch(Exception ignored){}

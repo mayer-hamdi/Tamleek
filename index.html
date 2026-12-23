@@ -27,22 +27,40 @@ input,textarea,select{width:100%;background:#070B0E;color:#F0F4F8;border:1px sol
 #slides canvas{width:100%;border-radius:12px;border:1px solid #1A2634}
 a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;background:#8EB4F0}
+.datenav{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:stretch;margin:10px 0}
+.datenav .btn{margin:0;padding:10px 6px;font-size:14px;white-space:nowrap}
+.datenav input{margin:0;text-align:center;min-width:0}
+.todayrow{display:flex;gap:8px;margin:0 0 6px}.todayrow .btn{margin:0;flex:1}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin:16px 0 2px;padding:8px 10px;background:#0B1219;border:1px solid #1A2634;border-radius:12px}
+.sec-head b{color:#8EB4F0}.task{touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:12px;padding:10px 6px}
+.task.dragging{opacity:.85;background:#1F2A36;border:1px solid #8EB4F0;touch-action:none;position:relative;z-index:3}
+.mini{padding:2px 7px!important;font-size:12px;margin:0!important}
+.rep.on{background:#8EB4F0!important;color:#070B0E!important}
+.addgrid{display:grid;grid-template-columns:1fr;gap:2px;margin-top:12px}
+.addrow{display:flex;gap:8px;align-items:center}.addrow select{width:auto;flex:1}.addrow label{white-space:nowrap;font-size:14px}
+
 </style></head><body>
 <header><h1>Meyer Life <span>· تمليك</span></h1><div class="sub">النظام الموحد — يومي · أهداف · أفكار · دروس وقراءة · داتا · سندر · ستوديو</div></header>
 <nav id="nav"></nav>
 <main>
 <section id="daily">
  <div class="card"><h2>يومي</h2><div id="dayinfo" class="dim"></div>
- <div style="display:flex;gap:8px;align-items:center;margin:8px 0">
-  <button class="btn ghost" onclick="moveDate(-1)">اليوم اللي قبله</button>
-  <input type="date" id="datepick" style="width:auto" onchange="pickDate(this.value)">
-  <button class="btn ghost" onclick="moveDate(1)">اليوم اللي بعده</button>
-  <button class="btn ghost" onclick="goToday()">النهاردة</button></div>
+ <div class="datenav">
+  <button class="btn ghost" onclick="moveDate(-1)">‹ اللي قبله</button>
+  <input type="date" id="datepick" onchange="pickDate(this.value)">
+  <button class="btn ghost" onclick="moveDate(1)">اللي بعده ›</button></div>
+ <div class="todayrow"><button class="btn ghost" onclick="goToday()">النهاردة</button>
+ <button class="btn ghost" onclick="testNotif()">🔔 ابعت تنبيه تجريبي</button></div>
  <div class="prog" style="margin:10px 0"><i id="dayprog"></i></div>
  <div id="daycount" class="badge"></div>
- <p class="dim">مهام ثابتة كل يوم من الرود ماب والدروس والقراءة والسماع والخلوة. علّم على اللي خلص، وحرّك أي مهمة فوق وتحت بالأسهم، الترتيب بيتحفظ.</p>
+ <p class="dim">المهام متقسمة سكشنز. دوسة مطولة على أي مهمة واسحبها فوق وتحت للترتيب. علّم على اللي خلص، والترتيب بيتحفظ.</p>
  <div id="tasks"></div>
- <input id="newtask" placeholder="مهمة إضافية لليوم ده…"><button class="btn" onclick="addTask()">ضيف مهمة</button>
+ <div class="addgrid">
+  <input id="newtask" placeholder="مهمة جديدة…">
+  <div class="addrow"><select id="newsec"></select>
+  <label><input type="checkbox" id="newrepeat" style="width:auto"> تتكرر كل يوم 🔁</label></div>
+  <button class="btn" onclick="addTask()">ضيف مهمة</button>
+ </div>
  <p class="dim">كل حاجة بتتحفظ على الجهاز بس، من غير ربط بأي تطبيق قديم.</p></div>
 </section>
 <section id="goals"><div class="card"><h2>الأهداف</h2><div id="goals-body"></div></div></section>
@@ -176,12 +194,28 @@ function fixedTasks(date){
  t.push({id:'close',cat:'إغلاق اليوم',text:'إغلاق اليوم: أهم حاجة اتعلمتها وبكرة أول مهمة إيه',section:'goals'});
  return t;
 }
+const SECTIONS=[['khalwa','الخلوة'],['sales','سيلز'],['invest','استثمار'],['brands','براندات وفنادق'],['speech','كلام'],['reading','قراءة'],['listen','سماع'],['work','شغل'],['content','محتوى'],['gym','جيم'],['ideas','أفكار'],['personal','شخصي'],['review','مراجعة'],['other','أخرى']];
+const SECNAME=Object.fromEntries(SECTIONS);
+function secOf(t){ if(t.sec&&SECNAME[t.sec])return t.sec;
+ const c=t.cat||'';
+ if(c.includes('خلوة'))return'khalwa'; if(c.includes('سيلز')&&c.includes('قراءة'))return'reading';
+ if(c.includes('استثمار')&&c.includes('قراءة'))return'reading';
+ if(c.includes('سيلز'))return'sales'; if(c.includes('استثمار'))return'invest';
+ if(c.includes('براند'))return'brands'; if(c==='كلام')return'speech';
+ if(c.includes('قراءة'))return'reading'; if(c.includes('سماع'))return'listen';
+ if(c.includes('شغل')||c.includes('تدريب'))return'work'; if(c.includes('محتوى'))return'content';
+ if(c.includes('جيم'))return'gym'; if(c.includes('أفكار'))return'ideas';
+ if(c.includes('مراجعة'))return'review'; if(c.includes('إغلاق'))return'personal';
+ return'other';}
+let recurring=JSON.parse(localStorage.getItem('ml_recurring')||'[]');
+function saveRecurring(){localStorage.setItem('ml_recurring',JSON.stringify(recurring))}
 let dailyStore=JSON.parse(localStorage.getItem('ml_daily')||'{}');
 function dayState(date){const k=iso(date);if(!dailyStore[k])dailyStore[k]={order:null,done:{},custom:[]};return dailyStore[k]}
 function saveDaily(){localStorage.setItem('ml_daily',JSON.stringify(dailyStore))}
 function currentTasks(date){
  const fixed=fixedTasks(date), st=dayState(date);
- const all=fixed.concat(st.custom.map(c=>({id:c.id,cat:'إضافية',text:c.text,section:'daily',custom:true})));
+ const rec=recurring.filter(r=>!r.from||iso(date)>=r.from).map(r=>({id:r.id,cat:SECNAME[r.sec]||'أخرى',sec:r.sec,text:r.text,section:'daily',custom:true,repeat:true}));
+ const all=fixed.concat(rec).concat(st.custom.map(c=>({id:c.id,cat:SECNAME[c.sec]||'إضافية',sec:c.sec||'other',text:c.text,section:'daily',custom:true,repeat:false})));
  if(st.order){const pos={};st.order.forEach((id,i)=>pos[id]=i);
   all.sort((a,b)=>(pos[a.id]??999)-(pos[b.id]??999))}
  return all.map(t=>({...t,done:!!st.done[t.id]}));
@@ -195,13 +229,19 @@ function drawDaily(){
  $('dayprog').style.width=Math.max(0,Math.min(100,day/742*100))+'%';
  const list=currentTasks(date), done=list.filter(t=>t.done).length;
  $('daycount').textContent=`خلص ${done} من ${list.length} مهمة`;
- $('tasks').innerHTML=list.map((t,i)=>`<div class="task ${t.done?'done':''}">
+ const groups={}; list.forEach((t,i)=>{const k=secOf(t);(groups[k]=groups[k]||[]).push([t,i])});
+ $('tasks').innerHTML=SECTIONS.filter(([k])=>groups[k]).map(([k,name])=>{
+  const g=groups[k],gd=g.filter(([t])=>t.done).length;
+  return `<div class="sec-head"><b>${name}</b><span class="badge">${gd}/${g.length}</span></div>`+
+  g.map(([t,i])=>`<div class="task ${t.done?'done':''}" data-id="${t.id}" data-idx="${i}">
   <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')">
-  <label style="flex:1;cursor:pointer" onclick="openSection('${t.section}')"><span class="badge">${t.cat}</span> ${esc(t.text)}</label>
-  <button class="btn ghost" style="padding:4px 10px" onclick="moveTask(${i},-1)" ${i===0?'disabled':''}>↑</button>
-  <button class="btn ghost" style="padding:4px 10px" onclick="moveTask(${i},1)" ${i===list.length-1?'disabled':''}>↓</button>
-  ${t.custom?`<button class="btn ghost" style="padding:4px 10px" onclick="delTask('${t.id}')">✕</button>`:''}
- </div>`).join('');
+  <label style="flex:1;cursor:pointer" onclick="openSection('${t.section}')">${esc(t.text)}${t.repeat?' <span class="badge">🔁 كل يوم</span>':''}</label>
+  ${t.custom?`<button class="btn ghost mini rep ${t.repeat?'on':''}" title="تتكرر كل يوم" onclick="toggleRepeat('${t.id}')">🔁</button>
+  <button class="btn ghost mini" onclick="delTask('${t.id}')">✕</button>`:''}
+  <button class="btn ghost mini" onclick="moveTask(${i},-1)" ${i===0?'disabled':''}>↑</button>
+  <button class="btn ghost mini" onclick="moveTask(${i},1)" ${i===list.length-1?'disabled':''}>↓</button>
+ </div>`).join('')}).join('');
+ bindDrag();
  pushWidget();
 }
 function toggleTask(id){const st=dayState(viewDate);st.done[id]=!st.done[id];saveDaily();drawDaily()}
@@ -209,17 +249,56 @@ function moveTask(i,dir){const list=currentTasks(viewDate),j=i+dir;if(j<0||j>=li
  const ids=list.map(t=>t.id);[ids[i],ids[j]]=[ids[j],ids[i]];
  dayState(viewDate).order=ids;saveDaily();drawDaily()}
 function addTask(){const v=$('newtask').value.trim();if(!v)return;
- const st=dayState(viewDate);st.custom.push({id:'c'+Date.now(),text:v});
- if(st.order)st.order.push(st.custom[st.custom.length-1].id);
- $('newtask').value='';saveDaily();drawDaily()}
-function delTask(id){const st=dayState(viewDate);st.custom=st.custom.filter(c=>c.id!==id);
+ const sec=$('newsec').value||'other', rep=$('newrepeat').checked, id='c'+Date.now();
+ if(rep){recurring.push({id,text:v,sec,from:iso(viewDate)});saveRecurring()}
+ else{const st=dayState(viewDate);st.custom.push({id,text:v,sec});
+  if(st.order)st.order.push(id);}
+ $('newtask').value='';$('newrepeat').checked=false;saveDaily();drawDaily()}
+function delTask(id){const st=dayState(viewDate);
+ st.custom=st.custom.filter(c=>c.id!==id);
+ recurring=recurring.filter(r=>r.id!==id);saveRecurring();
  if(st.order)st.order=st.order.filter(x=>x!==id);delete st.done[id];saveDaily();drawDaily()}
+function toggleRepeat(id){const st=dayState(viewDate);
+ const ri=recurring.findIndex(r=>r.id===id);
+ if(ri>=0){const r=recurring.splice(ri,1)[0];saveRecurring();
+  st.custom.push({id:r.id,text:r.text,sec:r.sec});}
+ else{const ci=st.custom.findIndex(c=>c.id===id);if(ci<0)return;
+  const c=st.custom.splice(ci,1)[0];
+  recurring.push({id:c.id,text:c.text,sec:c.sec||'other',from:iso(viewDate)});saveRecurring();}
+ saveDaily();drawDaily()}
+// long-press drag reorder
+function bindDrag(){document.querySelectorAll('#tasks .task').forEach(el=>{
+ let timer=null,drag=false,startY=0;
+ el.addEventListener('pointerdown',e=>{if(e.target.closest('input,button'))return;
+  startY=e.clientY;
+  timer=setTimeout(()=>{drag=true;el.classList.add('dragging');
+   try{el.setPointerCapture(e.pointerId)}catch(_){}
+   if(navigator.vibrate)navigator.vibrate(30)},350)});
+ el.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();
+  const y=e.clientY;
+  document.querySelectorAll('#tasks .task:not(.dragging)').forEach(o=>{
+   const r=o.getBoundingClientRect(),mid=r.top+r.height/2;
+   if(y<mid&&el.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING)o.parentNode.insertBefore(el,o);
+   else if(y>mid&&el.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_PRECEDING)o.parentNode.insertBefore(el,o.nextSibling);});
+  el.scrollIntoView({block:'nearest'})});
+ const end=()=>{clearTimeout(timer);if(!drag)return;drag=false;el.classList.remove('dragging');
+  const ids=[...document.querySelectorAll('#tasks .task')].map(x=>x.dataset.id);
+  dayState(viewDate).order=ids;saveDaily();drawDaily()};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+})}
+function testNotif(){try{
+ if(window.MeyerNotify){window.MeyerNotify.test();alert('اتبعت تنبيه تجريبي، شوف شريط الإشعارات. لو ما ظهرش، فعّل إشعارات Meyer Life من إعدادات الموبايل.')}
+ else if('Notification' in window){Notification.requestPermission().then(p=>{
+   if(p==='granted')new Notification('Meyer Life',{body:'ده تنبيه تجريبي، الإشعارات شغالة ✅'});
+   else alert('الإشعارات مش مفعلة، فعّلها من إعدادات المتصفح/الموبايل.')})}
+ else alert('الإشعارات مش مدعومة هنا، جرّب من التطبيق نفسه.')}catch(e){alert('حصلت مشكلة في التنبيه: '+e)}}
 function moveDate(n){viewDate.setDate(viewDate.getDate()+n);drawDaily()}
 function pickDate(v){if(v){viewDate=parseIso(v);drawDaily()}}
 function goToday(){viewDate=new Date();viewDate.setHours(0,0,0,0);drawDaily()}
+(function(){const sel=$('newsec');if(sel)sel.innerHTML=SECTIONS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')})();
 function pushWidget(){try{if(window.MeyerWidget){
  const today=new Date();today.setHours(0,0,0,0);
- const all=currentTasks(today).slice(0,5).map(t=>({src:'daily',id:t.id,date:iso(today),text:t.text,done:t.done,section:t.section}));
+ const all=currentTasks(today).slice(0,8).map(t=>({src:'daily',id:t.id,date:iso(today),text:'['+(SECNAME[secOf(t)]||'')+'] '+t.text,done:t.done,section:t.section}));
  window.MeyerWidget.setTasks(JSON.stringify(all))}}catch(e){}}
 function applyWidgetPending(){try{if(!window.MeyerWidget||!window.MeyerWidget.getPending)return;
  const acts=JSON.parse(window.MeyerWidget.getPending()||'[]');let changed=false;

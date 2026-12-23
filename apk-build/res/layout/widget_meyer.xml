@@ -6,24 +6,36 @@
         android:text="Meyer Life — مهام النهاردة" android:textColor="#96BDF6" android:textSize="16sp" android:textStyle="bold"/>
     <TextView android:id="@+id/widget_day" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginTop="4dp" android:textColor="#F2F6FC" android:textSize="13sp"/>
-<LinearLayout android:id="@+id/row0" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
-<TextView android:id="@+id/check0" android:layout_width="34dp" android:layout_height="34dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="20sp"/>
+<LinearLayout android:id="@+id/row0" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
+<TextView android:id="@+id/check0" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="19sp"/>
 <TextView android:id="@+id/task0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F2F6FC" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
 </LinearLayout>
-<LinearLayout android:id="@+id/row1" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
-<TextView android:id="@+id/check1" android:layout_width="34dp" android:layout_height="34dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="20sp"/>
+<LinearLayout android:id="@+id/row1" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
+<TextView android:id="@+id/check1" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="19sp"/>
 <TextView android:id="@+id/task1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F2F6FC" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
 </LinearLayout>
-<LinearLayout android:id="@+id/row2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
-<TextView android:id="@+id/check2" android:layout_width="34dp" android:layout_height="34dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="20sp"/>
+<LinearLayout android:id="@+id/row2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
+<TextView android:id="@+id/check2" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="19sp"/>
 <TextView android:id="@+id/task2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F2F6FC" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
 </LinearLayout>
-<LinearLayout android:id="@+id/row3" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
-<TextView android:id="@+id/check3" android:layout_width="34dp" android:layout_height="34dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="20sp"/>
+<LinearLayout android:id="@+id/row3" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
+<TextView android:id="@+id/check3" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="19sp"/>
 <TextView android:id="@+id/task3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F2F6FC" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
 </LinearLayout>
-<LinearLayout android:id="@+id/row4" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp">
-<TextView android:id="@+id/check4" android:layout_width="34dp" android:layout_height="34dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="20sp"/>
+<LinearLayout android:id="@+id/row4" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
+<TextView android:id="@+id/check4" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="19sp"/>
 <TextView android:id="@+id/task4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F2F6FC" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>
+<LinearLayout android:id="@+id/row5" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
+<TextView android:id="@+id/check5" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="19sp"/>
+<TextView android:id="@+id/task5" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F2F6FC" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>
+<LinearLayout android:id="@+id/row6" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
+<TextView android:id="@+id/check6" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="19sp"/>
+<TextView android:id="@+id/task6" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F2F6FC" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>
+<LinearLayout android:id="@+id/row7" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
+<TextView android:id="@+id/check7" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:text="☐" android:textColor="#96BDF6" android:textSize="19sp"/>
+<TextView android:id="@+id/task7" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F2F6FC" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
 </LinearLayout>
 </LinearLayout>

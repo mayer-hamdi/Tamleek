@@ -18,7 +18,7 @@ mkdir -p "$WORK/classes" "$WORK/dex" "$WORK/compiled"
 mkdir -p "$ROOT/assets/fonts"
 cp "$HOME/workspace/meyer-unified/index.html" "$ROOT/assets/index.html"
 cp "$HOME/workspace/meyer-unified/fonts/"*.woff2 "$ROOT/assets/fonts/"
-cp "$HOME/workspace/meyer-unified/lessons-data.js" "$HOME/workspace/meyer-unified/notebook-sync.js" "$HOME/workspace/meyer-unified/studio-pdf.js" "$ROOT/assets/"
+cp "$HOME/workspace/meyer-unified/lessons-data.js" "$HOME/workspace/meyer-unified/studio-pdf.js" "$ROOT/assets/"; rm -f "$ROOT/assets/notebook-sync.js"
 mkdir -p "$ROOT/assets/vendor"
 cp "$HOME/workspace/meyer-unified/vendor/pdf.min.js" "$HOME/workspace/meyer-unified/vendor/pdf.worker.min.js" "$ROOT/assets/vendor/"
 
@@ -40,7 +40,7 @@ javac -encoding UTF-8 --release 8 -cp "$ANDROID_JAR" -d "$WORK/classes" \
   -A "$ROOT/assets" \
   "$WORK"/compiled/*.flat \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 5 --version-name 1.4
+  --version-code 7 --version-name 1.6
 
 # add classes.dex
 (cd "$WORK/dex" && zip -q "$WORK/unsigned.apk" classes.dex)

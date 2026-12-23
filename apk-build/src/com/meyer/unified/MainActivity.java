@@ -38,6 +38,12 @@ public class MainActivity extends Activity {
             }
         },"MeyerWidget");
         webView.addJavascriptInterface(new SenderBridge(),"MeyerSender");
+        webView.addJavascriptInterface(new Object(){
+            @JavascriptInterface public void test(){ runOnUiThread(new Runnable(){public void run(){ sendTestNotification(); }}); }
+        },"MeyerNotify");
+        if (android.os.Build.VERSION.SDK_INT>=33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},77);
         setContentView(webView);
         final String section=getIntent()!=null?getIntent().getStringExtra("section"):null;
         webView.setWebViewClient(new WebViewClient(){
@@ -73,6 +79,27 @@ public class MainActivity extends Activity {
         return super.onKeyDown(keyCode, event);
     }
 
+    void sendTestNotification(){
+        android.app.NotificationManager nm=(android.app.NotificationManager)getSystemService(NOTIFICATION_SERVICE);
+        if(nm==null)return;
+        if(android.os.Build.VERSION.SDK_INT>=26){
+            android.app.NotificationChannel ch=new android.app.NotificationChannel(
+                "meyer_life","Meyer Life",android.app.NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("تنبيهات Meyer Life");
+            nm.createNotificationChannel(ch);
+        }
+        Intent open=new Intent(this,MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        android.app.PendingIntent pi=android.app.PendingIntent.getActivity(this,9001,open,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT|android.app.PendingIntent.FLAG_IMMUTABLE);
+        android.app.Notification.Builder b=android.os.Build.VERSION.SDK_INT>=26
+            ? new android.app.Notification.Builder(this,"meyer_life")
+            : new android.app.Notification.Builder(this);
+        b.setSmallIcon(android.R.drawable.ic_dialog_info)
+         .setContentTitle("Meyer Life")
+         .setContentText("ده تنبيه تجريبي، الإشعارات شغالة ✅")
+         .setContentIntent(pi).setAutoCancel(true);
+        try{ nm.notify(9001,b.build()); }catch(Exception ignored){}
+    }
     public class SenderBridge{
         LeadsDb db(){return new LeadsDb(MainActivity.this);}
         @JavascriptInterface public String state(){return SenderEngine.state(MainActivity.this).toString();}
