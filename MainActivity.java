@@ -1,0 +1,124 @@
+package com.meyer.unified;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.content.Intent;
+import android.view.KeyEvent;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import android.content.Context;
+
+public class MainActivity extends Activity {
+    private WebView webView;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        webView = new WebView(this);
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setSupportZoom(false);
+        webView.setWebViewClient(new WebViewClient());
+        webView.addJavascriptInterface(new Object(){
+            @JavascriptInterface public void setTasks(String tasks){
+                getSharedPreferences("meyer_widget",Context.MODE_PRIVATE).edit().putString("tasks_json",tasks).apply();
+                MeyerWidget.updateAll(MainActivity.this);
+            }
+            @JavascriptInterface public String getPending(){
+                android.content.SharedPreferences p=getSharedPreferences("meyer_widget",Context.MODE_PRIVATE);
+                String v=p.getString("pending","[]"); p.edit().remove("pending").apply(); return v;
+            }
+        },"MeyerWidget");
+        webView.addJavascriptInterface(new SenderBridge(),"MeyerSender");
+        setContentView(webView);
+        final String section=getIntent()!=null?getIntent().getStringExtra("section"):null;
+        webView.setWebViewClient(new WebViewClient(){
+            @Override public void onPageFinished(WebView view,String url){
+                if(section!=null) view.evaluateJavascript("window.openSection&&openSection('"+section+"')",null);
+            }
+        });
+        if (savedInstanceState != null && section==null) {
+            webView.restoreState(savedInstanceState);
+        } else {
+            webView.loadUrl("file:///android_asset/index.html");
+        }
+    }
+
+    @Override protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent); setIntent(intent);
+        String section=intent!=null?intent.getStringExtra("section"):null;
+        if(webView!=null && section!=null)
+            webView.evaluateJavascript("window.openSection&&openSection('"+section+"')",null);
+    }
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (webView != null) webView.saveState(outState);
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK && webView != null && webView.canGoBack()) {
+            webView.goBack();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    public class SenderBridge{
+        LeadsDb db(){return new LeadsDb(MainActivity.this);}
+        @JavascriptInterface public String state(){return SenderEngine.state(MainActivity.this).toString();}
+        @JavascriptInterface public String tiers(){return db().tiers().toString();}
+        @JavascriptInterface public String query(String tier,String search,int limit,int offset){
+            return db().query(tier,search,limit,offset).toString();}
+        @JavascriptInterface public void pickFile(){
+            runOnUiThread(new Runnable(){public void run(){
+                Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);
+                startActivityForResult(i,42);}});}
+        @JavascriptInterface public String queueTier(String tier,int limit){
+            org.json.JSONArray leads=db().query(tier,"",limit,0);
+            SenderEngine.setQueue(MainActivity.this,leads.toString());
+            return SenderEngine.state(MainActivity.this).toString();}
+        @JavascriptInterface public void start(String msg,int cap,int delay){
+            SenderEngine.start(MainActivity.this,msg,cap,delay);}
+        @JavascriptInterface public void stop(){SenderEngine.stop(MainActivity.this,"وقفته من التطبيق");}
+        @JavascriptInterface public void manual(String num,String msg){
+            SenderEngine.manualOpen(MainActivity.this,num,msg);}
+        @JavascriptInterface public void markSent(String num){SenderEngine.markSent(MainActivity.this,num);}
+        @JavascriptInterface public void openAccessibility(){
+            runOnUiThread(new Runnable(){public void run(){
+                startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));}});}
+        @JavascriptInterface public void openOverlay(){
+            runOnUiThread(new Runnable(){public void run(){
+                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                 android.net.Uri.parse("package:"+getPackageName())));}});}
+    }
+    @Override protected void onActivityResult(int req,int res,Intent data){
+        super.onActivityResult(req,res,data);
+        if(req==42&&res==RESULT_OK&&data!=null&&data.getData()!=null){
+            final android.net.Uri uri=data.getData();
+            new Thread(new Runnable(){public void run(){
+                String out;
+                try{java.io.InputStream in=getContentResolver().openInputStream(uri);
+                    out=new LeadsDb(MainActivity.this).importXlsx(in).toString();
+                }catch(Exception e){out="{\"error\":\""+e.getMessage()+"\"}";}
+                final String js="window.onImportDone&&onImportDone("+org.json.JSONObject.quote(out)+")";
+                runOnUiThread(new Runnable(){public void run(){webView.evaluateJavascript(js,null);}});
+            }}).start();
+        }
+    }
+    @Override
+    protected void onDestroy() {
+        if (webView != null) webView.destroy();
+        super.onDestroy();
+    }
+}
