@@ -861,8 +861,11 @@ function startSender(){if(!window.MeyerSender){showMsg('الإرسال بيشت�
  let st=JSON.parse(MeyerSender.state());
  if(!st.accessibility){showMsg('فعّل Accessibility لخدمة Meyer Life Sender الأول');MeyerSender.openAccessibility();return}
  if((st.wa==='com.whatsapp.w4b'?!st.w4bInstalled:!st.waInstalled)){showMsg(st.waName+' مش متثبت على الجهاز');return}
+ if(st.sentToday>=(+$('scap').value||50)){showMsg('وصلت حد النهاردة: اتبعت '+st.sentToday+' من '+($('scap').value||50)+' — زوّد «حد النهاردة» فوق '+st.sentToday+' ودوس ابدأ تاني');return}
  if(!st.running){doQueueTier();st=JSON.parse(MeyerSender.state());
-  if(!st.queue){showMsg('مفيش أرقام جديدة في '+$('stier').value+'، كله اتبعت قبل كده');return}}
+  if(!st.queue){showMsg('مفيش أرقام جديدة في '+$('stier').value+'، كله اتبعت قبل كده');return}
+  if(st.queueTier&&st.queueTier!==$('stier').value){showMsg('غلطة: تير الطابور '+st.queueTier+' مش '+$('stier').value+' — ما بدأش');return}
+  if(st.current&&st.current.tier&&st.current.tier!==$('stier').value){showMsg('غلطة: أول ليد من '+st.current.tier+' مش '+$('stier').value+' — ما بدأش');return}}
  const r=MeyerSender.start($('smsg').value,+$('scap').value||50,+$('sdelay').value||20);
  showMsg(r||'بدأ الإرسال');refreshSender();setTimeout(refreshSender,600)}
 function senderSkip(){if(window.MeyerSender)MeyerSender.skip();refreshSender()}
