@@ -68,7 +68,9 @@ public class MainActivity extends Activity {
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},77);
         setContentView(webView);
-        autoRefreshDrive(false);
+        // Seed bundled leads BEFORE the page loads so tiers are instant and
+        // no JS query can open an empty DB while the file is being copied.
+        seedBundledSync();
         final String section=getIntent()!=null?getIntent().getStringExtra("section"):null;
         final String taskId=getIntent()!=null?getIntent().getStringExtra("taskId"):null;
         final String taskDate=getIntent()!=null?getIntent().getStringExtra("date"):null;
@@ -198,33 +200,64 @@ public class MainActivity extends Activity {
         String uri=drivePrefs().getString("uri","");
         if(uri.isEmpty()){ensureBundledData(notify);return;}
         importDriveUri(android.net.Uri.parse(uri),notify);}
-    // Data file is bundled in the APK (private assets): tiers ready on install,
-    // no linking/import step. Only seeds an empty DB, so a user-updated file
-    // (picker) and local sent-tracking are never overwritten.
+    // Data file is bundled in the APK (private assets): prebuilt SQLite DB
+    // copied natively (27MB, uncompressed in APK) before the page loads, so
+    // tiers appear within seconds on first open. Never parses the xlsx on
+    // the seed path (that was the stuck "الداتا بتجهز" bug: the old code
+    // opened an empty DB first, then overwrote its file underneath the open
+    // connection, then fell back to slow DOM-parsing 117k xlsx rows).
+    volatile boolean seeding=false;
+    void dataProgress(int pct,String msg){
+        if(webView==null)return;
+        final String js="window.onDataProgress&&onDataProgress("+pct+","+org.json.JSONObject.quote(msg)+")";
+        runOnUiThread(new Runnable(){public void run(){if(webView!=null)webView.evaluateJavascript(js,null);}});
+    }
+    int existingLeads(){
+        java.io.File f=getDatabasePath("meyer_leads.db");
+        if(!f.exists()||f.length()<1024)return 0;
+        try{LeadsDb h=new LeadsDb(this);int n=h.total();h.close();return n;}
+        catch(Exception e){return 0;}
+    }
+    // Returns total leads, or -1 on error (error stored in prefs).
+    int seedBundledSync(){
+        if(drivePrefs().getBoolean("seeded_v3",false)&&existingLeads()>0)return existingLeads();
+        int have=existingLeads();
+        if(have>0){drivePrefs().edit().putBoolean("seeded_v3",true).apply();return have;}
+        seeding=true;
+        try{
+            java.io.File dbFile=getDatabasePath("meyer_leads.db");
+            if(dbFile.getParentFile()!=null)dbFile.getParentFile().mkdirs();
+            // Remove any empty DB + journals so no stale connection/file remains.
+            for(String suf:new String[]{"","-journal","-wal","-shm"})
+                new java.io.File(dbFile.getPath()+suf).delete();
+            java.io.File tmp=new java.io.File(dbFile.getPath()+".tmp");
+            android.content.res.AssetFileDescriptor afd=null;long totalLen=0;
+            try{afd=getAssets().openFd("datavip.db");totalLen=afd.getLength();}catch(Exception ignored){}
+            java.io.InputStream din=afd!=null?afd.createInputStream():getAssets().open("datavip.db");
+            java.io.OutputStream dout=new java.io.FileOutputStream(tmp);
+            byte[] buf=new byte[262144];int r;long done=0;int lastPct=-1;
+            while((r=din.read(buf))>0){dout.write(buf,0,r);done+=r;
+                if(totalLen>0){int pct=(int)(done*100/totalLen);
+                    if(pct>=lastPct+10){lastPct=pct;dataProgress(pct,"الداتا بتجهز "+pct+"٪");}}}
+            dout.flush();dout.close();din.close();if(afd!=null)afd.close();
+            if(!tmp.renameTo(dbFile))throw new Exception("مش قادر أكتب قاعدة الداتا");
+            int seeded=existingLeads();
+            if(seeded<=0)throw new Exception("قاعدة الداتا المضمّنة فاضية");
+            drivePrefs().edit().putBoolean("seeded_v3",true).putString("error","")
+                .putLong("last_sync",System.currentTimeMillis()).apply();
+            dataProgress(100,"الداتا جاهزة");
+            return seeded;
+        }catch(Exception e){
+            drivePrefs().edit().putString("error",String.valueOf(e.getMessage())).apply();
+            dataProgress(-1,"غلطة في تجهيز الداتا: "+e.getMessage());
+            return -1;
+        }finally{seeding=false;}
+    }
     void ensureBundledData(final boolean notify){
-        if(new LeadsDb(this).total()>0){
-            if(notify&&webView!=null)webView.evaluateJavascript(
-                "window.onDriveSync&&onDriveSync(null,"+driveStateJson().toString()+")",null);
-            return;}
         new Thread(new Runnable(){public void run(){
-            String out;boolean ok=false;
-            try{
-                // Fast path: prebuilt DB seeded from the same bundled file.
-                try{java.io.File dbFile=getDatabasePath("meyer_leads.db");
-                    if(dbFile.getParentFile()!=null)dbFile.getParentFile().mkdirs();
-                    java.io.InputStream din=getAssets().open("datavip.db");
-                    java.io.OutputStream dout=new java.io.FileOutputStream(dbFile);
-                    byte[] buf=new byte[16384];int r;
-                    while((r=din.read(buf))>0)dout.write(buf,0,r);
-                    dout.close();din.close();
-                }catch(Exception ignored){}
-                int seeded=new LeadsDb(MainActivity.this).total();
-                if(seeded>0){out="{\"total\":"+seeded+"}";ok=true;}
-                else{java.io.InputStream in=getAssets().open("datavip.xlsx");
-                    out=new LeadsDb(MainActivity.this).importXlsx(in).toString();ok=true;}
-            }catch(Exception e){out="{\"error\":\""+String.valueOf(e.getMessage()).replace("\"","")+"\"}";}
-            drivePrefs().edit().putLong("last_sync",System.currentTimeMillis())
-                .putString("error",ok?"":out).apply();
+            int seeded=seedBundledSync();
+            String out=seeded>0?("{\"total\":"+seeded+"}")
+                :("{\"error\":\""+drivePrefs().getString("error","الداتا ما جهزتش").replace("\"","")+"\"}");
             final String js="window.onDriveSync&&onDriveSync("+org.json.JSONObject.quote(out)+","+driveStateJson().toString()+")";
             runOnUiThread(new Runnable(){public void run(){if(webView!=null)webView.evaluateJavascript(js,null);}});
         }}).start();}

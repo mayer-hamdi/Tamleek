@@ -115,13 +115,14 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
  <p class="dim">بيسحب من الداتا المضمّنة في التطبيق حسب التير والعدد، وبيكمل من اللي لسه ما اتبعتش. الإرسال ما بيبدأش إلا لما تدوس ابدأ بنفسك، وبيقف من هنا أو من الفقاعة العائمة.</p>
  <div id="sdrivestat" class="badge"></div>
  <div id="permstat" class="badge"></div>
+ <button class="btn ghost" id="btnsrefresh" onclick="refreshAllSender(true)" title="ريفريش">⟳ ريفريش</button>
  <button class="btn ghost" id="btnacc" onclick="MeyerSender&&MeyerSender.openAccessibility()">فعّل Accessibility</button>
  <button class="btn ghost" id="btnoverlay" onclick="MeyerSender&&MeyerSender.openOverlay()">فعّل الفقاعة العائمة</button>
  <label class="dim">ابعت من</label><select id="swa" onchange="setWa()">
  <option value="com.whatsapp">واتساب عادي</option>
  <option value="com.whatsapp.w4b">واتساب بيزنس</option></select>
  <label class="dim">التير</label><select id="stier"></select>
- <div id="stierempty" class="card" style="margin:8px 0;display:none"><b>الداتا بتجهز</b><p class="dim">التيرز هتظهر هنا على طول أول ما تجهز.</p></div>
+ <div id="stierempty" class="card" style="margin:8px 0;display:none"><b id="dataprog">الداتا بتجهز…</b><p class="dim">التيرز هتظهر هنا على طول أول ما تجهز.</p><button class="btn ghost" id="dataretry" style="display:none" onclick="retryData()">حاول تاني</button></div>
  <label class="dim">عدد الأرقام في الدفعة</label>
  <div><button class="btn ghost" onclick="setBatch(50)">50</button><button class="btn ghost" onclick="setBatch(100)">100</button><button class="btn ghost" onclick="setBatch(200)">200</button></div>
  <input id="slimit" type="number" value="50">
@@ -847,7 +848,25 @@ function showSender(st){$('sstat').textContent=st.running?'الإرسال شغا
  if(st.wa&&$('swa'))$('swa').value=st.wa;
  $('sreport').innerHTML=`ليدز مستوردة: ${st.leads} · الطابور: ${st.queue} · اتبعت النهاردة: ${st.sentToday}/${st.cap} · اتخطى مكرر: ${st.skipped}<br>${esc(st.last)}<br>الإرسال من: ${esc(st.waName||'واتساب عادي')}${(st.wa==='com.whatsapp.w4b'?!st.w4bInstalled:!st.waInstalled)?' (مش متثبت!)':''}<br>Accessibility: ${st.accessibility?'شغالة':'مش مفعلة'} · الفقاعة: ${st.overlay?'مفعلة':'مش مفعلة'}`}
 function refreshSender(){if(window.MeyerSender)showSender(JSON.parse(MeyerSender.state()))}
+function refreshAllSender(manual){if(!window.MeyerSender)return;refreshSender();fillTiers();
+ try{showDrive(JSON.parse(MeyerSender.driveState()))}catch(e){}
+ if(manual)showMsg('اتحدّث: Accessibility والفقاعة وواتساب والداتا')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAllSender(false)});
+window.addEventListener('focus',()=>refreshAllSender(false));
 if(localStorage.getItem('mu_wa'))$('swa').value=localStorage.getItem('mu_wa');
 try{if(window.MeyerSender&&MeyerSender.driveState)showDrive(JSON.parse(MeyerSender.driveState()))}catch(e){}
 fillTiers();loadLeads();setWa();refreshSender();setInterval(refreshSender,5000);
+/* Poll until tiers land (seed race / slow first open), with progress + timeout. */
+let _dataTries=0,_dataTimer=setInterval(()=>{let t=[];try{t=JSON.parse(MeyerSender.tiers())||[]}catch(e){}
+ if(t.length){clearInterval(_dataTimer);fillTiers();loadLeads();try{showDrive(JSON.parse(MeyerSender.driveState()))}catch(e){}return}
+ if(++_dataTries>25){clearInterval(_dataTimer);onDataProgress(-1,'الداتا أخدت وقت أطول من اللازم. دوس حاول تاني.');}},800);
+function onDataProgress(pct,msg){const el=$('dataprog');if(el)el.textContent=msg;
+ if($('stierempty'))$('stierempty').style.display='block';
+ if($('dataretry'))$('dataretry').style.display=pct<0?'':'none';
+ if(pct>=100){fillTiers();loadLeads()}}
+function retryData(){_dataTries=0;$('dataretry').style.display='none';onDataProgress(0,'الداتا بتجهز…');
+ if(window.MeyerSender)MeyerSender.refreshDrive();
+ _dataTimer=setInterval(()=>{let t=[];try{t=JSON.parse(MeyerSender.tiers())||[]}catch(e){}
+  if(t.length){clearInterval(_dataTimer);fillTiers();loadLeads()}
+  else if(++_dataTries>25){clearInterval(_dataTimer);onDataProgress(-1,'الداتا أخدت وقت أطول من اللازم. دوس حاول تاني.')}},800)}
 </script></body></html>

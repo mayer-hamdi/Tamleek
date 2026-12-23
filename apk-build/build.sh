@@ -21,7 +21,8 @@ cp "$HOME/workspace/meyer-unified/fonts/"*.woff2 "$ROOT/assets/fonts/"
 cp "$HOME/workspace/meyer-unified/lessons-data.js" "$HOME/workspace/meyer-unified/studio-pdf.js" "$ROOT/assets/"; rm -f "$ROOT/assets/notebook-sync.js"
 # PRIVATE: bundle the user's tier data file inside the APK assets so tiers are
 # ready on install. Never commit/push this file or share the APK.
-cp "$HOME/workspace/user/files/1-datavip.xlsx" "$ROOT/assets/datavip.xlsx"
+# prebuilt datavip.db already in assets (seeded natively); xlsx NOT bundled
+rm -f "$ROOT/assets/datavip.xlsx"
 mkdir -p "$ROOT/assets/vendor"
 cp "$HOME/workspace/meyer-unified/vendor/pdf.min.js" "$HOME/workspace/meyer-unified/vendor/pdf.worker.min.js" "$ROOT/assets/vendor/"
 
@@ -43,7 +44,8 @@ javac -encoding UTF-8 --release 8 -cp "$ANDROID_JAR" -d "$WORK/classes" \
   -A "$ROOT/assets" \
   "$WORK"/compiled/*.flat \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 20 --version-name 2.9
+  --version-code 21 --version-name 3.0 \
+  -0 db
 
 # add classes.dex
 (cd "$WORK/dex" && zip -q "$WORK/unsigned.apk" classes.dex)
