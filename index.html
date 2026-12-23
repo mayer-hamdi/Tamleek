@@ -424,7 +424,7 @@ function goToday(){viewDate=today0();drawDaily()}
 (function(){const sel=$('newsec');if(sel)sel.innerHTML=SECTIONS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')})();
 function pushWidget(){try{if(window.MeyerWidget){
  const today=new Date();today.setHours(0,0,0,0);
- const all=currentTasks(today).slice(0,8).map(t=>({src:'daily',id:t.id,date:iso(today),text:'['+(SECNAME[secOf(t)]||'')+'] '+(t.carried&&!t.done?'↩ مترحلة: ':'')+t.text,done:t.done,section:t.section,track:t.track||'',n:t.n||0,book:t.book||''}));
+ const all=currentTasks(today).map(t=>({src:'daily',id:t.id,date:iso(today),cat:SECNAME[secOf(t)]||'أخرى',sec:secOf(t),carried:!!(t.carried&&!t.done),text:t.text,done:t.done,section:t.section,track:t.track||'',n:t.n||0,book:t.book||''}));
  window.MeyerWidget.setTasks(JSON.stringify(all))}}catch(e){}}
 function applyWidgetPending(){try{if(!window.MeyerWidget||!window.MeyerWidget.getPending)return;
  const acts=JSON.parse(window.MeyerWidget.getPending()||'[]');let changed=false;
