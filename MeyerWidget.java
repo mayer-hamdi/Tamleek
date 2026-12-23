@@ -51,7 +51,7 @@ public class MeyerWidget extends AppWidgetProvider {
             Intent ti=new Intent(ctx,MeyerWidget.class).setAction(ACTION_TOGGLE).putExtra("index",i);
             v.setOnClickPendingIntent(check,PendingIntent.getBroadcast(ctx,1000+i,ti,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
             Intent oi=new Intent(ctx,MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                .putExtra("section",t.optString("section","daily"));
+                .putExtra("section",t.optString("section","daily")).putExtra("taskId",t.optString("id","")).putExtra("date",t.optString("date",""));
             v.setOnClickPendingIntent(task,PendingIntent.getActivity(ctx,2000+i,oi,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
         }
         Intent home=new Intent(ctx,MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
