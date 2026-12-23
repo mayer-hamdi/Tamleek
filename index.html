@@ -628,7 +628,13 @@ function pushWidget(){try{if(window.MeyerWidget){
  window.MeyerWidget.setTasks(JSON.stringify(all))}}catch(e){}}
 function applyWidgetPending(){try{if(!window.MeyerWidget||!window.MeyerWidget.getPending)return;
  const acts=JSON.parse(window.MeyerWidget.getPending()||'[]');let changed=false;
- acts.forEach(a=>{if(a.date&&a.id){const st=dayState(parseIso(a.date));st.done[a.id]=a.done;logDone(a.id,a.date,a.done);syncLessonDone(a.id,a.done,a.date);changed=true}});
+ acts.forEach(a=>{if(a.type==='add'&&a.id){
+   if(!recurring.some(r=>r.id===a.id)){
+     if(a.repeat&&a.repeat!=='none'){recurring.push({id:a.id,text:a.text,sec:a.sec||'other',repeat:a.repeat,interval:a.interval||1,from:a.from||iso(today0()),to:a.to||''});saveRecurring()}
+     else{const st=dayState(parseIso(a.from||iso(today0())));if(!st.custom.some(c=>c.id===a.id))st.custom.push({id:a.id,text:a.text,sec:a.sec||'other'})}
+     if(a.notify&&a.time){remRules[a.id]={repeat:(a.repeat&&a.repeat!=='none')?a.repeat:'none',interval:a.interval||1,from:a.from||iso(today0()),to:a.to||'',time:a.time,text:a.text};saveRemRules();armReminder(a.id)}
+     changed=true}
+  }else if(a.date&&a.id){const st=dayState(parseIso(a.date));st.done[a.id]=a.done;logDone(a.id,a.date,a.done);syncLessonDone(a.id,a.done,a.date);changed=true}});
  if(changed){saveDaily();drawDaily();drawTodaySync();if(window.drawLessons)drawLessons()}}catch(e){}}
 
 // ===== Single source of truth: Notebook <-> Lessons/Reading/Khalwa =====

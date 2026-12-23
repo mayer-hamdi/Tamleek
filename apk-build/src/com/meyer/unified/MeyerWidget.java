@@ -23,6 +23,7 @@ import java.util.concurrent.TimeUnit;
 public class MeyerWidget extends AppWidgetProvider {
     public static final String ACTION_TOGGLE = "com.meyer.unified.WIDGET_TOGGLE";
     public static final String ACTION_CLICK = "com.meyer.unified.WIDGET_CLICK";
+    public static final String ACTION_REFRESH = "com.meyer.unified.WIDGET_REFRESH";
     private static final int MAX_ROWS = 14;
 
     public static void updateAll(Context ctx) {
@@ -31,6 +32,25 @@ public class MeyerWidget extends AppWidgetProvider {
             int[] ids = m.getAppWidgetIds(new ComponentName(ctx, MeyerWidget.class));
             for (int id : ids) update(ctx, m, id);
         } catch (Exception ignored) {}
+    }
+    static String secKey(String sec) {
+        String[] keys = {"khalwa","sales","invest","brands","speech","reading","listen","work","content","gym","ideas","personal","review"};
+        for (String k : keys) if (k.equals(sec)) return k;
+        return "other";
+    }
+    static String accentFor(String sec) {
+        switch (secKey(sec)) {
+            case "khalwa": return "#F2C879"; case "sales": return "#8EB4F0";
+            case "invest": return "#6FD3A7"; case "brands": return "#C4A6F2";
+            case "speech": return "#F2A6C0"; case "reading": return "#F2B879";
+            case "listen": return "#7AD1E8"; case "work": return "#A8C0D8";
+            case "content": return "#E8A6F2"; case "gym": return "#F29B79";
+            case "ideas": return "#F2E279"; case "personal": return "#A6E8C8";
+            case "review": return "#B8C8F2"; default: return "#9FB3C8";
+        }
+    }
+    static int drawableId(Context c, String n) {
+        return c.getResources().getIdentifier(n, "drawable", c.getPackageName());
     }
     static int rid(Context c, String n) {
         return c.getResources().getIdentifier(n, "id", c.getPackageName());
@@ -88,7 +108,18 @@ public class MeyerWidget extends AppWidgetProvider {
         v.setTextViewText(rid(ctx, "widget_progress"),
                 arr.length() == 0 ? "0/0" : done + "/" + arr.length() + " خلص");
         v.setViewVisibility(rid(ctx, "widget_empty"), arr.length() == 0 ? View.VISIBLE : View.GONE);
+        try { v.setProgressBar(rid(ctx, "widget_progress_bar"), 100,
+                arr.length() == 0 ? 0 : (done * 100 / arr.length()), false); } catch (Exception ignored) {}
         v.setOnClickPendingIntent(rid(ctx, "widget_title"), openIntent(ctx, 3000, "daily", "", ""));
+        Intent add = new Intent(ctx, QuickAddActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        v.setOnClickPendingIntent(rid(ctx, "widget_add"),
+                PendingIntent.getActivity(ctx, 3001, add,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        Intent ref = new Intent(ctx, MeyerWidget.class).setAction(ACTION_REFRESH);
+        v.setOnClickPendingIntent(rid(ctx, "widget_refresh"),
+                PendingIntent.getBroadcast(ctx, 3002, ref,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         int row = 0; int shownTasks = 0;
         outer:
@@ -99,12 +130,19 @@ public class MeyerWidget extends AppWidgetProvider {
                 JSONObject t = arr.optJSONObject(idx);
                 if (t != null && t.optBoolean("done", false)) gd++;
             }
-            // section header row
+            // section header row: distinct tinted band + accent per section
+            String sec = "other";
+            if (!e.getValue().isEmpty()) {
+                JSONObject first = arr.optJSONObject(e.getValue().get(0));
+                if (first != null) sec = secKey(first.optString("sec", "other"));
+            }
+            String accent = accentFor(sec);
             v.setViewVisibility(rid(ctx, "row" + row), View.VISIBLE);
-            v.setTextViewText(rid(ctx, "check" + row), "▸");
-            v.setTextColor(rid(ctx, "check" + row), Color.parseColor("#96BDF6"));
-            v.setTextViewText(rid(ctx, "task" + row), e.getKey() + "  (" + gd + "/" + e.getValue().size() + ")");
-            v.setTextColor(rid(ctx, "task" + row), Color.parseColor("#96BDF6"));
+            v.setInt(rid(ctx, "row" + row), "setBackgroundResource", drawableId(ctx, "widget_sec_" + sec));
+            v.setTextViewText(rid(ctx, "check" + row), "●");
+            v.setTextColor(rid(ctx, "check" + row), Color.parseColor(accent));
+            v.setTextViewText(rid(ctx, "task" + row), e.getKey() + "   " + gd + "/" + e.getValue().size());
+            v.setTextColor(rid(ctx, "task" + row), Color.parseColor(accent));
             v.setOnClickPendingIntent(rid(ctx, "row" + row), openIntent(ctx, 3100 + row, "daily", "", ""));
             row++;
             for (int idx : e.getValue()) {
@@ -113,9 +151,11 @@ public class MeyerWidget extends AppWidgetProvider {
                 boolean isDone = t.optBoolean("done", false);
                 String text = t.optString("text", "");
                 if (t.optBoolean("carried", false) && !isDone) text = "↩ " + text;
+                String tsec = secKey(t.optString("sec", "other"));
                 v.setViewVisibility(rid(ctx, "row" + row), View.VISIBLE);
+                v.setInt(rid(ctx, "row" + row), "setBackgroundResource", drawableId(ctx, "widget_task_" + tsec));
                 v.setTextViewText(rid(ctx, "check" + row), isDone ? "☑" : "☐");
-                v.setTextColor(rid(ctx, "check" + row), Color.parseColor(isDone ? "#5F7EA6" : "#96BDF6"));
+                v.setTextColor(rid(ctx, "check" + row), Color.parseColor(isDone ? "#6FD3A7" : accentFor(tsec)));
                 v.setTextViewText(rid(ctx, "task" + row), text);
                 v.setTextColor(rid(ctx, "task" + row), Color.parseColor(isDone ? "#7E93AB" : "#F2F6FC"));
                 Intent tog = new Intent(ctx, MeyerWidget.class).setAction(ACTION_TOGGLE)
@@ -169,7 +209,8 @@ public class MeyerWidget extends AppWidgetProvider {
         super.onReceive(ctx, intent);
         try {
             String action = intent.getAction();
-            if (ACTION_TOGGLE.equals(action)) toggle(ctx, intent.getIntExtra("index", -1));
+            if (ACTION_REFRESH.equals(action)) updateAll(ctx);
+            else if (ACTION_TOGGLE.equals(action)) toggle(ctx, intent.getIntExtra("index", -1));
             else if (ACTION_CLICK.equals(action)) {
                 Intent open = new Intent(ctx, MainActivity.class)
                         .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)

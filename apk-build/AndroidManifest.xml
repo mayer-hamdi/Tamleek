@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.meyer.unified"
-    android:versionCode="15"
-    android:versionName="2.4">
+    android:versionCode="16"
+    android:versionName="2.5">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -32,6 +32,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+    <activity android:name=".QuickAddActivity" android:exported="true" android:label="مهمة جديدة" android:theme="@android:style/Theme.Material.NoActionBar"/>
     <receiver android:name=".MeyerWidget" android:exported="true" android:label="Meyer Life">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="com.meyer.unified.WIDGET_TOGGLE"/><action android:name="com.meyer.unified.WIDGET_CLICK"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_meyer_info"/>
