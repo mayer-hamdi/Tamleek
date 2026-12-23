@@ -153,8 +153,31 @@ public class MainActivity extends Activity {
             org.json.JSONArray leads=db().queryUnsent(tier,limit>0?limit:50,sent);
             SenderEngine.setQueue(MainActivity.this,leads.toString());
             return SenderEngine.state(MainActivity.this).toString();}
-        @JavascriptInterface public void start(String msg,int cap,int delay){
-            SenderEngine.start(MainActivity.this,msg,cap,delay);}
+        @JavascriptInterface public String start(String msg,int cap,int delay){
+            return SenderEngine.start(MainActivity.this,msg,cap,delay);}
+        @JavascriptInterface public void skip(){SenderEngine.skipCurrent(MainActivity.this);}
+        @JavascriptInterface public void prev(){SenderEngine.goPrev(MainActivity.this);}
+        @JavascriptInterface public void nextLead(){SenderEngine.goNext(MainActivity.this);}
+        @JavascriptInterface public String report(String date,String q){
+            return SenderEngine.reportSearch(MainActivity.this,
+              date==null||date.isEmpty()?SenderEngine.today():date,q).toString();}
+        @JavascriptInterface public String exportReport(String date){
+            final String d=date==null||date.isEmpty()?SenderEngine.today():date;
+            runOnUiThread(new Runnable(){public void run(){
+              try{java.io.File dir=new java.io.File(getCacheDir(),"reports");dir.mkdirs();
+               java.io.File f=new java.io.File(dir,"meyer-life-report-"+d+".csv");
+               java.io.FileOutputStream o=new java.io.FileOutputStream(f);
+               o.write(SenderEngine.reportCsv(MainActivity.this,d).getBytes("UTF-8"));o.close();
+               android.net.Uri uri=ReportProvider.uriFor(MainActivity.this,f);
+               Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/csv");
+               i.putExtra(Intent.EXTRA_STREAM,uri);
+               i.putExtra(Intent.EXTRA_SUBJECT,"تقرير Meyer Life اليومي "+d);
+               i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+               startActivity(Intent.createChooser(i,"صدّر التقرير اليومي"));
+              }catch(Exception e){
+               if(webView!=null)webView.evaluateJavascript(
+                 "window.showMsg&&showMsg("+org.json.JSONObject.quote("غلطة تصدير: "+e.getMessage())+")",null);}
+            }});return "ok";}
         @JavascriptInterface public void stop(){SenderEngine.stop(MainActivity.this,"وقفته من التطبيق");}
         @JavascriptInterface public String setWa(String pkg){
             SenderEngine.setWaPackage(MainActivity.this,pkg);

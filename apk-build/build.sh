@@ -44,7 +44,7 @@ javac -encoding UTF-8 --release 8 -cp "$ANDROID_JAR" -d "$WORK/classes" \
   -A "$ROOT/assets" \
   "$WORK"/compiled/*.flat \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 21 --version-name 3.0 \
+  --version-code 22 --version-name 3.1 \
   -0 db
 
 # add classes.dex

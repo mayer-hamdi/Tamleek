@@ -131,9 +131,19 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
  <label class="dim">حد النهاردة</label><input id="scap" type="number" value="50">
  <label class="dim">ثواني بين كل رسالة والتانية</label><input id="sdelay" type="number" value="20">
  <button class="btn ghost" onclick="queueTier()">جهّز الطابور من التير</button>
- <button class="btn" onclick="startSender()">ابدأ الإرسال</button>
+ <button class="btn" id="btnstart" onclick="startSender()">ابدأ الإرسال</button>
  <button class="btn ghost" onclick="stopSender()">أوقف</button>
+ <div id="slive" class="card" style="margin:10px 0"></div>
+ <div><button class="btn ghost" onclick="senderPrev()">◀ اللي قبله</button>
+ <button class="btn ghost" onclick="senderSkip()">تخطي الحالي ⏭</button>
+ <button class="btn ghost" onclick="senderNext()">اللي بعده ▶</button></div>
  <div id="sreport" class="dim"></div><div id="squeue"></div></div>
+ <div class="card"><h2>التقرير اليومي</h2>
+ <p class="dim">بعت لمين النهاردة: الاسم والرقم والتير ومصدر الداتا والحالة. دوس علامة واتساب عشان تدخل الشات، ودور بالاسم أو اليوزر نيم أو الرقم.</p>
+ <input id="rsearch" placeholder="دور في التقرير بالاسم أو الرقم…" oninput="loadReport()">
+ <button class="btn" onclick="exportReport()">صدّر التقرير</button>
+ <button class="btn ghost" onclick="loadReport()">⟳ حدّث التقرير</button>
+ <div id="rcount" class="badge"></div><div id="rlist"></div></div>
 </section>
 <section id="studio">
  <div class="card"><h2>تمليك ستوديو</h2>
@@ -838,10 +848,38 @@ function queueTier(){if(!window.MeyerSender)return;
  let linked=false;try{linked=JSON.parse(MeyerSender.driveState()).linked}catch(e){}
  if(!linked){showMsg('الداتا لسه بتجهز، استنى ثواني ودوس تاني');return}
  window._queueAfterSync=true;$('sreport').textContent='بيجهّز الطابور…';MeyerSender.refreshDrive()}
-function startSender(){if(!window.MeyerSender)return;if(!$('smsg').value.trim()){showMsg('اكتب الرسالة الأول');return}
- setWa();MeyerSender.start($('smsg').value,+$('scap').value||50,+$('sdelay').value||20);setTimeout(refreshSender,800)}
+function startSender(){if(!window.MeyerSender){showMsg('الإرسال بيشتغل من جوه تطبيق Meyer Life');return}
+ if(!$('smsg').value.trim()){showMsg('اكتب الرسالة الأول');return}
+ if(!$('stier').value){showMsg('اختار التير الأول، الداتا لسه بتجهز');return}
+ setWa();
+ let st=JSON.parse(MeyerSender.state());
+ if(!st.accessibility){showMsg('فعّل Accessibility لخدمة Meyer Life Sender الأول');MeyerSender.openAccessibility();return}
+ if((st.wa==='com.whatsapp.w4b'?!st.w4bInstalled:!st.waInstalled)){showMsg(st.waName+' مش متثبت على الجهاز');return}
+ if(!st.queue||st.idx>=st.queue){doQueueTier();st=JSON.parse(MeyerSender.state());
+  if(!st.queue){showMsg('مفيش أرقام جديدة في التير ده، كله اتبعت قبل كده');return}}
+ const r=MeyerSender.start($('smsg').value,+$('scap').value||50,+$('sdelay').value||20);
+ showMsg(r||'بدأ الإرسال');refreshSender();setTimeout(refreshSender,600)}
+function senderSkip(){if(window.MeyerSender)MeyerSender.skip();refreshSender()}
+function senderPrev(){if(window.MeyerSender)MeyerSender.prev();refreshSender()}
+function senderNext(){if(window.MeyerSender)MeyerSender.nextLead();refreshSender()}
+function leadLine(l){return l?`<b>${esc(l.name)||'—'}</b> · ${esc(l.number)}<br><span class="dim">${esc(l.tier)}${l.area?' · '+esc(l.area):''}${l.project?' · '+esc(l.project):''}</span>`:'—'}
+function loadReport(){if(!window.MeyerSender||!MeyerSender.report)return;
+ let rows=[];try{rows=JSON.parse(MeyerSender.report('',$('rsearch').value||''))||[]}catch(e){}
+ $('rcount').textContent='تقرير النهاردة: '+rows.length+' سجل';
+ $('rlist').innerHTML=rows.map(r=>`<div class="book"><b>${esc(r.name)||'—'}<br><span class="dim">${esc(r.number)} · ${esc(r.tier)} · ${esc(r.area)} ${esc(r.project)}<br>${esc(r.time)} · ${esc(r.status)}${r.note?' · '+esc(r.note):''} · ${esc(r.source)} · ${esc(r.wa)}</span></b>
+ <button class="btn" style="border-radius:50%;width:48px;height:48px;padding:0" title="افتح واتساب" onclick="manualSend('${esc(r.number)}')">✆</button></div>`).join('')
+ ||'<p class="dim">لسه مفيش حاجة في تقرير النهاردة.</p>'}
+function exportReport(){if(window.MeyerSender&&MeyerSender.exportReport){MeyerSender.exportReport('');showMsg('بيجهّز ملف التقرير…')}}
 function stopSender(){if(window.MeyerSender)MeyerSender.stop();refreshSender()}
-function showSender(st){$('sstat').textContent=st.running?'الإرسال شغال':'الإرسال واقف';
+function showSender(st){$('sstat').textContent=st.running?'▶ بيبعت دلوقتي':'⏸ الإرسال واقف';
+ const pct=st.queue?Math.round(st.idx*100/st.queue):0;
+ if($('slive'))$('slive').innerHTML=`<b>${st.running?'▶ بيبعت دلوقتي':'⏸ واقف'}</b> · التقدم ${st.idx}/${st.queue} (${pct}٪) · فاضل ${st.remaining||0}<br>
+ <div style="height:10px;background:#1A2634;border-radius:6px;margin:8px 0"><div style="height:10px;width:${pct}%;background:#8EB4F0;border-radius:6px"></div></div>
+ <div>دلوقتي:<br>${leadLine(st.current)}</div>
+ <div class="dim" style="margin-top:6px">اللي بعده: ${st.next?esc(st.next.name||st.next.number)+' · '+esc(st.next.tier):'—'}<br>
+ اللي قبله: ${st.prev?esc(st.prev.name||st.prev.number)+' · '+esc(st.prev.tier):'—'}</div>
+ <div class="dim" style="margin-top:6px">اتبعت في الدفعة: ${st.batchSent||0} · اتخطى: ${st.batchSkipped||0} (مفيش واتساب: ${st.batchNoWa||0}) · النهاردة: ${st.sentToday}/${st.cap}<br>${esc(st.last)}</div>`;
+ if($('btnstart'))$('btnstart').textContent=st.running?'الإرسال شغال…':'ابدأ الإرسال';
  if($('btnacc'))$('btnacc').style.display=st.accessibility?'none':'';
  if($('btnoverlay'))$('btnoverlay').style.display=st.overlay?'none':'';
  if($('permstat'))$('permstat').textContent=(st.accessibility?'Accessibility شغالة ✓':'Accessibility مش مفعلة')+' · '+(st.overlay?'الفقاعة مفعلة ✓':'الفقاعة مش مفعلة');
@@ -855,7 +893,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll
 window.addEventListener('focus',()=>refreshAllSender(false));
 if(localStorage.getItem('mu_wa'))$('swa').value=localStorage.getItem('mu_wa');
 try{if(window.MeyerSender&&MeyerSender.driveState)showDrive(JSON.parse(MeyerSender.driveState()))}catch(e){}
-fillTiers();loadLeads();setWa();refreshSender();setInterval(refreshSender,5000);
+fillTiers();loadLeads();setWa();refreshSender();loadReport();setInterval(()=>{const before=window._rc;refreshSender();try{const st=JSON.parse(MeyerSender.state());if(st.reportToday!==before){window._rc=st.reportToday;loadReport()}}catch(e){}},1500);
 /* Poll until tiers land (seed race / slow first open), with progress + timeout. */
 let _dataTries=0,_dataTimer=setInterval(()=>{let t=[];try{t=JSON.parse(MeyerSender.tiers())||[]}catch(e){}
  if(t.length){clearInterval(_dataTimer);fillTiers();loadLeads();try{showDrive(JSON.parse(MeyerSender.driveState()))}catch(e){}return}

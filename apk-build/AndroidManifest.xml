@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.meyer.unified"
-    android:versionCode="21"
-    android:versionName="3.0">
+    android:versionCode="22"
+    android:versionName="3.1">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
@@ -50,9 +51,13 @@
             android:permission="android.permission.BIND_REMOTEVIEWS">
             <intent-filter><action android:name="android.widget.RemoteViewsService"/></intent-filter>
         </service>
-        <service android:name=".BubbleService" android:exported="false"/>
+        <service android:name=".BubbleService" android:exported="false" android:foregroundServiceType="dataSync"/>
     <receiver android:name=".ReminderReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="com.meyer.unified.REMINDER"/></intent-filter>
         </receiver>
+    <provider android:name=".ReportProvider" android:authorities="com.meyer.unified.fileprovider"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
+        </provider>
     </application>
 </manifest>
