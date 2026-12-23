@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ماير — النظام الموحد</title>
+<title>Meyer Life</title>
 <style>
 @font-face{font-family:Cairo;src:url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2) format('woff2');font-weight:400 900}
 *{box-sizing:border-box}body{margin:0;background:#070B0E;color:#F0F4F8;font-family:Cairo,system-ui,sans-serif}
@@ -28,7 +28,7 @@ input,textarea,select{width:100%;background:#070B0E;color:#F0F4F8;border:1px sol
 a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;background:#8EB4F0}
 </style></head><body>
-<header><h1>ماير <span>· تمليك</span></h1><div class="sub">النظام الموحد — نوت بوك · دروس وقراءة · داتا · سندر · ستوديو</div></header>
+<header><h1>Meyer Life <span>· تمليك</span></h1><div class="sub">النظام الموحد — نوت بوك · دروس وقراءة · داتا · سندر · ستوديو</div></header>
 <nav id="nav"></nav>
 <main>
 <section id="daily">
@@ -115,7 +115,8 @@ let tasks=JSON.parse(localStorage.getItem('mu_tasks')||'[]');
 function drawTasks(){$('tasks').innerHTML=tasks.map((t,i)=>`<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})"><label>${t.text}</label></div>`).join('')||'<p class="dim">مفيش مهام لسه.</p>'}
 function addTask(){const v=$('newtask').value.trim();if(!v)return;tasks.push({text:v,done:false});$('newtask').value='';saveTasks()}
 function toggleTask(i){tasks[i].done=!tasks[i].done;saveTasks()}
-function saveTasks(){localStorage.setItem('mu_tasks',JSON.stringify(tasks));drawTasks()}
+function pushWidget(){try{if(window.MeyerWidget){const open=tasks.filter(t=>!t.done);window.MeyerWidget.setTasks(open.length?open.slice(0,4).map(t=>'• '+t.text).join('\n'):'كل مهام النهاردة خلصت ✓')}}catch(e){}}
+function saveTasks(){localStorage.setItem('mu_tasks',JSON.stringify(tasks));drawTasks();pushWidget();pushWidget()}
 drawTasks();
 let ideas=JSON.parse(localStorage.getItem('mu_ideas')||'[]');
 function saveIdea(){const v=$('idea').value.trim();if(!v)return;ideas.unshift(v);$('idea').value='';localStorage.setItem('mu_ideas',JSON.stringify(ideas));drawIdeas()}
