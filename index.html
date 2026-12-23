@@ -78,7 +78,7 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
  <div class="card"><h2>الدروس والقراءة</h2>
  <p>الرود ماب المعدلة: بداية <b>الأربعاء 23 ديسمبر 2026</b> · أول 4 أسابيع تدريبات عملية · الكتب من <b>20 يناير 2027</b> · 10 صفحات سيلز + 10 استثمار يومياً، 6 أيام في الأسبوع · مراجعة الثلاثاء · نهاية 2 يناير 2029.</p>
  <p class="dim">القراءة والسماع والأفكار والدروس كلها هنا في مكان واحد. الكتب تتضاف واحدة واحدة كل ما توصل.</p>
- <div id="bookcount" class="badge"></div><div id="books"></div></div>
+ <div id="todaysync"></div><div id="bookcount" class="badge"></div><div id="books"></div></div>
 </section>
 <section id="data">
  <div class="card"><h2>تمليك داتا — من الدرايف</h2>
@@ -188,10 +188,10 @@ function fixedTasks(date){
   t.push({id:'review-lessons',cat:'مراجعة',text:'مراجعة دروس وقراءة الأسبوع وكتابة أهم 3 نقط',section:'learn'});
   t.push({id:'review-numbers',cat:'مراجعة',text:'مراجعة أرقام الشغل: مكالمات ومعاينات ومتابعات وحجوزات',section:'month'});
  }else{
-  t.push({id:'lesson-sales',cat:'درس سيلز',text:`درس سيلز ${salesN}: ${lessonTitle('sales',salesN)}`,section:'lessons'});
-  t.push({id:'lesson-invest',cat:'درس استثمار',text:`درس استثمار ${invN}: ${lessonTitle('invest',invN)}`,section:'lessons'});
-  t.push({id:'lesson-brands',cat:'درس براندات',text:`درس براندات وفنادق ${brN}: ${lessonTitle('branded',brN)}`,section:'lessons'});
-  t.push({id:'lesson-talk',cat:'كلام',text:`درس كلام ${talkN}: ${lessonTitle('talk',talkN)}`,section:'lessons'});
+  t.push({id:'lesson-sales',cat:'درس سيلز',track:'sales',n:salesN,text:`درس سيلز ${salesN}: ${lessonTitle('sales',salesN)}`,section:'lessons'});
+  t.push({id:'lesson-invest',cat:'درس استثمار',track:'invest',n:invN,text:`درس استثمار ${invN}: ${lessonTitle('invest',invN)}`,section:'lessons'});
+  t.push({id:'lesson-brands',cat:'درس براندات',track:'branded',n:brN,text:`درس براندات وفنادق ${brN}: ${lessonTitle('branded',brN)}`,section:'lessons'});
+  t.push({id:'lesson-talk',cat:'كلام',track:'talk',n:talkN,text:`درس كلام ${talkN}: ${lessonTitle('talk',talkN)}`,section:'lessons'});
   const ri=readingIndex(date);
   if(ri<0){
    t.push({id:'drill1',cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[(day-1)%DRILLS.length],section:'daily'});
@@ -260,7 +260,7 @@ function drawDaily(){
  bindDrag();
  pushWidget();
 }
-function toggleTask(id){const st=dayState(viewDate);st.done[id]=!st.done[id];saveDaily();drawDaily()}
+function toggleTask(id){const st=dayState(viewDate);st.done[id]=!st.done[id];saveDaily();drawDaily();if(window.drawTodaySync)drawTodaySync();if(window.drawLessons)drawLessons()}
 function moveTask(i,dir){const list=currentTasks(viewDate),j=i+dir;if(j<0||j>=list.length)return;
  const ids=list.map(t=>t.id);[ids[i],ids[j]]=[ids[j],ids[i]];
  dayState(viewDate).order=ids;saveDaily();drawDaily()}
@@ -319,7 +319,33 @@ function pushWidget(){try{if(window.MeyerWidget){
 function applyWidgetPending(){try{if(!window.MeyerWidget||!window.MeyerWidget.getPending)return;
  const acts=JSON.parse(window.MeyerWidget.getPending()||'[]');let changed=false;
  acts.forEach(a=>{if(a.date&&a.id){const st=dayState(parseIso(a.date));st.done[a.id]=a.done;changed=true}});
- if(changed){saveDaily();drawDaily()}}catch(e){}}
+ if(changed){saveDaily();drawDaily();drawTodaySync();if(window.drawLessons)drawLessons()}}catch(e){}}
+
+// ===== Single source of truth: Notebook <-> Lessons/Reading/Khalwa =====
+// dailyStore[date].done[id] is THE record for khalwa, today's lessons, reading, listening.
+// Ticking in Notebook, Lessons, Reading panel, reader, or widget all write here.
+let lessonDone=JSON.parse(localStorage.getItem('ml_lessons_done')||'{}');
+function saveLessonDone(){localStorage.setItem('ml_lessons_done',JSON.stringify(lessonDone))}
+function todayAssigned(){return fixedTasks(viewDate).filter(t=>t.track)}
+function assignedFor(track,n){return todayAssigned().find(t=>t.track===track&&t.n===n)}
+function isLessonDone(track,n){const a=assignedFor(track,n);
+ if(a)return !!dayState(viewDate).done[a.id];
+ return !!lessonDone[track+':'+n]}
+function toggleLesson(track,n){const a=assignedFor(track,n);
+ if(a){const st=dayState(viewDate);st.done[a.id]=!st.done[a.id];
+  if(st.done[a.id])lessonDone[track+':'+n]=iso(viewDate);else delete lessonDone[track+':'+n];
+  saveDaily();saveLessonDone();drawDaily()}
+ else{if(lessonDone[track+':'+n])delete lessonDone[track+':'+n];else lessonDone[track+':'+n]=iso(viewDate);saveLessonDone()}
+ drawTodaySync();if(window.drawLessons)drawLessons();
+ const r=$('lreader');if(r&&r.dataset.track===track&&+r.dataset.n===n)openLesson(track,n)}
+window.drawTodaySync=function(){const box=$('todaysync');if(!box)return;
+ const ids=['khalwa','lesson-sales','lesson-invest','lesson-brands','lesson-talk','read-sales','read-invest','listen','review-lessons'];
+ const list=currentTasks(viewDate).filter(t=>ids.includes(t.id));
+ const done=list.filter(t=>t.done).length;
+ box.innerHTML=`<div class="card" style="margin:8px 0"><h2 style="font-size:16px">حاجة النهاردة (${iso(viewDate)}) — ${done}/${list.length}</h2>
+ <p class="dim">نفس التعليم اللي في النوت بوك بالظبط: علّم هنا يسمع هناك والعكس، والويدجت كمان.</p>`+
+ list.map(t=>`<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')">
+ <label style="flex:1">${esc2(t.text)}</label><span class="badge">${esc2(t.cat)}</span></div>`).join('')+'</div>'};
 // ===== Goals / Ideas / Week / Month / Quarter / Year =====
 let periodStore=JSON.parse(localStorage.getItem('ml_periods')||'{}');
 function savePeriods(){localStorage.setItem('ml_periods',JSON.stringify(periodStore))}
@@ -394,7 +420,7 @@ function drawBooks(){
  $('books').innerHTML=BOOKS.map((b,i)=>`<div class="book"><div><b>${i+1}. ${b.title}</b><div class="dim">${b.author} · ${b.pages} صفحة · ${b.track}</div></div>
  <select onchange="setBook(${i},this.value)">${STATUSES.map(s=>`<option ${bstat[i]===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')}
 function setBook(i,v){bstat[i]=v;localStorage.setItem('mu_books',JSON.stringify(bstat));drawBooks()}
-drawBooks();
+drawBooks();drawTodaySync();
 // Studio
 let imgs=[];
 $('photos').onchange=e=>{imgs=[];[...e.target.files].forEach(f=>{const im=new Image();im.onload=()=>imgs.push(im);im.src=URL.createObjectURL(f)})};
@@ -440,9 +466,13 @@ const ALL=(window.LESSONS||[]);
 Object.keys(TRACKS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=`${TRACKS[k]} (${ALL.filter(l=>l.track===k).length})`;$('ltrack').appendChild(o)});
 function esc(x){return x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function drawLessons(){const t=$('ltrack').value,q=$('lsearch').value.trim();const list=ALL.filter(l=>l.track===t&&(!q||l.title.includes(q)||l.body.includes(q)));
-$('lcount').textContent=`${list.length} من ${ALL.filter(l=>l.track===t).length} درس · النص الكامل موجود`;
-$('llist').innerHTML=list.slice(0,300).map(l=>`<div class="task"><label style="cursor:pointer" onclick="openLesson('${l.track}',${l.n})">${l.n}. ${esc(l.title)}</label></div>`).join('')}
-function openLesson(t,n){const l=ALL.find(x=>x.track===t&&x.n===n);if(!l)return;const r=$('lreader');r.style.display='block';r.innerHTML=`<h3>${esc(l.title)}</h3>`+esc(l.body);r.scrollIntoView()}
+const tot=ALL.filter(l=>l.track===t),dn=tot.filter(l=>isLessonDone(l.track,l.n)).length;
+$('lcount').textContent=`${list.length} من ${tot.length} درس · خلص ${dn} · النص الكامل موجود`;
+$('llist').innerHTML=list.slice(0,300).map(l=>{const d=isLessonDone(l.track,l.n),a=assignedFor(l.track,l.n);
+return `<div class="task ${d?'done':''}"><input type="checkbox" ${d?'checked':''} onchange="toggleLesson('${l.track}',${l.n})"><label style="flex:1;cursor:pointer" onclick="openLesson('${l.track}',${l.n})">${l.n}. ${esc(l.title)}${a?' <span class="badge">درس النهاردة</span>':''}</label></div>`}).join('')}
+function openLesson(t,n){const l=ALL.find(x=>x.track===t&&x.n===n);if(!l)return;const r=$('lreader');r.style.display='block';r.dataset.track=t;r.dataset.n=n;
+const d=isLessonDone(t,n);
+r.innerHTML=`<div class="task ${d?'done':''}"><input type="checkbox" ${d?'checked':''} onchange="toggleLesson('${t}',${n})"><label style="flex:1"><b>${d?'خلص الدرس ده ✅':'علّم لما تخلص الدرس'}</b>${assignedFor(t,n)?' <span class="badge">درس النهاردة — يسمع في النوت بوك</span>':''}</label></div><h3>${esc(l.title)}</h3>`+esc(l.body);r.scrollIntoView()}
 drawLessons();
 function calcAll(){const P=+$('c_price').value,R=+$('c_rent').value*12,E=+$('c_exp').value,A=+$('c_area').value,C=+$('c_cash').value;
 const noi=R-E,fmt=n=>Math.round(n).toLocaleString('en-US');
