@@ -27,7 +27,7 @@ public class MeyerWidget extends AppWidgetProvider {
     public static final String ACTION_CLICK = "com.meyer.unified.WIDGET_CLICK";
     public static final String ACTION_REFRESH = "com.meyer.unified.WIDGET_REFRESH";
     public static final String ACTION_PAGE = "com.meyer.unified.WIDGET_PAGE";
-    private static final int PAGE_ROWS = 10;
+    private static final int PAGE_ROWS = 6;
 
     public static void updateAll(Context ctx) {
         try {
@@ -126,7 +126,7 @@ public class MeyerWidget extends AppWidgetProvider {
         if (page >= pages) page = pages - 1;
         if (page < 0) page = 0;
         p.edit().putInt("widget_page", page).apply();
-        v.setViewVisibility(rid(ctx, "widget_pager"), pages > 1 ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(rid(ctx, "widget_pager"), arr.length() == 0 ? View.GONE : View.VISIBLE);
         v.setTextViewText(rid(ctx, "widget_page_label"), (page + 1) + " / " + pages);
         for (int dir = -1; dir <= 1; dir += 2) {
             Intent pg = new Intent(ctx, MeyerWidget.class).setAction(ACTION_PAGE)
@@ -147,10 +147,10 @@ public class MeyerWidget extends AppWidgetProvider {
                 v.setViewPadding(rowId, (int)(10*dens), (int)(10*dens), (int)(6*dens), (int)(4*dens));
                 v.setTextViewText(checkId, "●");
                 v.setTextColor(checkId, Color.parseColor("#8EB4F0"));
-                v.setTextViewTextSize(checkId, 0, 9);
+                v.setTextViewTextSize(checkId, 2, 12);
                 v.setTextViewText(taskId, flatText.get(i) + "   " + item[2] + "/" + item[3]);
                 v.setTextColor(taskId, Color.parseColor("#8EB4F0"));
-                v.setTextViewTextSize(taskId, 0, 12);
+                v.setTextViewTextSize(taskId, 2, 14);
                 v.setOnClickPendingIntent(rowId, openIntent(ctx, 3100 + row, "daily", "", ""));
                 v.setOnClickPendingIntent(checkId, openIntent(ctx, 3100 + row, "daily", "", ""));
                 v.setOnClickPendingIntent(taskId, openIntent(ctx, 3100 + row, "daily", "", ""));
@@ -164,10 +164,10 @@ public class MeyerWidget extends AppWidgetProvider {
                 v.setViewPadding(rowId, (int)(10*dens), (int)(6*dens), (int)(6*dens), (int)(6*dens));
                 v.setTextViewText(checkId, isDone ? "☑" : "☐");
                 v.setTextColor(checkId, Color.parseColor("#8EB4F0"));
-                v.setTextViewTextSize(checkId, 0, 18);
+                v.setTextViewTextSize(checkId, 2, 27);
                 v.setTextViewText(taskId, text);
                 v.setTextColor(taskId, Color.parseColor(isDone ? "#9AAABB" : "#FFFFFF"));
-                v.setTextViewTextSize(taskId, 0, 13);
+                v.setTextViewTextSize(taskId, 2, 17);
                 Intent tog = new Intent(ctx, MeyerWidget.class).setAction(ACTION_TOGGLE)
                         .putExtra("index", idx);
                 v.setOnClickPendingIntent(checkId,
