@@ -121,7 +121,7 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
  <label class="dim">ابعت من</label><select id="swa" onchange="setWa()">
  <option value="com.whatsapp">واتساب عادي</option>
  <option value="com.whatsapp.w4b">واتساب بيزنس</option></select>
- <label class="dim">التير</label><select id="stier"></select>
+ <label class="dim">التير</label><select id="stier" onchange="saveTier()"></select><div id="stiersel" class="dim" style="margin:4px 0"></div>
  <div id="stierempty" class="card" style="margin:8px 0;display:none"><b id="dataprog">الداتا بتجهز…</b><p class="dim">التيرز هتظهر هنا على طول أول ما تجهز.</p><button class="btn ghost" id="dataretry" style="display:none" onclick="retryData()">حاول تاني</button></div>
  <label class="dim">عدد الأرقام في الدفعة</label>
  <div><button class="btn ghost" onclick="setBatch(50)">50</button><button class="btn ghost" onclick="setBatch(100)">100</button><button class="btn ghost" onclick="setBatch(200)">200</button></div>
@@ -826,12 +826,17 @@ function onDriveSync(json,st){showDrive(st);
  fillTiers();loadLeads();refreshSender();
  if(window._queueAfterSync){window._queueAfterSync=false;doQueueTier()}}
 function onImportDone(json){onDriveSync(json,null)}
+function saveTier(){localStorage.setItem('mu_stier',$('stier').value);showTierSel()}
+function showTierSel(){if($('stiersel'))$('stiersel').textContent=$('stier').value?('التير المختار: '+$('stier').value):''}
 function fillTiers(){let t=[];try{if(window.MeyerSender)t=JSON.parse(MeyerSender.tiers())||[]}catch(e){}
+ const prevD=$('dtier').value,prevS=$('stier').value||localStorage.getItem('mu_stier')||'';
  const opts='<option value="">كل التيرز</option>'+t.map(x=>`<option value="${esc(x.tier)}">${esc(x.tier)} (${x.count})</option>`).join('');
- $('dtier').innerHTML=opts;
+ $('dtier').innerHTML=opts;if([...$('dtier').options].some(o=>o.value===prevD))$('dtier').value=prevD;
  if(!t.length){$('stier').innerHTML='<option value="">الداتا بتجهز…</option>';$('stier').disabled=true;
   if($('stierempty'))$('stierempty').style.display='block';}
  else{$('stier').disabled=false;$('stier').innerHTML=t.map(x=>`<option value="${esc(x.tier)}">${esc(x.tier)} (${x.count})</option>`).join('');
+  if([...$('stier').options].some(o=>o.value===prevS))$('stier').value=prevS;
+  localStorage.setItem('mu_stier',$('stier').value);showTierSel();
   if($('stierempty'))$('stierempty').style.display='none';}}
 function loadLeads(){if(!window.MeyerSender)return;
  const leads=JSON.parse(MeyerSender.query($('dtier').value,$('dsearch').value,50,0));
@@ -842,8 +847,9 @@ function setWa(){localStorage.setItem('mu_wa',$('swa').value);
  if(window.MeyerSender&&MeyerSender.setWa)showSender(JSON.parse(MeyerSender.setWa($('swa').value)))}
 function manualSend(num){setWa();if(window.MeyerSender)MeyerSender.manual(num,$('smsg').value||'')}
 function doQueueTier(){if(!window.MeyerSender||!$('stier').value)return;
- const st=JSON.parse(MeyerSender.queueTier($('stier').value,+$('slimit').value||50));showSender(st);
- showMsg(st.queue?('الطابور جاهز: '+st.queue+' رقم لسه ما اتبعتش من التير ده'):'مفيش أرقام جديدة في التير ده، كله اتبعت قبل كده')}
+ const tier=$('stier').value;saveTier();
+ const st=JSON.parse(MeyerSender.queueTier(tier,+$('slimit').value||50));showSender(st);
+ showMsg(st.queue?('الطابور جاهز من '+tier+': '+st.queue+' رقم لسه ما اتبعتش'):'مفيش أرقام جديدة في '+tier+'، كله اتبعت قبل كده')}
 function queueTier(){if(!window.MeyerSender)return;
  let linked=false;try{linked=JSON.parse(MeyerSender.driveState()).linked}catch(e){}
  if(!linked){showMsg('الداتا لسه بتجهز، استنى ثواني ودوس تاني');return}
@@ -855,8 +861,8 @@ function startSender(){if(!window.MeyerSender){showMsg('الإرسال بيشت�
  let st=JSON.parse(MeyerSender.state());
  if(!st.accessibility){showMsg('فعّل Accessibility لخدمة Meyer Life Sender الأول');MeyerSender.openAccessibility();return}
  if((st.wa==='com.whatsapp.w4b'?!st.w4bInstalled:!st.waInstalled)){showMsg(st.waName+' مش متثبت على الجهاز');return}
- if(!st.queue||st.idx>=st.queue){doQueueTier();st=JSON.parse(MeyerSender.state());
-  if(!st.queue){showMsg('مفيش أرقام جديدة في التير ده، كله اتبعت قبل كده');return}}
+ if(!st.running){doQueueTier();st=JSON.parse(MeyerSender.state());
+  if(!st.queue){showMsg('مفيش أرقام جديدة في '+$('stier').value+'، كله اتبعت قبل كده');return}}
  const r=MeyerSender.start($('smsg').value,+$('scap').value||50,+$('sdelay').value||20);
  showMsg(r||'بدأ الإرسال');refreshSender();setTimeout(refreshSender,600)}
 function senderSkip(){if(window.MeyerSender)MeyerSender.skip();refreshSender()}
@@ -873,7 +879,7 @@ function exportReport(){if(window.MeyerSender&&MeyerSender.exportReport){MeyerSe
 function stopSender(){if(window.MeyerSender)MeyerSender.stop();refreshSender()}
 function showSender(st){$('sstat').textContent=st.running?'▶ بيبعت دلوقتي':'⏸ الإرسال واقف';
  const pct=st.queue?Math.round(st.idx*100/st.queue):0;
- if($('slive'))$('slive').innerHTML=`<b>${st.running?'▶ بيبعت دلوقتي':'⏸ واقف'}</b> · التقدم ${st.idx}/${st.queue} (${pct}٪) · فاضل ${st.remaining||0}<br>
+ if($('slive'))$('slive').innerHTML=`<b>${st.running?'▶ بيبعت دلوقتي':'⏸ واقف'}</b> · تير الطابور: ${esc(st.queueTier||$('stier').value||'—')} · التقدم ${st.idx}/${st.queue} (${pct}٪) · فاضل ${st.remaining||0}<br>
  <div style="height:10px;background:#1A2634;border-radius:6px;margin:8px 0"><div style="height:10px;width:${pct}%;background:#8EB4F0;border-radius:6px"></div></div>
  <div>دلوقتي:<br>${leadLine(st.current)}</div>
  <div class="dim" style="margin-top:6px">اللي بعده: ${st.next?esc(st.next.name||st.next.number)+' · '+esc(st.next.tier):'—'}<br>

@@ -19,7 +19,8 @@ public class SenderEngine {
  static String enc(String s){try{return URLEncoder.encode(s==null?"":s,"UTF-8");}catch(Exception e){return "";}}
  static String digits(String s){return s==null?"":s.replaceAll("[^0-9]","");}
  static JSONObject leadAt(JSONArray q,int i){try{return i>=0&&i<q.length()?q.getJSONObject(i):null;}catch(Exception e){return null;}}
- static void setQueue(Context c,String json){
+ static void setQueue(Context c,String json){setQueue(c,json,"");}
+ static void setQueue(Context c,String json,String tier){
   try{JSONArray in=new JSONArray(json),out=new JSONArray();Set<String> seen=new HashSet<>();
    Set<String> sent=p(c).getStringSet("sent_before",new HashSet<String>());
    Set<String> blocked=p(c).getStringSet("blocked",new HashSet<String>());
@@ -30,7 +31,7 @@ public class SenderEngine {
     seen.add(n);o.put("number",n);out.put(o);}
    p(c).edit().putString("queue",out.toString()).putInt("idx",0).putInt("skipped",skipped)
     .putInt("batch_sent",0).putInt("batch_skipped",0).putInt("batch_nowa",0)
-    .putString("phase","ready").putString("last","الطابور جاهز: "+out.length()+" رقم").apply();
+    .putString("queue_tier",tier==null?"":tier).putString("phase","ready").putString("last","الطابور جاهز من "+(tier==null||tier.isEmpty()?"التير المختار":tier)+": "+out.length()+" رقم").apply();
   }catch(Exception e){p(c).edit().putString("last","غلطة تجهيز الطابور: "+e.getMessage()).apply();}
  }
  // ---- daily report (persisted on device only) ----
@@ -75,7 +76,7 @@ public class SenderEngine {
  static JSONObject state(Context c){
   JSONObject o=new JSONObject();try{
    JSONArray q=queue(c);int idx=p(c).getInt("idx",0);
-   o.put("running",running(c));o.put("queue",q.length());o.put("idx",idx);
+   o.put("running",running(c));o.put("queue",q.length());o.put("idx",idx);o.put("queueTier",p(c).getString("queue_tier",""));
    o.put("remaining",Math.max(0,q.length()-idx));
    o.put("sentToday",sentToday(c));o.put("cap",p(c).getInt("cap",50));
    o.put("skipped",p(c).getInt("skipped",0));o.put("leads",new LeadsDb(c).total());

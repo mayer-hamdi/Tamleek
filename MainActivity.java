@@ -151,7 +151,7 @@ public class MainActivity extends Activity {
             java.util.Set<String> sent=getSharedPreferences("meyer_sender",Context.MODE_PRIVATE)
                 .getStringSet("sent_before",new java.util.HashSet<String>());
             org.json.JSONArray leads=db().queryUnsent(tier,limit>0?limit:50,sent);
-            SenderEngine.setQueue(MainActivity.this,leads.toString());
+            SenderEngine.setQueue(MainActivity.this,leads.toString(),tier);
             return SenderEngine.state(MainActivity.this).toString();}
         @JavascriptInterface public String start(String msg,int cap,int delay){
             return SenderEngine.start(MainActivity.this,msg,cap,delay);}
