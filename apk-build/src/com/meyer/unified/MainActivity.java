@@ -171,9 +171,11 @@ public class MainActivity extends Activity {
     android.content.SharedPreferences drivePrefs(){return getSharedPreferences("meyer_drive",Context.MODE_PRIVATE);}
     org.json.JSONObject driveStateJson(){org.json.JSONObject o=new org.json.JSONObject();try{
         String uri=drivePrefs().getString("uri","");
-        o.put("linked",!uri.isEmpty());o.put("name",drivePrefs().getString("name",""));
+        int leads=new LeadsDb(this).total();
+        o.put("linked",!uri.isEmpty()||leads>0);
+        o.put("name",drivePrefs().getString("name",uri.isEmpty()?"الداتا المضمّنة في التطبيق":""));
         o.put("lastSync",drivePrefs().getLong("last_sync",0));
-        o.put("leads",new LeadsDb(this).total());
+        o.put("leads",leads);
         o.put("error",drivePrefs().getString("error",""));}catch(Exception e){}return o;}
     String displayName(android.net.Uri uri){String n="";
         try{android.database.Cursor c=getContentResolver().query(uri,null,null,null,null);
@@ -194,9 +196,38 @@ public class MainActivity extends Activity {
         }}).start();}
     void autoRefreshDrive(boolean notify){
         String uri=drivePrefs().getString("uri","");
-        if(uri.isEmpty()){if(notify&&webView!=null)webView.evaluateJavascript(
-            "window.onDriveSync&&onDriveSync(null,"+driveStateJson().toString()+")",null);return;}
+        if(uri.isEmpty()){ensureBundledData(notify);return;}
         importDriveUri(android.net.Uri.parse(uri),notify);}
+    // Data file is bundled in the APK (private assets): tiers ready on install,
+    // no linking/import step. Only seeds an empty DB, so a user-updated file
+    // (picker) and local sent-tracking are never overwritten.
+    void ensureBundledData(final boolean notify){
+        if(new LeadsDb(this).total()>0){
+            if(notify&&webView!=null)webView.evaluateJavascript(
+                "window.onDriveSync&&onDriveSync(null,"+driveStateJson().toString()+")",null);
+            return;}
+        new Thread(new Runnable(){public void run(){
+            String out;boolean ok=false;
+            try{
+                // Fast path: prebuilt DB seeded from the same bundled file.
+                try{java.io.File dbFile=getDatabasePath("meyer_leads.db");
+                    if(dbFile.getParentFile()!=null)dbFile.getParentFile().mkdirs();
+                    java.io.InputStream din=getAssets().open("datavip.db");
+                    java.io.OutputStream dout=new java.io.FileOutputStream(dbFile);
+                    byte[] buf=new byte[16384];int r;
+                    while((r=din.read(buf))>0)dout.write(buf,0,r);
+                    dout.close();din.close();
+                }catch(Exception ignored){}
+                int seeded=new LeadsDb(MainActivity.this).total();
+                if(seeded>0){out="{\"total\":"+seeded+"}";ok=true;}
+                else{java.io.InputStream in=getAssets().open("datavip.xlsx");
+                    out=new LeadsDb(MainActivity.this).importXlsx(in).toString();ok=true;}
+            }catch(Exception e){out="{\"error\":\""+String.valueOf(e.getMessage()).replace("\"","")+"\"}";}
+            drivePrefs().edit().putLong("last_sync",System.currentTimeMillis())
+                .putString("error",ok?"":out).apply();
+            final String js="window.onDriveSync&&onDriveSync("+org.json.JSONObject.quote(out)+","+driveStateJson().toString()+")";
+            runOnUiThread(new Runnable(){public void run(){if(webView!=null)webView.evaluateJavascript(js,null);}});
+        }}).start();}
     @Override protected void onActivityResult(int req,int res,Intent data){
         super.onActivityResult(req,res,data);
         if(req==42&&res==RESULT_OK&&data!=null&&data.getData()!=null){

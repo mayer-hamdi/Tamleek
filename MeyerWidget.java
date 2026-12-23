@@ -19,12 +19,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-/** Static RemoteViews widget (no ListView/RemoteViewsService): robust on Samsung launchers. */
+/** Static RemoteViews widget, our colours only (black + baby blue).
+ *  No ListView/RemoteViewsService (that failed to add on Samsung): paging
+ *  with up/down buttons instead of collection scrolling. */
 public class MeyerWidget extends AppWidgetProvider {
     public static final String ACTION_TOGGLE = "com.meyer.unified.WIDGET_TOGGLE";
     public static final String ACTION_CLICK = "com.meyer.unified.WIDGET_CLICK";
     public static final String ACTION_REFRESH = "com.meyer.unified.WIDGET_REFRESH";
-    private static final int MAX_ROWS = 14;
+    public static final String ACTION_PAGE = "com.meyer.unified.WIDGET_PAGE";
+    private static final int PAGE_ROWS = 10;
 
     public static void updateAll(Context ctx) {
         try {
@@ -32,22 +35,6 @@ public class MeyerWidget extends AppWidgetProvider {
             int[] ids = m.getAppWidgetIds(new ComponentName(ctx, MeyerWidget.class));
             for (int id : ids) update(ctx, m, id);
         } catch (Exception ignored) {}
-    }
-    static String secKey(String sec) {
-        String[] keys = {"khalwa","sales","invest","brands","speech","reading","listen","work","content","gym","ideas","personal","review"};
-        for (String k : keys) if (k.equals(sec)) return k;
-        return "other";
-    }
-    static String accentFor(String sec) {
-        switch (secKey(sec)) {
-            case "khalwa": return "#F2C879"; case "sales": return "#8EB4F0";
-            case "invest": return "#6FD3A7"; case "brands": return "#C4A6F2";
-            case "speech": return "#F2A6C0"; case "reading": return "#F2B879";
-            case "listen": return "#7AD1E8"; case "work": return "#A8C0D8";
-            case "content": return "#E8A6F2"; case "gym": return "#F29B79";
-            case "ideas": return "#F2E279"; case "personal": return "#A6E8C8";
-            case "review": return "#B8C8F2"; default: return "#9FB3C8";
-        }
     }
     static int drawableId(Context c, String n) {
         return c.getResources().getIdentifier(n, "drawable", c.getPackageName());
@@ -121,64 +108,80 @@ public class MeyerWidget extends AppWidgetProvider {
                 PendingIntent.getBroadcast(ctx, 3002, ref,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
-        int row = 0; int shownTasks = 0;
-        outer:
+        // Flat list: section header + its tasks, then page through it.
+        List<int[]> flat = new ArrayList<>(); // {kind:0 header/1 task, taskIndex, groupDone, groupSize}
+        List<String> flatText = new ArrayList<>();
         for (Map.Entry<String, List<Integer>> e : groups.entrySet()) {
-            if (row >= MAX_ROWS) break;
             int gd = 0;
             for (int idx : e.getValue()) {
                 JSONObject t = arr.optJSONObject(idx);
                 if (t != null && t.optBoolean("done", false)) gd++;
             }
-            // section header row: distinct tinted band + accent per section
-            String sec = "other";
-            if (!e.getValue().isEmpty()) {
-                JSONObject first = arr.optJSONObject(e.getValue().get(0));
-                if (first != null) sec = secKey(first.optString("sec", "other"));
-            }
-            String accent = accentFor(sec);
-            v.setViewVisibility(rid(ctx, "row" + row), View.VISIBLE);
-            v.setInt(rid(ctx, "row" + row), "setBackgroundResource", drawableId(ctx, "widget_sec_" + sec));
-            v.setTextViewText(rid(ctx, "check" + row), "●");
-            v.setTextColor(rid(ctx, "check" + row), Color.parseColor(accent));
-            v.setTextViewText(rid(ctx, "task" + row), e.getKey() + "   " + gd + "/" + e.getValue().size());
-            v.setTextColor(rid(ctx, "task" + row), Color.parseColor(accent));
-            v.setOnClickPendingIntent(rid(ctx, "row" + row), openIntent(ctx, 3100 + row, "daily", "", ""));
-            row++;
-            for (int idx : e.getValue()) {
-                if (row >= MAX_ROWS) break outer;
+            flat.add(new int[]{0, -1, gd, e.getValue().size()});
+            flatText.add(e.getKey());
+            for (int idx : e.getValue()) { flat.add(new int[]{1, idx, 0, 0}); flatText.add(""); }
+        }
+        int pages = Math.max(1, (flat.size() + PAGE_ROWS - 1) / PAGE_ROWS);
+        int page = p.getInt("widget_page", 0);
+        if (page >= pages) page = pages - 1;
+        if (page < 0) page = 0;
+        p.edit().putInt("widget_page", page).apply();
+        v.setViewVisibility(rid(ctx, "widget_pager"), pages > 1 ? View.VISIBLE : View.GONE);
+        v.setTextViewText(rid(ctx, "widget_page_label"), (page + 1) + " / " + pages);
+        for (int dir = -1; dir <= 1; dir += 2) {
+            Intent pg = new Intent(ctx, MeyerWidget.class).setAction(ACTION_PAGE)
+                    .putExtra("dir", dir);
+            v.setOnClickPendingIntent(rid(ctx, dir < 0 ? "widget_page_up" : "widget_page_down"),
+                    PendingIntent.getBroadcast(ctx, dir < 0 ? 3003 : 3004, pg,
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        }
+        float dens = ctx.getResources().getDisplayMetrics().density;
+        int row = 0;
+        for (int i = page * PAGE_ROWS; i < Math.min(flat.size(), (page + 1) * PAGE_ROWS); i++, row++) {
+            int[] item = flat.get(i);
+            int rowId = rid(ctx, "row" + row), checkId = rid(ctx, "check" + row), taskId = rid(ctx, "task" + row);
+            v.setViewVisibility(rowId, View.VISIBLE);
+            if (item[0] == 0) {
+                // section header: small baby-blue label + divider, no card
+                v.setInt(rowId, "setBackgroundResource", drawableId(ctx, "widget_sec_header"));
+                v.setViewPadding(rowId, (int)(10*dens), (int)(10*dens), (int)(6*dens), (int)(4*dens));
+                v.setTextViewText(checkId, "●");
+                v.setTextColor(checkId, Color.parseColor("#8EB4F0"));
+                v.setTextViewTextSize(checkId, 0, 9);
+                v.setTextViewText(taskId, flatText.get(i) + "   " + item[2] + "/" + item[3]);
+                v.setTextColor(taskId, Color.parseColor("#8EB4F0"));
+                v.setTextViewTextSize(taskId, 0, 12);
+                v.setOnClickPendingIntent(rowId, openIntent(ctx, 3100 + row, "daily", "", ""));
+                v.setOnClickPendingIntent(checkId, openIntent(ctx, 3100 + row, "daily", "", ""));
+                v.setOnClickPendingIntent(taskId, openIntent(ctx, 3100 + row, "daily", "", ""));
+            } else {
+                int idx = item[1];
                 JSONObject t = arr.optJSONObject(idx); if (t == null) continue;
                 boolean isDone = t.optBoolean("done", false);
                 String text = t.optString("text", "");
                 if (t.optBoolean("carried", false) && !isDone) text = "↩ " + text;
-                String tsec = secKey(t.optString("sec", "other"));
-                v.setViewVisibility(rid(ctx, "row" + row), View.VISIBLE);
-                v.setInt(rid(ctx, "row" + row), "setBackgroundResource", drawableId(ctx, "widget_task_" + tsec));
-                v.setTextViewText(rid(ctx, "check" + row), isDone ? "☑" : "☐");
-                v.setTextColor(rid(ctx, "check" + row), Color.parseColor(isDone ? "#6FD3A7" : accentFor(tsec)));
-                v.setTextViewText(rid(ctx, "task" + row), text);
-                v.setTextColor(rid(ctx, "task" + row), Color.parseColor(isDone ? "#7E93AB" : "#F2F6FC"));
+                v.setInt(rowId, "setBackgroundResource", drawableId(ctx, "widget_row_bg"));
+                v.setViewPadding(rowId, (int)(10*dens), (int)(6*dens), (int)(6*dens), (int)(6*dens));
+                v.setTextViewText(checkId, isDone ? "☑" : "☐");
+                v.setTextColor(checkId, Color.parseColor("#8EB4F0"));
+                v.setTextViewTextSize(checkId, 0, 18);
+                v.setTextViewText(taskId, text);
+                v.setTextColor(taskId, Color.parseColor(isDone ? "#9AAABB" : "#FFFFFF"));
+                v.setTextViewTextSize(taskId, 0, 13);
                 Intent tog = new Intent(ctx, MeyerWidget.class).setAction(ACTION_TOGGLE)
                         .putExtra("index", idx);
-                v.setOnClickPendingIntent(rid(ctx, "check" + row),
+                v.setOnClickPendingIntent(checkId,
                         PendingIntent.getBroadcast(ctx, 4000 + idx, tog,
                                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-                v.setOnClickPendingIntent(rid(ctx, "task" + row),
+                v.setOnClickPendingIntent(taskId,
                         openIntent(ctx, 5000 + idx, t.optString("section", "daily"),
                                 t.optString("id", ""), t.optString("date", "")));
-                row++; shownTasks++;
+                v.setOnClickPendingIntent(rowId,
+                        openIntent(ctx, 5000 + idx, t.optString("section", "daily"),
+                                t.optString("id", ""), t.optString("date", "")));
             }
         }
-        if (arr.length() > shownTasks && row > 0) {
-            int last = Math.min(row, MAX_ROWS) - 1;
-            v.setViewVisibility(rid(ctx, "row" + last), View.VISIBLE);
-            v.setTextViewText(rid(ctx, "check" + last), "…");
-            v.setTextViewText(rid(ctx, "task" + last),
-                    "+" + (arr.length() - shownTasks + 1) + " مهام تانية — دوس افتح التطبيق");
-            v.setTextColor(rid(ctx, "task" + last), Color.parseColor("#9FB3C8"));
-            v.setOnClickPendingIntent(rid(ctx, "row" + last), openIntent(ctx, 3200, "daily", "", ""));
-        }
-        for (int i = row; i < MAX_ROWS; i++)
+        for (int i = row; i < PAGE_ROWS; i++)
             v.setViewVisibility(rid(ctx, "row" + i), View.GONE);
         m.updateAppWidget(id, v);
     }
@@ -210,6 +213,13 @@ public class MeyerWidget extends AppWidgetProvider {
         try {
             String action = intent.getAction();
             if (ACTION_REFRESH.equals(action)) updateAll(ctx);
+            else if (ACTION_PAGE.equals(action)) {
+                SharedPreferences p = ctx.getSharedPreferences("meyer_widget", Context.MODE_PRIVATE);
+                int page = p.getInt("widget_page", 0) + intent.getIntExtra("dir", 0);
+                if (page < 0) page = 0;
+                p.edit().putInt("widget_page", page).apply();
+                updateAll(ctx);
+            }
             else if (ACTION_TOGGLE.equals(action)) toggle(ctx, intent.getIntExtra("index", -1));
             else if (ACTION_CLICK.equals(action)) {
                 Intent open = new Intent(ctx, MainActivity.class)
