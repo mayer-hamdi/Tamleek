@@ -5,19 +5,19 @@
 <style>
 @font-face{font-family:Cairo;src:url(fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2) format('woff2');font-weight:400 900}
 *{box-sizing:border-box}body{margin:0;background:#070B0E;color:#F0F4F8;font-family:Cairo,system-ui,sans-serif}
-header{padding:18px 16px 8px}h1{margin:0;font-size:26px}h1 span{color:#8EB4F0}
+header{padding:12px 14px 4px}h1{margin:0;font-size:22px}h1 span{color:#8EB4F0}
 .sub{color:#9AAABB;font-size:13px}
-#subnav{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;position:sticky;top:0;background:#070B0E;z-index:5}
+#subnav{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));background:#070B0E;border-top:1px solid #1A2634;z-index:9;scrollbar-width:none}
 #subnav:empty{display:none}
-#subnav button{background:#111820;color:#F0F4F8;border:1px solid #1A2634;border-radius:14px;padding:9px 15px;font-family:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
+#subnav button{background:#111820;color:#F0F4F8;border:1px solid #1A2634;border-radius:999px;padding:6px 12px;font-size:13px;font-family:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
 #subnav button.on{border-color:#8EB4F0;color:#8EB4F0}
 #bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:#0B1219;border-top:1px solid #1A2634;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-#bottomnav button{flex:1;background:none;border:0;color:#9AAABB;font-family:inherit;font-weight:700;font-size:12px;padding:6px 2px;cursor:pointer;border-radius:12px}
+#bottomnav button{flex:1;min-width:0;white-space:nowrap;background:none;border:0;color:#9AAABB;font-family:inherit;font-weight:700;font-size:11px;padding:6px 2px;cursor:pointer;border-radius:12px}
 #bottomnav button .ic{display:block;font-size:19px;line-height:1.2}
 #bottomnav button.on{color:#8EB4F0;background:#111820}
-main{padding:4px 16px 110px;max-width:760px;margin:auto}
+main{padding:2px 12px 150px;max-width:760px;margin:auto}
 section{display:none}section.on{display:block}
-.card{background:#111820;border:1px solid #1A2634;border-radius:18px;padding:16px;margin:12px 0}
+.card{background:#111820;border:1px solid #1A2634;border-radius:16px;padding:12px;margin:8px 0}
 .card h2{margin:0 0 8px;font-size:19px;color:#8EB4F0}
 .badge{display:inline-block;background:#1F2A36;color:#8EB4F0;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
 .dim{color:#9AAABB;font-size:13px}
@@ -36,9 +36,9 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
 .datenav .btn{margin:0;padding:10px 6px;font-size:14px;white-space:nowrap}
 .datenav input{margin:0;text-align:center;min-width:0}
 .todayrow{display:flex;gap:8px;margin:0 0 6px}.todayrow .btn{margin:0;flex:1}
-.sec-head{display:flex;justify-content:space-between;align-items:center;margin:16px 0 2px;padding:8px 10px;background:#0B1219;border:1px solid #1A2634;border-radius:12px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin:10px 0 2px;padding:6px 10px;background:#0B1219;border:1px solid #1A2634;border-radius:12px}
 .sec-head b{color:#8EB4F0}.task{touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:12px;padding:10px 6px}
-.task.dragging{opacity:.85;background:#1F2A36;border:1px solid #8EB4F0;touch-action:none;position:relative;z-index:3}
+.task{transition:transform .18s ease;-webkit-touch-callout:none}.task.dragging{opacity:.96;background:#1F2A36;border:1px solid #8EB4F0;touch-action:none;position:relative;z-index:5;transition:none;will-change:transform;box-shadow:0 10px 28px rgba(0,0,0,.45)}.task.drag-shift{will-change:transform}body.drag-active{overscroll-behavior:none}body.drag-active .task{touch-action:none}
 .mini{padding:2px 7px!important;font-size:12px;margin:0!important}
 .rep.on{background:#8EB4F0!important;color:#070B0E!important}
 .flash{outline:2px solid #8EB4F0!important;background:#1F2A36!important;border-radius:12px;transition:background .3s}
@@ -55,17 +55,119 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
 .modal input[type=time]{text-align:center;font-size:22px;font-weight:800;direction:ltr;color-scheme:dark}
 .modal .mrow{display:flex;gap:8px;margin-top:14px}
 .modal .mrow .btn{flex:1;margin:0;padding:13px 6px}
-.modal .mdel{width:100%;margin:10px 0 0;background:none;border:1px solid #3A2A2A;color:#E8A0A0;border-radius:12px;padding:11px;font-family:inherit;font-weight:700;cursor:pointer}
+.modal .mdel{width:100%;margin:10px 0 0;background:none;border:1px solid #1A2634;color:#9AAABB;border-radius:12px;padding:11px;font-family:inherit;font-weight:700;cursor:pointer}
 .modal label{display:block;text-align:start;color:#9AAABB;font-size:13px;font-weight:700;margin:10px 0 0}
 .modal select,.modal input[type=date],.modal input[type=number]{margin:4px 0 0;color-scheme:dark}
 .modal .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .modal .msummary{color:#8EB4F0;font-weight:700;font-size:13px;margin-top:10px;line-height:1.7}
 #toast{position:fixed;left:16px;right:16px;bottom:96px;z-index:60;display:none;max-width:520px;margin:auto;background:#111820;border:1px solid #8EB4F0;color:#F0F4F8;border-radius:16px;padding:14px 16px;font-weight:700;line-height:1.7;box-shadow:0 14px 40px rgba(0,0,0,.5);text-align:center}
 #toast.on{display:block}
+.hubgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hubgrid button{background:#0B1219;border:1px solid #1A2634;color:#F2F6FC;border-radius:16px;padding:16px 10px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;text-align:right}.hubgrid button span{display:block;color:#9AAABB;font-size:12px;font-weight:600;margin-top:5px;line-height:1.6}.hubh{color:#8EB4F0;margin:18px 0 10px}
+
+/* v4.18 full organization audit: compact like Meyer app, all sections */
+header{padding:8px 12px 2px}h1{font-size:19px}.sub{font-size:12px}
+main{padding:2px 10px 118px}
+.card{padding:10px;margin:6px 0;border-radius:14px}
+.card h2{font-size:17px;margin:0 0 6px}
+.card .card{background:#0B1219;padding:8px;margin:6px 0;border-radius:12px}
+.card p{margin:6px 0;line-height:1.75}
+.card h3{margin:10px 0 6px}
+.btn{padding:9px 14px;margin:4px 0 4px 6px;border-radius:11px}
+input,textarea,select{padding:9px;margin:4px 0;border-radius:11px}
+.task{padding:8px 6px;gap:8px}.book{padding:8px 0}
+.sec-head{margin:8px 0 2px;padding:5px 9px}
+#subnav{gap:5px;padding:5px 8px;bottom:calc(52px + env(safe-area-inset-bottom))}
+#subnav button{padding:5px 10px;font-size:12.5px}
+#bottomnav{padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#bottomnav button{padding:4px 2px}#bottomnav button .ic{font-size:17px}
+.hubgrid{gap:8px}.hubgrid button{padding:11px 10px;font-size:14px;border-radius:13px}
+.hubgrid button span{margin-top:3px;line-height:1.5}.hubh{margin:13px 0 7px;font-size:15px}
+.badge{padding:1px 8px;font-size:11.5px}
+#lreader{line-height:1.85!important}
+#content-mount p,#scenario-body p,#admin-body p,#weekly-body p{line-height:1.8}
+details summary{padding:6px 0!important}
+/* v4.19: exact Meyer app entry/exit — home hub list, topbar back, sales own bottom tabs */
+#bottomnav{display:none}body.insales #bottomnav{display:flex}
+#subnav{bottom:calc(6px + env(safe-area-inset-bottom))}body.insales #subnav{bottom:calc(52px + env(safe-area-inset-bottom))}
+main{padding-bottom:76px}body.insales main{padding-bottom:118px}
+#topbar{display:none;align-items:center;gap:10px;padding:10px 12px 2px;max-width:760px;margin:auto}
+#topbar .back{width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;background:#111820;border:1px solid #1A2634;border-radius:11px;color:#8EB4F0;cursor:pointer}
+#topbar .back svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#topbar .ttl{font-size:16px;font-weight:800;line-height:1.25}#topbar .ttl small{display:block;font-size:11px;color:#9AAABB;font-weight:600}
+.homehead{text-align:center;padding-top:6px}.wm{display:inline-flex;align-items:center;gap:8px;color:#8EB4F0;font-weight:800;font-size:22px;line-height:1}
+.wm svg{width:20px;height:20px}.homeid{display:flex;align-items:center;gap:11px;justify-content:center;margin-top:10px}
+.homeid img{width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #1A2634}
+.homeid h1{font-size:15px;text-align:right}.homeid .role{margin:2px 0 0;font-size:10px;color:#8EB4F0;font-weight:700;text-align:right}
+.hello{margin:8px 0 0;text-align:center;color:#9AAABB;font-size:11px;font-weight:600}
+.homegrid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+.hcard{display:flex;align-items:center;gap:11px;min-height:52px;padding:9px 12px;border-radius:14px;background:#111820;border:1px solid #1A2634;color:#F0F4F8;font-family:inherit;text-align:right;cursor:pointer;width:100%}
+.hcard:active{transform:scale(.985)}.hcard .ico{width:30px;height:30px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;border:1px solid #1A2634;color:#8EB4F0}
+.hcard .ico svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hcard .t{display:block;font-size:13px;font-weight:800;line-height:1.4}.hcard .s{display:block;font-size:10.5px;color:#9AAABB;margin-top:2px;font-weight:500;line-height:1.4}
+.hcard .chev{margin-inline-start:auto;flex:0 0 auto;width:16px;height:16px;stroke:#9AAABB;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+details.more{margin-top:14px}details.more>summary.tab{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;width:100%;padding:10px 12px;border-radius:14px;border:1px solid #1A2634;background:#111820;color:#F0F4F8;font-size:12.5px;font-weight:800}
+details.more>summary.tab::-webkit-details-marker{display:none}details.more[open]>summary.tab{border-color:#8EB4F0}
+details.more>summary.tab .chev{margin-inline-start:auto;width:16px;height:16px;stroke:#9AAABB;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+details.more[open]>summary.tab .chev{transform:rotate(90deg)}
+.homefoot{margin-top:16px;text-align:center;color:#9AAABB;font-size:10px;line-height:1.7}.homefoot .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#8EB4F0;margin:0 6px;vertical-align:middle}
+.row{display:flex;gap:8px;align-items:center}
+.bar{height:10px;background:#1A2634;border-radius:99px;overflow:hidden;min-width:0}
+.bar i{display:block;height:100%;background:#8EB4F0;border-radius:99px}
+.pf-row{padding:7px 0;border-bottom:1px solid #16202C}.pf-row:last-child{border-bottom:0}
+.pf-count{flex:0 0 58px;text-align:left;font-variant-numeric:tabular-nums}
+.pf-grid-row{display:flex;gap:3px;align-items:center;padding:4px 0}
+.pf-cell{flex:1;aspect-ratio:1;border:1px solid rgba(142,180,240,.45);border-radius:5px;min-width:0}
+
+/* v4.27 full design audit: font overlap / spacing / broken layout fixes */
+body{line-height:1.7;font-size:15.5px;overflow-x:hidden}
+h1,h2,h3,h4{line-height:1.45;overflow-wrap:break-word}
+p{margin:6px 0;line-height:1.75}
+button,input,select,textarea{font-family:inherit;font-size:15px;line-height:1.55}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:0 0 auto;accent-color:#8EB4F0;margin:0;vertical-align:middle}
+input[type=file]{font-size:13.5px;padding:8px}
+textarea{line-height:1.75;resize:vertical}
+select{text-overflow:ellipsis}
+img,canvas,video,iframe{max-width:100%}
+audio{width:100%;display:block;margin:6px 0}
+a{overflow-wrap:anywhere}
+pre,code{overflow-x:auto;direction:ltr;text-align:left}
+table{display:block;overflow-x:auto;max-width:100%}
+.card{overflow-wrap:break-word}
+.dim{line-height:1.7}
+.badge{line-height:1.65;vertical-align:middle;margin-inline-end:4px;max-width:100%}
+.btn{line-height:1.55;white-space:normal}
+.chip{display:inline-flex;align-items:center;gap:7px;background:#111820;border:1px solid #1A2634;border-radius:12px;padding:9px 14px;font-weight:800;cursor:pointer;line-height:1.5}
+.row{flex-wrap:wrap}
+.pf-row{flex-wrap:nowrap}
+.sec-head{gap:8px}.sec-head b{min-width:0;overflow-wrap:break-word;line-height:1.5}
+.task{align-items:flex-start}
+.task label{flex:1;min-width:0;overflow-wrap:break-word;line-height:1.65;padding-top:1px}
+.task input[type=checkbox]{margin-top:5px}
+.task .mini{flex:0 0 auto;margin-top:2px!important}
+.book b{min-width:0;overflow-wrap:break-word;line-height:1.6}
+.book select{max-width:46%}
+.datenav .btn{font-size:13px;line-height:1.5}
+.datenav input{font-size:14px}
+.addrow{flex-wrap:wrap}
+#subnav button{line-height:1.55}
+#bottomnav button{line-height:1.55}
+#bottomnav button .ic{line-height:1.3}
+main{padding-bottom:104px}body.insales main{padding-bottom:146px}
+#toast{bottom:calc(112px + env(safe-area-inset-bottom));line-height:1.7}
+body.insales #toast{bottom:calc(158px + env(safe-area-inset-bottom))}
+.modal{padding:18px;max-height:92vh;overflow-y:auto}
+.modal .mtime{font-size:34px;line-height:1.3}
+.hcard .t,.hcard .s{overflow-wrap:break-word}
+details summary{line-height:1.6}
+label{line-height:1.65}
 </style></head><body>
-<header><h1>Meyer Life <span>· تمليك</span></h1><div class="sub">النظام الموحد — يومي · أهداف · أفكار · دروس وقراءة · داتا · سندر · ستوديو</div></header>
+<header id="homehead" class="homehead"><span class="wm" aria-label="ماير"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.2" cy="8.2" r="4.3"/><path d="M11.2 11.2l8.4 8.4M17.4 17.4l-2.4 2.4M20.1 20.1l-2.4 2.4"/></svg><span>ماير</span></span>
+<div class="homeid"><img src="maier-face.png" alt="Meyer Hamdi"><div><h1>ماير حمدي</h1><p class="role">مستشار عقاري</p></div></div>
+<p class="hello">اختار الصفحة اللي عايز تفتحها</p></header>
+<div id="topbar"><button class="back" onclick="goHome()" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="ttl"><span id="tb-title"></span><small id="tb-sub"></small></div></div>
 <div id="subnav"></div>
 <main>
+<section id="home"><nav class="homegrid"><button class="hcard" onclick="goPage('daily')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9.5l1.5 1.5 2.5-3"/><path d="M8.5 15.5l1.5 1.5 2.5-3"/><path d="M14.5 10h3M14.5 16h3"/></svg></span><span style="flex:1;min-width:0"><span class="t">يومي</span><span class="s">يومك كله في مكان واحد</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('sender')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg></span><span style="flex:1;min-width:0"><span class="t">السندر</span><span class="s">إرسال واتساب في الخلفية · دوس وابدأ على طول</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('khalwa')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7 3c0 5-7 9.4-7 9.4z"/></svg></span><span style="flex:1;min-width:0"><span class="t">الخلوة</span><span class="s">وقتك الهادي مع ربنا · كل يوم</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('waqfa')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v10"/><path d="M8 7a4 4 0 0 1 8 0v3a4 4 0 0 1-8 0z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span><span style="flex:1;min-width:0"><span class="t">الوقفة</span><span class="s">ستين ثانية تقف وتتكلم</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('talk')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H12l-4.5 3.5v-3.5H4z"/><path d="M8.5 11.5h7"/></svg></span><span style="flex:1;min-width:0"><span class="t">إزاي تتكلم</span><span class="s">درس الكلام اللي بيفتح أبواب · 10 فصول</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('sales')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7.5 15.5l3.5-4 3 2.5 4.5-6"/></svg></span><span style="flex:1;min-width:0"><span class="t">المبيعات</span><span class="s">خطة البيع اليومية</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('news')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h12v14H4z"/><path d="M16 9h3.5v8a2 2 0 0 1-2 2H4"/><path d="M7 9h6M7 12h6M7 15h4"/></svg></span><span style="flex:1;min-width:0"><span class="t">الأخبار</span><span class="s">أخبار السوق، بالمصدر</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('data')"><span class="ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg></span><span style="flex:1;min-width:0"><span class="t">تمليك داتا</span><span class="s">بيانات الملاك والعملاء</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('catalog')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4z"/><path d="M13.5 4H20v6.5h-6.5z"/><path d="M4 13.5h6.5V20H4z"/><path d="M13.5 13.5H20V20h-6.5z"/></svg></span><span style="flex:1;min-width:0"><span class="t">كتالوج الوحدات</span><span class="s">وحدات معروضة للبيع</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('diet')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M2.5 11h19"/><path d="M8.5 7.5c0-1.5 1.5-1.5 1.5-3M13.5 7.5c0-1.5 1.5-1.5 1.5-3"/></svg></span><span style="flex:1;min-width:0"><span class="t">الأكل اليومي</span><span class="s">فطار وغدا وعشا · السمك الجمعة</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></nav><details class="more" id="inprog"><summary class="tab"><span>شغال عليه</span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></summary><nav class="homegrid"><button class="hcard" onclick="goPage('reports')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg></span><span style="flex:1;min-width:0"><span class="t">التقارير</span><span class="s">تقارير السوق الربع سنوية</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('knowledge')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V9.5L12 4l8 5.5V19"/><path d="M4 19h16"/><path d="M8.5 13.5h3v5.5h-3z"/><path d="M14 12h3v7h-3z"/></svg></span><span style="flex:1;min-width:0"><span class="t">المعرفة</span><span class="s">مشاريع ووحدات وأسعار</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="openExternal('https://vv-preview-7k3m9q.pages.dev/')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V9.5L12 4l8 5.5V20"/><path d="M4 20h16"/><path d="M9.5 20v-6h5v6"/></svg></span><span style="flex:1;min-width:0"><span class="t">موقع تمليك</span><span class="s">الموقع التفاعلي للعقارات</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('budget')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h11.5A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19H6a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M16 12h2.5"/></svg></span><span style="flex:1;min-width:0"><span class="t">ميزانية الشهر</span><span class="s">مصروف النهاردة وحد الصرف</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('gym')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6.5 8v8M17.5 8v8"/><path d="M3.5 10v4M20.5 10v4"/><path d="M6.5 12h11"/></svg></span><span style="flex:1;min-width:0"><span class="t">الجيم</span><span class="s">سنة كاملة · 12 شهر</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('progress')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l3.5-3.5 3 2.5L18 8"/></svg></span><span style="flex:1;min-width:0"><span class="t">التقدم</span><span class="s">آخر 14 يوم والاستمرارية</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('settings')"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span style="flex:1;min-width:0"><span class="t">الإعدادات</span><span class="s">مفتاح جيميناي والاتصالات</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="hcard" onclick="goPage('studio')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H4z"/><path d="M9 20h6"/><path d="M12 16v4"/><path d="M8 12.5l2.4-2.6L13 12l3-3.8"/></svg></span><span style="flex:1;min-width:0"><span class="t">ستوديو تمليك</span><span class="s">بوستات وسكريبتات وتصميمات</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></nav></details><footer class="homefoot">ماير <span class="dot"></span> <span dir="ltr">+20 109 025 4379</span><br>إصدار 4.47</footer></section>
 <section id="daily">
  <div class="card"><h2>يومي</h2><div id="dayinfo" class="dim"></div>
  <div class="datenav">
@@ -77,15 +179,32 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
  <div class="prog" style="margin:10px 0"><i id="dayprog"></i></div>
  <div id="daycount" class="badge"></div>
  <p class="dim">المهام متقسمة سكشنز. دوسة مطولة على أي مهمة واسحبها فوق وتحت للترتيب. علّم على اللي خلص، والترتيب بيتحفظ.</p>
- <div id="tasks"></div>
+ <div class="row"><button class="btn ghost" onclick="showSection('progressfull')">الصورة الكاملة — إنت فين وفين رايح</button></div><div id="readcards"></div><div id="tasks"></div>
  <div class="addgrid">
   <input id="newtask" placeholder="مهمة جديدة…">
-  <div class="addrow"><select id="newsec"></select>
-  <label><input type="checkbox" id="newrepeat" style="width:auto"> تتكرر كل يوم 🔁</label></div>
+  <div class="addrow"><select id="newsec"></select></div>
+  <label>🔁 التكرار</label>
+  <select id="newrepeat" onchange="newRepeatChanged()">
+   <option value="none">مش بتتكرر (مرة واحدة)</option>
+   <option value="daily">كل يوم</option>
+   <option value="weekly">كل أسبوع</option>
+   <option value="custom">كل كام يوم…</option>
+  </select>
+  <div id="newIntervalRow" style="display:none"><label>كل كام يوم؟</label>
+  <input type="number" id="newinterval" min="2" max="365" value="3" oninput="newSummary()"></div>
+  <div class="mgrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+   <div><label>من تاريخ</label><input type="date" id="newfrom" onchange="newSummary()"></div>
+   <div><label>لحد تاريخ (فاضي = من غير نهاية)</label><input type="date" id="newto" onchange="newSummary()"></div>
+  </div>
+  <label><input type="checkbox" id="newnotify" style="width:auto" onchange="newSummary()"> 🔔 عليها ريمايندر</label>
+  <div id="newTimeRow" style="display:none"><label>وقت الريمايندر</label>
+  <input type="time" id="newtime" value="09:00" onchange="newSummary()"></div>
+  <div id="newSummary" style="color:#8EB4F0;font-weight:700;font-size:13px;line-height:1.7"></div>
   <button class="btn" onclick="addTask()">ضيف مهمة</button>
  </div>
  <p class="dim">كل حاجة بتتحفظ على الجهاز بس، من غير ربط بأي تطبيق قديم.</p></div>
 </section>
+<section id="progressfull"><div class="card"><h2>الصورة الكاملة — إنت فين وفين رايح</h2><div id="progressfull-body"></div><button class="btn ghost" onclick="showSection('daily')">رجوع لليومي</button></div></section>
 <section id="goals"><div class="card"><h2>الأهداف</h2><div id="goals-body"></div></div></section>
 <section id="ideas"><div class="card"><h2>الأفكار</h2><div id="ideas-body"></div></div></section>
 <section id="week"><div class="card"><h2>الأسبوع</h2><div id="week-body"></div></div></section>
@@ -93,10 +212,10 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
 <section id="quarter"><div class="card"><h2>الكوارتر</h2><div id="quarter-body"></div></div></section>
 <section id="year"><div class="card"><h2>السنة</h2><div id="year-body"></div></div></section>
 <section id="learn">
- <div class="card"><h2>الدروس والقراءة</h2>
- <p>الرود ماب المعدلة: بداية <b>الأربعاء 23 ديسمبر 2026</b> · أول 4 أسابيع تدريبات عملية · الكتب من <b>20 يناير 2027</b> · 10 صفحات سيلز + 10 استثمار يومياً، 6 أيام في الأسبوع · مراجعة الثلاثاء · نهاية 2 يناير 2029.</p>
+ <div class="card"><h2>القراءة والسماع</h2><div><button class="btn" onclick="openSub('learn')">الكتب والقراءة</button><button class="btn ghost" onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('content:listen')">أجزاء السماع</button><button class="btn ghost" onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('content:books')">قارئ الكتب</button></div>
+ <p>الرود ماب المعدلة: بداية <b>الأربعاء 23 ديسمبر 2026</b> · أول 4 أسابيع تدريبات عملية، وأجزاء الكتب اليومية شغالة من أول يوم في النوت بوك · 10 صفحات سيلز + 10 استثمار يومياً، 6 أيام في الأسبوع · مراجعة الثلاثاء · نهاية 2 يناير 2029.</p>
  <p class="dim">القراءة والسماع والأفكار والدروس كلها هنا في مكان واحد. الكتب تتضاف واحدة واحدة كل ما توصل.</p>
- <div id="todaysync"></div><div id="bookcount" class="badge"></div><div id="books"></div></div>
+ <div id="todaysync"></div><div id="books-reader"></div><details style="margin-top:10px"><summary style="color:#8EB4F0;font-weight:800;cursor:pointer;padding:8px 0">كل الكتب (39) <span id="bookcount" class="badge"></span></summary><div id="books"></div></details></div>
 </section>
 <section id="data">
  <div class="card"><h2>تمليك داتا</h2>
@@ -105,7 +224,7 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
  <button class="btn" id="pickbtn" onclick="pickData()">حدّث ملف الداتا (اختياري)</button>
  <button class="btn ghost" onclick="refreshDrive()">حدّث الداتا دلوقتي</button>
  <div id="impstat" class="dim"></div>
- <select id="dtier" onchange="loadLeads()"><option value="">كل التيرز</option></select>
+ <input id="dtiersearch" placeholder="دور على كمباوند أو تير… مثال: ميفيدا، فيليت، سوديك" oninput="filterTierOptions('dtier',this.value)"><select id="dtier" onchange="loadLeads()"><option value="">كل التيرز</option></select>
  <input id="dsearch" placeholder="دور باسم أو رقم أو منطقة أو مشروع…" oninput="loadLeads()">
  <div id="dcount" class="badge"></div><div id="dlist"></div></div>
 </section>
@@ -116,12 +235,22 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
  <div id="sdrivestat" class="badge"></div>
  <div id="permstat" class="badge"></div>
  <button class="btn ghost" id="btnsrefresh" onclick="refreshAllSender(true)" title="ريفريش">⟳ ريفريش</button>
- <button class="btn ghost" id="btnacc" onclick="MeyerSender&&MeyerSender.openAccessibility()">فعّل Accessibility</button>
- <button class="btn ghost" id="btnoverlay" onclick="MeyerSender&&MeyerSender.openOverlay()">فعّل الفقاعة العائمة</button>
+ <button class="btn ghost" id="btnacc" onclick="window.MeyerSender&&MeyerSender.openAccessibility()">فعّل Accessibility</button>
+ <button class="btn ghost" id="btnoverlay" onclick="window.MeyerSender&&MeyerSender.openOverlay()">فعّل الفقاعة العائمة</button>
+ <label class="dim">طريقة الإرسال</label><select id="svd" onchange="setVd()">
+ <option value="1">في الخلفية — شاشة افتراضية (Shizuku)، شاشتك حرة</option>
+ <option value="0">عادي على الشاشة</option></select>
+ <div id="vdstat" class="badge" style="display:block;margin:8px 0;padding:10px 12px;line-height:1.7;min-height:24px">حالة Shizuku هتظهر هنا</div>
+ <button class="btn ghost" id="btnvd" onclick="vdSetup()">فعّل الإرسال في الخلفية (Shizuku)</button>
+ <button class="btn ghost" id="btnshizuku" style="display:none" onclick="openShizukuApp()">افتح تطبيق Shizuku</button>
+ <label class="dim" style="display:block;margin:8px 0"><input type="checkbox" id="skeep" checked onchange="setKeepAwake()"> خلي الشاشة صاحية خافتة في الإرسال العادي بس — في الخلفية اقفل الموبايل عادي</label>
+<button class="btn ghost" id="btnbattery" style="display:none" onclick="window.MeyerSender&&MeyerSender.openBattery()">اسمح بالبطارية بدون قيود (عشان سامسونج ما يجمّدش الإرسال والموبايل مقفول)</button>
+ <div id="keepstat" class="badge"></div>
+ <p class="dim">في وضع الخلفية: ابدأ الإرسال وبعدين اقفل الموبايل بزر الباور عادي، والإرسال هيكمل على الشاشة الافتراضية. لو سامسونج وقّفه رغم كده، الدفعة هتقف مؤقتًا من غير ما تتخطى أي رقم وتكمل لوحدها لما تفتح الموبايل. في الإرسال العادي على الشاشة ما تقفلش الموبايل، الشاشة هتخفت لوحدها.</p>
  <label class="dim">ابعت من</label><select id="swa" onchange="setWa()">
  <option value="com.whatsapp">واتساب عادي</option>
  <option value="com.whatsapp.w4b">واتساب بيزنس</option></select>
- <label class="dim">التير</label><select id="stier" onchange="saveTier()"></select><div id="stiersel" class="dim" style="margin:4px 0"></div>
+ <label class="dim">التير — دور باسم الكمباوند</label><input id="stiersearch" placeholder="دور… مثال: ميفيدا، فيليت، سوديك، صيادلة" oninput="filterTierOptions('stier',this.value);compoundHint(this.value)"><select id="stier" onchange="saveTier()"></select><div id="stiersel" class="dim" style="margin:4px 0"></div><div id="compoundbox" class="card" style="margin:8px 0;display:none"></div>
  <div id="stierempty" class="card" style="margin:8px 0;display:none"><b id="dataprog">الداتا بتجهز…</b><p class="dim">التيرز هتظهر هنا على طول أول ما تجهز.</p><button class="btn ghost" id="dataretry" style="display:none" onclick="retryData()">حاول تاني</button></div>
  <label class="dim">عدد الأرقام في الدفعة</label>
  <div><button class="btn ghost" onclick="setBatch(50)">50</button><button class="btn ghost" onclick="setBatch(100)">100</button><button class="btn ghost" onclick="setBatch(200)">200</button></div>
@@ -129,7 +258,7 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
  <label class="dim">الرسالة (واحدة لكل الليدز)</label>
  <textarea id="smsg" rows="4" placeholder="اكتب رسالتك…"></textarea>
  <label class="dim">حد النهاردة</label><input id="scap" type="number" value="50">
- <label class="dim">ثواني بين كل رسالة والتانية</label><input id="sdelay" type="number" value="20">
+ <label class="dim">ثواني بين كل رسالة والتانية</label><input id="sdelay" type="number" value="8" min="3">
  <button class="btn ghost" onclick="queueTier()">جهّز الطابور من التير</button>
  <button class="btn" id="btnstart" onclick="startSender()">ابدأ الإرسال</button>
  <button class="btn ghost" onclick="stopSender()">أوقف</button>
@@ -138,13 +267,13 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
  <button class="btn ghost" onclick="senderSkip()">تخطي الحالي ⏭</button>
  <button class="btn ghost" onclick="senderNext()">اللي بعده ▶</button></div>
  <div id="sreport" class="dim"></div><div id="squeue"></div></div>
- <div class="card"><h2>التقرير اليومي</h2>
+ <div class="card"><details id="reportdetails"><summary style="color:#8EB4F0;font-weight:800;cursor:pointer;padding:8px 0;font-size:18px">التقرير اليومي <span id="rcountsum" class="badge"></span> <span class="dim" style="font-size:13px">دوس للتوسيع</span></summary>
  <p class="dim">بعت لمين النهاردة: الاسم والرقم والتير ومصدر الداتا والحالة. دوس علامة واتساب عشان تدخل الشات، ودور بالاسم أو اليوزر نيم أو الرقم.</p>
  <input id="rsearch" placeholder="دور في التقرير بالاسم أو الرقم…" oninput="loadReport()">
  <button class="btn" onclick="exportReport()">صدّر التقرير</button>
  <button class="btn ghost" onclick="loadReport()">⟳ حدّث التقرير</button>
- <div id="rcount" class="badge"></div><div id="rlist"></div></div>
-</section>
+ <div id="rcount" class="badge"></div><div id="rlist"></div></details></div>
+<div id="sender-gaps-root"></div></section>
 <section id="studio">
  <div class="card"><h2>تمليك ستوديو</h2>
  <label class="dim">صور الوحدة</label><input type="file" id="photos" accept="image/*" multiple>
@@ -160,24 +289,53 @@ a{color:#8EB4F0}.prog{height:10px;background:#1F2A36;border-radius:99px;overflow
  <button class="btn ghost" onclick="downloadAll()">نزّل الصور PNG</button>
  <p class="dim">النص المتولد قابل للتعديل قبل الرسم. النشر على إنستجرام وفيسبوك البيدج بعد موافقتك، في المرحلة الجاية.</p>
  <div id="slides"></div></div>
-</section>
-<section id="lessons"><div class="card"><h2>كل الدروس</h2>
+<div class="card"><h2>النشر والسكريبتات</h2><div id="publish-mount"></div></div></section>
+<section id="study"><div class="card"><h2>دراسة</h2><p class="dim">كل الدراسة متقسمة في مكانها: درس من كل نوع، قراءة وسماع، وامتحان.</p>
+<h3 class="hubh">الدروس</h3><div class="hubgrid">
+<button onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('track:sales')">البيع<span>251 درس</span></button>
+<button onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('track:invest')">الاستثمار<span>251 درس</span></button>
+<button onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('track:branded')">البراندات والفنادق<span>259 درس</span></button>
+<button onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('track:talk')">الكلام والإقناع<span>10 دروس + MIT</span></button>
+<button onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('admin')">إداري وتجاري<span>مشغّلين ومولات مصر</span></button>
+<button onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('scenario')">مكالمة سيناريو<span>عميل واعتراضات وتقرير</span></button></div>
+<h3 class="hubh">قراءة وسماع</h3><div class="hubgrid">
+<button onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('learn')">الكتب والقراءة<span>10 + 10 كل يوم</span></button>
+<button onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('content:listen')">أجزاء السماع<span>صوت ونص مع بعض</span></button></div>
+<h3 class="hubh">امتحانات</h3><div class="hubgrid">
+<button onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('weekly')">امتحان الأسبوع<span>ملخص وأسئلة</span></button>
+<button onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('content:exams')">امتحانات نهائية<span>بيع واستثمار وبراندات</span></button></div>
+</div></section>
+<section id="lessons"><div class="card"><h2 id="lesson-title">الدروس</h2>
 <p class="dim">771 درس من أبليكيشن ماير: استثمار 251 · سيلز 251 · براندات وفنادق 259 · كلام 10. النص الكامل لكل درس موجود، دوس على الدرس عشان تقراه.</p>
-<select id="ltrack" onchange="drawLessons()"></select><input id="lsearch" placeholder="دور في الدروس…" oninput="drawLessons()">
-<div id="lcount" class="badge"></div><div id="llist"></div><div id="lreader" class="card" style="display:none;white-space:pre-wrap;line-height:1.9"></div></div></section>
-<section id="calc"><div class="card"><h2>الحاسبات والمقيّم</h2>
-<p class="dim">11 حاسبة من الأبليكيشن + مقيّم وحدة: سعر المتر، الإيجار والعائد، الأقساط والقيمة الحالية، مقارنة بالسوق. ROI والإداري/التجاري جوه دروس الاستثمار والحاسبات دي.</p>
-<label class="dim">سعر الوحدة (جنيه)</label><input id="c_price" type="number" value="5000000">
-<label class="dim">الإيجار الشهري</label><input id="c_rent" type="number" value="30000">
-<label class="dim">مصاريف سنوية (صيانة/شاغر/إدارة)</label><input id="c_exp" type="number" value="36000">
-<label class="dim">المساحة م²</label><input id="c_area" type="number" value="150">
-<label class="dim">المقدم المدفوع كاش</label><input id="c_cash" type="number" value="1000000">
-<button class="btn" onclick="calcAll()">احسب</button><div id="c_out"></div></div></section>
-<section id="settings"><div class="card"><h2>الإعدادات وباقي أقسام ماير</h2><div id="morelist"></div></div>
-<div class="card"><h2>الميزانية والجيم</h2>
-<label class="dim">صرفت كام النهاردة؟</label><input id="b_today" type="number"><button class="btn ghost" onclick="saveBudget()">سجل مصروف</button><div id="b_out" class="dim"></div>
-<p class="dim">الجيم: سنة كاملة 12 شهر — تسجيل التمرين اليومي يندمج من قسم الجيم في المرحلة الجاية (Placeholder).</p>
-<button class="btn ghost" onclick="gymToday()">علّم تمرين النهاردة</button><div id="g_out" class="dim"></div></div></section>
+<select id="ltrack" style="display:none" onchange="drawLessons()"></select><input id="lsearch" placeholder="دور في الدروس…" oninput="drawLessons()">
+<div id="lcount"></div><div id="llist"></div><div id="lreader" class="card" style="display:none;white-space:pre-wrap;line-height:1.9"></div></div></section>
+<section id="content"><div class="card"><h2 id="content-title">الخلوة</h2><div id="content-mount"></div></div></section>
+<section id="knowledge"><div class="card"><h2>المعرفة وكتالوج الوحدات</h2><div id="meyer-knowledge"></div></div></section>
+<section id="scenario"><div class="card"><h2>مكالمة سيناريو النهاردة</h2><div id="scenario-body"></div></div></section>
+<section id="admin"><div class="card"><h2>إداري وتجاري</h2><div id="admin-body"></div></div></section>
+<section id="weekly"><div class="card"><h2>امتحان وملخص الأسبوع</h2><div id="weekly-body"></div></div></section>
+<section id="calc"><div id="calc-mount"></div></section>
+<section id="hub"><div class="card"><h2>المهام</h2><p class="dim">كل حاجة متقسمة في مكانها، من غير زحمة تحت.</p>
+<h3 class="hubh">النوت بوك</h3><div class="hubgrid">
+<button onclick="goHub('daily')">يومي<span>مهام النهاردة</span></button><button onclick="goHub('week')">الأسبوع<span>تقسيمة الأسبوع</span></button>
+<button onclick="goHub('month')">الشهر<span>تقسيمة الشهر</span></button><button onclick="goHub('quarter')">الكوارتر<span>تقسيمة الربع</span></button>
+<button onclick="goHub('year')">السنة<span>تقسيمة السنة</span></button><button onclick="goHub('goals')">الأهداف<span>هدف كبير وأهداف فرعية</span></button>
+<button onclick="goHub('ideas')">الأفكار<span>شغل ومحتوى واستثمار</span></button><button onclick="goHub('progressfull')">الصورة الكاملة<span>إنت فين وفين رايح</span></button></div>
+<h3 class="hubh">الشغل</h3><div class="hubgrid">
+<button onclick="goHub('sender')">السندر<span>إرسال واتساب في الخلفية</span></button><button onclick="goHub('studio')">الستوديو<span>كاروسيل ونشر</span></button>
+<button onclick="goHub('data')">الداتا<span>الليدز بالتيرز</span></button><button onclick="goHub('knowledge')">المعرفة والكتالوج<span>بحث المشاريع والوحدات</span></button></div>
+<h3 class="hubh">السوق</h3><div class="hubgrid">
+<button onclick="goHub('news')">الأخبار<span>اللي اتحرك في السوق</span></button><button onclick="goMisc('reports')">التقارير<span>تقارير السوق PDF</span></button></div>
+<h3 class="hubh">حياتي</h3><div class="hubgrid">
+<button onclick="goPage('khalwa')">الخلوة 🔑<span>خلوة النهاردة</span></button><button onclick="goPage('waqfa')">الوقفة<span>موضوع وتسميع وتسجيل</span></button>
+<button onclick="goMisc('budget')">الميزانية<span>الشهر والمصروف</span></button><button onclick="goMisc('gym')">الجيم<span>خطة السنة</span></button><button onclick="goPage('diet')">الأكل اليومي<span>وجبات النهاردة وطريقتها</span></button>
+<button onclick="goMisc('progress')">التقدم<span>آخر 14 يوم والاستمرارية</span></button></div>
+<h3 class="hubh">الإعدادات</h3><div class="hubgrid">
+<button onclick="goMisc('settings')">الإعدادات والنسخة<span>نسخة احتياطية واستيراد</span></button></div>
+</div></section>
+<section id="diet"><div class="card"><h2>الأكل اليومي</h2><p class="dim">أكل كل يوم فطار وغدا لانش بوكس للشغل وعشا وسناك ترمس، منوّع طول الشهر ببطاطا وكابوتشا ولفت وبنجر وخضار تانية، والسمك الجمعة دايمًا. أيام الجيم السبت والأحد والثلاثاء والخميس: سناك قبل الجيم، لبن بعده، والعشا بعد اللبن بحوالي ساعة. اليوم بيتبدل الساعة 6 الصبح زي باقي التطبيق.</p><div id="diet-body"></div></div></section>
+<section id="news"><div id="news-mount"></div></section>
+<section id="settings"><div id="misc-mount"></div></section>
 </main>
 <div id="remModal" class="modalwrap" onclick="if(event.target===this)closeReminder()">
  <div class="modal" role="dialog" aria-modal="true" aria-label="تنبيه المهمة">
@@ -242,44 +400,108 @@ let toastTimer=null;
 function showMsg(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('on');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),4200)}
 window.showMsg=showMsg;
-// Structure like big Meyer app: bottom main tabs, divisions inside each tab. Identity unchanged.
-const MAIN=[['notebook','النوت بوك','▦'],['lessons','الدروس','☰'],['sender','تمليك سندر','➤'],['studio','الستوديو','▧'],['data','الداتا','▤'],['settings','الإعدادات','⚙']];
-const SUB={notebook:[['daily','يومي'],['week','الأسبوع'],['month','الشهر'],['quarter','الكوارتر'],['year','السنة'],['goals','الأهداف'],['ideas','الأفكار']],
-lessons:[['learn','القراءة'],['track:sales','سيلز'],['track:invest','استثمار'],['track:branded','براندات'],['track:talk','كلام'],['calc','كالكوليتر']]};
-const GROUP={daily:'notebook',week:'notebook',month:'notebook',quarter:'notebook',year:'notebook',goals:'notebook',ideas:'notebook',learn:'lessons',lessons:'lessons',calc:'lessons',sender:'sender',studio:'studio',data:'data',settings:'settings',more:'settings'};
-let curMain='notebook',curSub='daily';
-MAIN.forEach(([id,t,ic])=>{const b=document.createElement('button');b.dataset.main=id;b.innerHTML='<span class="ic">'+ic+'</span>'+t;b.onclick=()=>openMain(id);$('bottomnav').appendChild(b)});
-function drawSub(){const box=$('subnav');box.innerHTML='';(SUB[curMain]||[]).forEach(([id,t])=>{const b=document.createElement('button');b.textContent=t;const active=id===curSub||(id.startsWith('track:')&&curSub==='lessons'&&$('ltrack').value===id.slice(6));if(active)b.className='on';b.onclick=()=>openSub(id);box.appendChild(b)})}
-function renderNav(){document.querySelectorAll('#bottomnav button').forEach(x=>x.classList.toggle('on',x.dataset.main===curMain));drawSub()}
-function showSection(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));renderNav();window.scrollTo(0,0)}
-function openMain(id){curMain=id;const subs=SUB[id];if(subs){openSub(subs[0][0])}else{curSub=id;showSection(id)}}
-function openSub(id){if(id.startsWith('track:')){curSub='lessons';const tr=id.slice(6);if($('ltrack')){$('ltrack').value=tr;if(window.drawLessons)drawLessons()}showSection('lessons')}else{curSub=id;showSection(id)}}
-window.openSection=function(id){const g=GROUP[id];if(!g)return;curMain=g;curSub=id==='more'?'settings':id;showSection(curSub)};
+// v4.19: exact Meyer app structure. Entry = home hub list (يومي/السندر/الخلوة/الوقفة/
+// إزاي تتكلم/المبيعات/الأخبار/تمليك داتا/كتالوج الوحدات + شغال عليه). Exit = topbar
+// back to home. المبيعات keeps its own exact bottom tabs (النهاردة/الدروس/المقيّم/
+// الحاسبات/البراندات/المهام); divisions are pills inside each page/tab.
+const SALES_TABS=[['today','النهاردة','▦'],['lessons','الدروس','☰'],['eval','المقيّم','◎'],['calc','الحاسبات','▤'],['brands','البراندات','♛'],['check','المهام','✓']];
+const PILLS={daily:[['ideas','أفكار'],['goals','هدف'],['year','سنة'],['quarter','ربع'],['month','شهر'],['week','أسبوع'],['daily','يوم'],['progressfull','الصورة الكاملة']],
+talk:[['track:talk','إزاي تتكلم'],['content:mit','محاضرة MIT']],
+khalwa:[['spirit:study','دراسة'],['spirit:khalwa','خلوة'],['spirit:recovery','تعافي']],
+'sales-lessons':[['study','دراسة'],['track:invest','الاستثمار'],['track:sales','البيع'],['track:branded','البراندات والفنادق'],['track:talk','الكلام والإقناع'],['learn','قراءة وسماع'],['content:listen','أجزاء السماع'],['content:exams','امتحانات'],['content:mit','محاضرة MIT'],['weekly','امتحان الأسبوع'],['scenario','مكالمة سيناريو'],['admin','إداري وتجاري']],
+'sales-brands':[['content:brands','دليل البراندات'],['track:branded','دروس البراندات والفنادق']]};
+const PAGES={daily:['يومي','أفكارك ومهامك · كل الفترات'],sender:['السندر','واتساب سندر · إرسال في الخلفية'],
+khalwa:['الخلوة','وقتك الهادي مع ربنا · كل يوم'],waqfa:['الوقفة','ستين ثانية تقف وتتكلم'],
+talk:['إزاي تتكلم','درس الكلام اللي بيفتح أبواب · 10 فصول'],sales:['المبيعات','خطة البيع يوم بيوم'],
+news:['الأخبار','أخبار السوق، بالمصدر'],data:['تمليك داتا','بيانات الملاك والعملاء'],
+catalog:['كتالوج الوحدات','وحدات معروضة للبيع'],reports:['التقارير','تقارير السوق الربع سنوية'],
+knowledge:['المعرفة','مشاريع ووحدات وأسعار'],budget:['ميزانية الشهر','مصروف النهاردة وحد الصرف'],
+gym:['الجيم','سنة كاملة · 12 شهر'],diet:['الأكل اليومي','فطار وغدا وعشا · السمك الجمعة دايمًا'],settings:['الإعدادات','مفتاح جيميناي والاتصالات'],
+progress:['التقدم','آخر 14 يوم والاستمرارية'],studio:['ستوديو تمليك','بوستات وسكريبتات وتصميمات']};
+let curMain='home',curSub='home',curPage='home',inSales=false,curSalesTab='today';
+SALES_TABS.forEach(([id,t,ic])=>{const b=document.createElement('button');b.dataset.main=id;b.innerHTML='<span class="ic">'+ic+'</span>'+t;b.onclick=()=>openSalesTab(id);$('bottomnav').appendChild(b)});
+function pillSet(){if(inSales)return PILLS['sales-'+curSalesTab]||[];return PILLS[curPage]||[]}
+function drawSub(){const box=$('subnav');box.innerHTML='';const pills=pillSet();box.style.display=pills.length>1?'flex':'none';
+ pills.forEach(([id,t])=>{const b=document.createElement('button');b.textContent=t;
+  const active=id===curSub||(id.startsWith('track:')&&curSub==='lessons'&&$('ltrack')&&$('ltrack').value===id.slice(6));
+  if(active)b.className='on';b.onclick=()=>openSub(id);box.appendChild(b)})}
+function renderNav(){document.body.classList.toggle('insales',inSales);
+ document.querySelectorAll('#bottomnav button').forEach(x=>x.classList.toggle('on',x.dataset.main===curSalesTab));
+ const home=curPage==='home';$('homehead').style.display=home?'':'none';$('topbar').style.display=home?'none':'flex';
+ if(!home){const p=PAGES[curPage]||['ماير',''];$('tb-title').textContent=p[0];$('tb-sub').textContent=p[1]}
+ drawSub()}
+function showSection(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));renderNav();window.scrollTo(0,0);if(id==='progressfull'&&window.drawProgressFull)drawProgressFull()}
+const TRACK_TITLES={sales:'البيع',invest:'الاستثمار',branded:'البراندات والفنادق',talk:'الكلام والإقناع'};
+const CONTENT_TITLES={khalwa:'الخلوة',waqfa:'الوقفة',books:'قارئ الكتب',listen:'السماع',exams:'الامتحانات',brands:'دليل البراندات والفنادق',mit:'محاضرة MIT — إزاي تتكلم'};
+function openSub(id){
+ if(id.startsWith('spirit:')){curSub=id;window._spiritTab=id.slice(7);const ct=$('content-title');if(ct)ct.textContent='الخلوة';showSection('content');if(window._openContent)window._openContent('khalwa');return}
+ if(id.startsWith('calc:')){curSub=id;showSection('calc');const cid=id.slice(5);if(window._calcApi)_calcApi.open(cid==='all'?'yield':cid);return}
+ if(id.startsWith('track:')){curSub='lessons';const tr=id.slice(6);if($('ltrack')){$('ltrack').value=tr;if(window.drawLessons)drawLessons()}const lt=$('lesson-title');if(lt)lt.textContent=TRACK_TITLES[tr]||'الدروس';showSection('lessons')}
+ else if(id.startsWith('content:')){curSub=id;const sec=id.slice(8);const ct=$('content-title');if(ct)ct.textContent=CONTENT_TITLES[sec]||sec;showSection('content');if(window._openContent)window._openContent(sec)}
+ else{curSub=id;showSection(id);if(id==='weekly'&&window.drawWeekly)drawWeekly();if(id==='scenario'&&window.drawScenario)drawScenario();if(id==='admin'&&window.drawAdmin)drawAdmin()}}
+function goHome(){curPage='home';curMain='home';curSub='home';inSales=false;showSection('home')}
+window.goHome=goHome;
+window.meyerBack=function(){if(curPage!=='home'){goHome();return '1'}return '0'};
+window.openExternal=function(u){if(window.MeyerNotify&&MeyerNotify.openUrl)MeyerNotify.openUrl(u);else window.open(u,'_blank')};
+function openSalesTab(id){inSales=true;curPage='sales';curMain='sales';curSalesTab=id;
+ if(id==='today')openSub('daily');else if(id==='lessons')openSub('study');
+ else if(id==='eval')openSub('calc:evaluator');else if(id==='calc')openSub('calc:all');
+ else if(id==='brands')openSub('content:brands');else if(id==='check')openSub('hub')}
+window.goPage=function(dest){inSales=false;curPage=dest;curMain=dest;
+ if(dest==='sales'){openSalesTab('today');return}
+ if(dest==='khalwa'){openSub('spirit:khalwa');return}
+ if(dest==='waqfa'){openSub('content:waqfa');return}
+ if(dest==='talk'){openSub('track:talk');return}
+ if(dest==='catalog'||dest==='knowledge'){curSub='knowledge';showSection('knowledge');return}
+ if(['reports','budget','gym','progress','settings'].includes(dest)){curSub='settings';showSection('settings');if(window._miscApi)_miscApi.open(dest);return}
+ curSub=dest;showSection(dest);if(dest==='sender'&&window.refreshAllSender)refreshAllSender(false);if(dest==='diet'&&window.drawDiet)drawDiet()};
+window.goHub=function(id){const dailyIds=['daily','week','month','quarter','year','goals','ideas','progressfull'];
+ if(dailyIds.includes(id)){inSales=false;curPage='daily';curMain='daily';openSub(id);return}
+ if(PAGES[id]){goPage(id);return}
+ inSales=true;curPage='sales';curSalesTab='check';openSub(id)};
+window.goMisc=function(view){goPage(view)};
+window.openSection=function(id){
+ if(id==='home'){goHome();return}
+ if(id==='sender'||id==='studio'||id==='data'||id==='news'||id==='knowledge'||id==='diet'){goPage(id);return}
+ if(id==='content'||id==='khalwa'){goPage('khalwa');return}
+ if(id==='lessons'){inSales=true;curPage='sales';curSalesTab='lessons';openSub('track:sales');return}
+ if(id==='more'||id==='settings'){goPage('settings');return}
+ if(id==='hub'){inSales=true;curPage='sales';curSalesTab='check';openSub('hub');return}
+ if(id==='calc'){inSales=true;curPage='sales';curSalesTab='calc';openSub('calc:all');return}
+ inSales=false;curPage='daily';curMain='daily';openSub(id)};
 renderNav();
-$('daily').classList.add('on');
+$('home').classList.add('on');
 function flashEl(el){if(!el)return;el.classList.add('flash');el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.classList.remove('flash'),2600)}
 window.openTask=function(id){
  const t=(typeof currentTasks==='function'?currentTasks(viewDate):[]).find(x=>x.id===id);
  if(!t){openSection('daily');return}
- if(t.track){curMain='lessons';curSub='lessons';if($('ltrack'))$('ltrack').value=t.track;if($('lsearch'))$('lsearch').value='';showSection('lessons');if(window.drawLessons)drawLessons();if(window.openLesson)openLesson(t.track,t.n);setTimeout(()=>{const row=document.getElementById('lesson-'+t.track+'-'+t.n);if(row)row.classList.add('flash');flashEl($('lreader'));setTimeout(()=>row&&row.classList.remove('flash'),2600)},80);return}
- if(id==='read-sales'||id==='read-invest'||id==='khalwa'||id==='listen'||id==='review-lessons'){
-   curMain='lessons';curSub='learn';showSection('learn');if(window.drawTodaySync)drawTodaySync();if(window.drawBooks)drawBooks();
-   setTimeout(()=>{let el=document.getElementById('sync-'+id);
-     if(t.book){const bi=BOOKS.findIndex(b=>b.title===t.book);const bel=bi>=0?document.getElementById('book-'+bi):null;
-       if(bel){flashEl(bel);if(el)el.classList.add('flash');setTimeout(()=>el&&el.classList.remove('flash'),2600);return}}
-     flashEl(el)},80);return}
+ if(t.track){inSales=true;curPage='sales';curMain='sales';curSalesTab='lessons';curSub='lessons';if($('ltrack'))$('ltrack').value=t.track;if($('lsearch'))$('lsearch').value='';showSection('lessons');if(window.drawLessons)drawLessons();if(window.openLesson)openLesson(t.track,t.n);return}
+ if(id==='khalwa'||id==='study'||id==='recovery'){inSales=false;curPage='khalwa';curMain='khalwa';openSub('spirit:'+id);return}
+ if(id==='listen'){inSales=true;curPage='sales';curMain='sales';curSalesTab='lessons';openSub('content:listen');return}
+ if(id==='scenario'){inSales=true;curPage='sales';curMain='sales';curSalesTab='lessons';openSub('scenario');return}
+ if(id==='lesson-admin'){inSales=true;curPage='sales';curMain='sales';curSalesTab='lessons';openSub('admin');return}
+ if(id==='review-week'||id==='review-week'){inSales=true;curPage='sales';curMain='sales';curSalesTab='lessons';openSub('weekly');return}
+ if(id==='read-sales'||id==='read-invest'){
+   inSales=true;curPage='sales';curMain='sales';curSalesTab='lessons';curSub='learn';showSection('learn');
+   if(window.MeyerBooks&&MeyerBooks.openToday)MeyerBooks.openToday(id);
+   else if(window.drawTodaySync)drawTodaySync();
+   return}
  if(t.section&&t.section!=='daily'){openSection(t.section);return}
  openSection('daily');setTimeout(()=>flashEl(document.querySelector('#tasks .task[data-id="'+id+'"]')),80);
 };
-window.openTaskById=function(id,date){if(date&&typeof parseIso==='function'){viewDate=parseIso(date);const t=new Date();t.setHours(0,0,0,0);if(viewDate<t)viewDate=t;if(window.drawDaily)drawDaily()}openTask(id)};
+window.openTaskById=function(id,date){if(date&&typeof parseIso==='function'){viewDate=parseIso(date);if(viewDate<anchorDate())viewDate=anchorDate();if(window.drawDaily)drawDaily()}openTask(id)};
 
 // ===== Meyer Life standalone daily / roadmap (no old-app sync) =====
 const RM_START=new Date(2026,11,23), BOOKS_START=new Date(2027,0,20);
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function parseIso(v){const[a,b,c]=v.split('-').map(Number);return new Date(a,b-1,c)}
-function today0(){const d=new Date();d.setHours(0,0,0,0);return d}
+// Day boundary 06:00 (user 2026-12-26): before 6am still yesterday's tasks,
+// so finishing something at 2am counts for the day that is ending.
+const DAY_START_HOUR=6;
+function today0(){const d=new Date(Date.now()-DAY_START_HOUR*3600e3);d.setHours(0,0,0,0);return d}
+window.logicalTodayIso=function(){return iso(today0())};
 let viewDate=today0();
-// ===== Rollover: start today, no past days. Unfinished task repeats same
+// ===== Rollover: unfinished task repeats same
 // every day until finished; only then that track advances. Tracks independent.
 // Progress = count of completion-log entries per task id, NOT calendar date.
 let rollover=JSON.parse(localStorage.getItem('ml_rollover')||'null');
@@ -287,7 +509,7 @@ if(!rollover||rollover.v!==2){rollover={v:2,anchor:iso(today0()),log:{},seeded:f
  localStorage.setItem('ml_rollover',JSON.stringify(rollover))}
 function saveRollover(){localStorage.setItem('ml_rollover',JSON.stringify(rollover))}
 function anchorDate(){return parseIso(rollover.anchor)}
-function booksStart(){const d=anchorDate();d.setDate(d.getDate()+28);return d}
+function booksStart(){return anchorDate()} // daily book parts visible in Notebook from day 1 (user 2026-12-24)
 function ensureRollover(){ // first run: start from beginning today, drop past days
  if(rollover.seeded)return; rollover.seeded=true;
  try{Object.keys(dailyStore).forEach(k=>{if(k<rollover.anchor)delete dailyStore[k]});
@@ -307,6 +529,16 @@ function logDone(id,dateIso,done){ensureRollover();
  if(done&&i<0)a.push(dateIso); if(!done&&i>=0)a.splice(i,1);
  a.sort(); saveRollover()}
 function doneOn(id,dateIso){return (rollover.log[id]||[]).includes(dateIso)}
+// manageable daily load (user 2026-12-24): khalwa + reading 10+10 every day;
+// lessons distributed 2/day by weekday (sales/invest 3x, brands/talk/admin 2x),
+// scenario 3x, content 3x, gym 4x, drill 3x. SCHED only decides when a NEW
+// assignment first appears: anything unfinished shows again the NEXT day
+// (and every day after) exactly as it was, until ticked done. No track
+// ever advances on the calendar — pointer = completions only (user 2026-12-26).
+const SCHED={'lesson-sales':[6,1,3],'lesson-invest':[6,2,4],'lesson-brands':[0,3],
+ 'lesson-talk':[0,4],'lesson-admin':[1,5],'scenario':[0,3,5],'content':[6,1,4],
+ 'gym':[6,0,2,4],'drill1':[6,1,3],'recovery':[0,3]};
+function isScheduled(id,date){const w=SCHED[id];return !w||w.includes(date.getDay())}
 // pointer = index of current assignment for a track on `date`
 function trackPointer(id,date){
  ensureRollover();
@@ -314,25 +546,35 @@ function trackPointer(id,date){
  if(date<=today)return log.filter(d=>d<iso(date)).length;
  // future preview: tomorrow = today + (finished today?1:0); after that assume each day finished
  const base=log.filter(d=>d<iso(today)).length+(doneOn(id,iso(today))?1:0);
- const ahead=Math.round((date-today)/864e5);
- return base+Math.max(0,ahead-1)}
+ let extra=0;const cur=new Date(today);
+ while(true){cur.setDate(cur.getDate()+1);if(cur>=date)break;if(isScheduled(id,cur))extra++}
+ return base+extra}
 function trackStart(id){return (id==='read-sales'||id==='read-invest')?booksStart():anchorDate()}
 function isCarried(id,date){
  if(date<=trackStart(id))return false;
- const y=new Date(date);y.setDate(y.getDate()-1);
+ const y=new Date(date);
+ do{y.setDate(y.getDate()-1)}while(y>=trackStart(id)&&!isScheduled(id,y));
  if(y<trackStart(id))return false;
  return trackPointer(id,date)===trackPointer(id,y)&&!doneOn(id,iso(y))}
+function isDue(id,date){return isScheduled(id,date)||isCarried(id,date)}
 const DRILLS=['مكالمات متابعة عملاء: 10 مكالمات وتسجيل النتيجة','تحليل وحدة حقيقية بالحاسبة: عائد وCap Rate','مقارنة 3 وحدات في منطقة واحدة بسعر المتر','كتابة رسالة واتساب استئذان وتجربتها','معاينة أو دراسة مشروع: مطور وموقع وخطة سداد','دراسة اعتراض عميل والرد عليه بتلات جمل','تحديث قائمة العملاء والمتابعات','تحليل خطة سداد: مقدم وأقساط وصيانة','بوست محتوى: فكرة واحدة في 60 ثانية','مراجعة أرقام الأسبوع: مكالمات ومعاينات وحجوزات'];
+const SCENARIO_TOPICS=['السعر غالي','الأوفر عالي في الريسيل','الصيانة كتير','التسليم هيتأخر','السيولة وإعادة البيع','العائد الإيجاري مش مضمون','المقدم والقسط تقال','الموقع بعيد','التشطيب مش متشطب','هفكر وأرد عليك','مراتي/شريكي لازم يوافق','مشروع تاني أرخص','محل تجاري ولا مكتب إداري','العمولة كتير'];
+const ADMIN_TOPICS=['المشغّلين الأقوياء في مصر — محلي وعالمي','إيه اللي نجّح مشاريع جوه مصر وبره','الفرق بين الإداري والتجاري','سعر المتر والموقع والارتفاعات','تعرف إزاي الإداري/التجاري/المول مربح','سيناريو وامتحان إداري وتجاري'];
 const LISTEN=['ملخص كتاب سيلز','درس تفاوض','تحليل سوق عقاري مصري','درس براندات وفنادق','مهارة كلام وعرض','درس استثمار عقاري','قصة صفقة وتحليلها'];
-function bookAt(track,idx){ // 10 pages/day through BOOKS list (defined below, hoisted via function call time)
- let pages=idx*10;for(const b of BOOKS.filter(x=>x.track===track)){if(pages<b.pages)return{title:b.title,from:pages+1,to:Math.min(b.pages,pages+10)};pages-=b.pages}
+const RECEIVED_BOOKS=new Set(['Influence: The Psychology of Persuasion','The Millionaire Real Estate Agent','How to Win Friends and Influence People','SPIN Selling','Never Split the Difference','Fanatical Prospecting','What Every Real Estate Investor Needs to Know About Cash Flow... And 36 Other Key Financial Measures','The Millionaire Real Estate Investor']);
+function bookAt(track,idx){ // 10 pages/day through RECEIVED books in roadmap order; missing books join when they arrive
+ const got=(window.MEYER_BOOKS&&window.MEYER_BOOKS.length)?new Set(window.MEYER_BOOKS.map(b=>b.title)):RECEIVED_BOOKS;
+ let pages=idx*10;for(const b of BOOKS.filter(x=>x.track===track&&got.has(x.title))){if(pages<b.pages)return{title:b.title,from:pages+1,to:Math.min(b.pages,pages+10)};pages-=b.pages}
  return null}
 function lessonTitle(track,n){const l=(window.LESSONS||[]).find(x=>x.track===track&&x.n===n);return l?l.title:''}
-function reviewDue(id,date){ // Tuesday review; if unfinished it carries to following days until done
- const d=new Date(date);while(d.getDay()!==2)d.setDate(d.getDate()-1);
- if(d<anchorDate())return false;
- if(iso(d)===iso(date))return true;
- return !(rollover.log[id]||[]).some(x=>x>=iso(d)&&x<iso(date))}
+function reviewDue(id,date){ // Tuesday review, count-based: every Tuesday owed
+ // stays due every following day until done; two missed Tuesdays need two
+ // completions, one tick never silently clears both.
+ let tues=0;const d=anchorDate();
+ while(d<=date){if(d.getDay()===2)tues++;d.setDate(d.getDate()+1)}
+ if(!tues)return false;
+ const doneBefore=(rollover.log[id]||[]).filter(x=>x>=rollover.anchor&&x<iso(date)).length;
+ return doneBefore<tues}
 function fixedTasks(date){
  ensureRollover();
  const tue=date.getDay()===2, bs=booksStart();
@@ -343,47 +585,43 @@ function fixedTasks(date){
  const t=[];
  const add=o=>{o.carried=isCarried(o.id,date);t.push(o)};
  add({id:'khalwa',cat:'الخلوة',text:'الخلوة: صلاة وقراءة ومزمور وكلمة لليوم',section:'daily'});
+ add({id:'study',cat:'دراسة',text:'دراسة: حلقة نظرة عامة على الكتاب المقدس اللي عليها الدور + اتعلمت إيه',section:'daily'});
+ // recovery twice a week only (Sun/Wed, user 2026-12-27): missed episode
+ // stays current and reappears at the next slot, never carries daily/piles up
+ if(isScheduled('recovery',date))add({id:'recovery',cat:'تعافي',text:'تعافي: حلقة د. عماد رشاد اللي عليها الدور + اتعلمت إيه',section:'daily'});
  // lessons: same lesson every day until ticked done, then next lesson next day
- add({id:'lesson-sales',cat:'درس سيلز',track:'sales',n:salesN,text:`درس سيلز ${salesN}: ${lessonTitle('sales',salesN)}`,section:'lessons'});
- add({id:'lesson-invest',cat:'درس استثمار',track:'invest',n:invN,text:`درس استثمار ${invN}: ${lessonTitle('invest',invN)}`,section:'lessons'});
- add({id:'lesson-brands',cat:'درس براندات',track:'branded',n:brN,text:`درس براندات وفنادق ${brN}: ${lessonTitle('branded',brN)}`,section:'lessons'});
- add({id:'lesson-talk',cat:'كلام',track:'talk',n:talkN,text:`درس كلام ${talkN}: ${lessonTitle('talk',talkN)}`,section:'lessons'});
- if(date<bs){
-  const d1=trackPointer('drill1',date), d2=trackPointer('drill2',date);
-  add({id:'drill1',cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[d1%DRILLS.length],section:'daily'});
-  add({id:'drill2',cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[(d2+5)%DRILLS.length],section:'calc'});
- }else{
-  // unfinished drill from before books start carries until done, then stops
-  ['drill1','drill2'].forEach((id,k)=>{
-   const before=new Date(bs);before.setDate(before.getDate()-1);
-   const finishedSince=(rollover.log[id]||[]).some(x=>x>=iso(bs)&&x<iso(date));
-   if(!doneOn(id,iso(before))&&!finishedSince&&date>=bs){
-    const dp=trackPointer(id,bs);
-    add({id,cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[(dp+(k?5:0))%DRILLS.length],section:k?'calc':'daily'})}});
-  const sb=bookAt('سيلز',trackPointer('read-sales',date)),
-        ib=bookAt('استثمار',trackPointer('read-invest',date));
-  if(sb)add({id:'read-sales',cat:'قراءة سيلز',book:sb.title,from:sb.from,to:sb.to,text:`قراءة سيلز 10 صفحات: ${sb.title} (ص ${sb.from}–${sb.to})`,section:'learn'});
-  if(ib)add({id:'read-invest',cat:'قراءة استثمار',book:ib.title,from:ib.from,to:ib.to,text:`قراءة استثمار 10 صفحات: ${ib.title} (ص ${ib.from}–${ib.to})`,section:'learn'});
+ if(isDue('lesson-sales',date))add({id:'lesson-sales',cat:'درس سيلز',track:'sales',n:salesN,text:`درس سيلز ${salesN}: ${lessonTitle('sales',salesN)}`,section:'lessons'});
+ if(isDue('lesson-invest',date))add({id:'lesson-invest',cat:'درس استثمار',track:'invest',n:invN,text:`درس استثمار ${invN}: ${lessonTitle('invest',invN)}`,section:'lessons'});
+ if(isDue('lesson-brands',date))add({id:'lesson-brands',cat:'درس براندات',track:'branded',n:brN,text:`درس براندات وفنادق ${brN}: ${lessonTitle('branded',brN)}`,section:'lessons'});
+ if(isDue('lesson-talk',date))add({id:'lesson-talk',cat:'كلام',track:'talk',n:talkN,text:`درس كلام ${talkN}: ${lessonTitle('talk',talkN)}`,section:'lessons'});
+ const admN=trackPointer('lesson-admin',date)%ADMIN_TOPICS.length+1;
+ if(isDue('lesson-admin',date))add({id:'lesson-admin',cat:'إداري وتجاري',n:admN,text:`درس إداري وتجاري ${admN}: ${ADMIN_TOPICS[admN-1]}`,section:'admin'});
+ const dayN=Math.floor((date-anchorDate())/864e5)+1;
+ { // drills: new ones only in first 28 days, unfinished carries past day 28
+  const d1=trackPointer('drill1',date);
+  if((dayN<=28&&isDue('drill1',date))||isCarried('drill1',date))add({id:'drill1',cat:'تدريب عملي',text:'تدريب عملي: '+DRILLS[d1%DRILLS.length],section:'daily'});
  }
- if(reviewDue('review-week',date))add({id:'review-week',cat:'مراجعة',text:'مراجعة الأسبوع: إيه خلص وإيه اتأجل وليه',section:'week'});
- if(reviewDue('review-lessons',date))add({id:'review-lessons',cat:'مراجعة',text:'مراجعة دروس وقراءة الأسبوع وكتابة أهم 3 نقط',section:'learn'});
- if(reviewDue('review-numbers',date))add({id:'review-numbers',cat:'مراجعة',text:'مراجعة أرقام الشغل: مكالمات ومعاينات ومتابعات وحجوزات',section:'month'});
- add({id:'listen',cat:'سماع',text:'سماع 15 دقيقة: '+LISTEN[trackPointer('listen',date)%LISTEN.length],section:'learn'});
+ // daily book parts: visible in Notebook today from day 1, read + listen
+ const sb=bookAt('سيلز',trackPointer('read-sales',date)),
+       ib=bookAt('استثمار',trackPointer('read-invest',date));
+ if(sb)add({id:'read-sales',cat:'قراءة سيلز',book:sb.title,from:sb.from,to:sb.to,text:`قراءة سيلز 10 صفحات: ${sb.title} (ص ${sb.from}–${sb.to})`,section:'learn'});
+ if(ib)add({id:'read-invest',cat:'قراءة استثمار',book:ib.title,from:ib.from,to:ib.to,text:`قراءة استثمار 10 صفحات: ${ib.title} (ص ${ib.from}–${ib.to})`,section:'learn'});
+ if(reviewDue('review-week',date))add({id:'review-week',cat:'مراجعة',text:'مراجعة الثلاثاء: دروس وقراءة وأرقام الأسبوع وأهم 3 نقط',section:'weekly'});
+ if(isDue('scenario',date))add({id:'scenario',cat:'سيناريو مكالمة',text:'مكالمة سيناريو: '+SCENARIO_TOPICS[trackPointer('scenario',date)%SCENARIO_TOPICS.length],section:'scenario'});
  add({id:'work',cat:'شغل',text:'شغل اليوم: متابعة العملاء والليدز وتسجيل النتيجة',section:'sender'});
- add({id:'content',cat:'محتوى',text:'محتوى تمليك: بوست أو فكرة بوست جاهزة',section:'studio'});
- add({id:'gym',cat:'جيم',text:'تمرين أو حركة اليوم',section:'settings'});
- add({id:'idea',cat:'أفكار',text:'كتابة فكرة واحدة في قسم الأفكار',section:'ideas'});
+ if(isDue('content',date))add({id:'content',cat:'محتوى',text:'محتوى تمليك: بوست أو فكرة بوست جاهزة',section:'studio'});
+ if(isDue('gym',date))add({id:'gym',cat:'جيم',text:'تمرين أو حركة اليوم',section:'settings'});
  add({id:'close',cat:'إغلاق اليوم',text:'إغلاق اليوم: أهم حاجة اتعلمتها وبكرة أول مهمة إيه',section:'goals'});
  return t;
 }
-const SECTIONS=[['khalwa','الخلوة'],['sales','سيلز'],['invest','استثمار'],['brands','براندات وفنادق'],['speech','كلام'],['reading','قراءة'],['listen','سماع'],['work','شغل'],['content','محتوى'],['gym','جيم'],['ideas','أفكار'],['personal','شخصي'],['review','مراجعة'],['other','أخرى']];
+const SECTIONS=[['khalwa','الخلوة'],['sales','سيلز'],['invest','استثمار'],['brands','براندات وفنادق'],['speech','كلام'],['admin','إداري وتجاري'],['scenario','سيناريو مكالمة'],['reading','قراءة'],['listen','سماع'],['work','شغل'],['content','محتوى'],['gym','جيم'],['ideas','أفكار'],['personal','شخصي'],['review','مراجعة'],['other','أخرى']];
 const SECNAME=Object.fromEntries(SECTIONS);
-function secOf(t){ if(t.sec&&SECNAME[t.sec])return t.sec;
+function secOf(t){ if(t.id==='khalwa'||t.id==='study'||t.id==='recovery')return t.id; if(t.sec&&SECNAME[t.sec])return t.sec;
  const c=t.cat||'';
  if(c.includes('خلوة'))return'khalwa'; if(c.includes('سيلز')&&c.includes('قراءة'))return'reading';
  if(c.includes('استثمار')&&c.includes('قراءة'))return'reading';
  if(c.includes('سيلز'))return'sales'; if(c.includes('استثمار'))return'invest';
- if(c.includes('براند'))return'brands'; if(c==='كلام')return'speech';
+ if(c.includes('براند'))return'brands'; if(c==='كلام')return'speech'; if(c.includes('إداري'))return'admin'; if(c.includes('سيناريو'))return'scenario';
  if(c.includes('قراءة'))return'reading'; if(c.includes('سماع'))return'listen';
  if(c.includes('شغل')||c.includes('تدريب'))return'work'; if(c.includes('محتوى'))return'content';
  if(c.includes('جيم'))return'gym'; if(c.includes('أفكار'))return'ideas';
@@ -398,8 +636,13 @@ function currentTasks(date){
  ensureRollover();
  const fixed=fixedTasks(date), st=dayState(date);
  const yest=new Date(date);yest.setDate(yest.getDate()-1);
- const rec=recurring.filter(r=>occursOn(r,date)).map(r=>({id:r.id,cat:SECNAME[r.sec]||'أخرى',sec:r.sec,text:r.text,section:'daily',custom:true,repeat:true,rule:r,
-  carried:!!r.from&&r.from<iso(date)&&!(dailyStore[iso(yest)]&&dailyStore[iso(yest)].done[r.id])}));
+ const rec=recurring.filter(r=>{if(occursOn(r,date))return true;
+   // missed recurring occurrence carries every following day until done
+   const d=new Date(date);
+   for(let i=0;i<370;i++){d.setDate(d.getDate()-1);if(iso(d)<rollover.anchor)return false;
+    if(occursOn(r,d))return !doneOn(r.id,iso(d))&&!(rollover.log[r.id]||[]).some(x=>x>iso(d)&&x<=iso(date))}
+   return false}).map(r=>({id:r.id,cat:SECNAME[r.sec]||'أخرى',sec:r.sec,text:r.text,section:'daily',custom:true,repeat:true,rule:r,
+  carried:!occursOn(r,date)||(!!r.from&&r.from<iso(date)&&!(dailyStore[iso(yest)]&&dailyStore[iso(yest)].done[r.id]))}));
  // custom tasks added on earlier days and still unfinished carry over, same task, until done
  const carriedCustom=[];
  Object.keys(dailyStore).filter(k=>k>=rollover.anchor&&k<iso(date)).sort().forEach(k=>{
@@ -414,36 +657,87 @@ function currentTasks(date){
 }
 function drawDaily(){
  ensureRollover();
- if(viewDate<today0())viewDate=today0();
+ if(viewDate<anchorDate())viewDate=anchorDate();
  const date=viewDate, day=Math.floor((date-anchorDate())/864e5)+1;
  const names=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
- $('datepick').value=iso(date); $('datepick').min=iso(today0());
- const pv=$('prevday'); if(pv){pv.disabled=iso(date)<=iso(today0());pv.style.opacity=pv.disabled?'.35':'1'}
+ $('datepick').value=iso(date); $('datepick').min=iso(anchorDate());
+ const pv=$('prevday'); if(pv){pv.disabled=iso(date)<=iso(anchorDate());pv.style.opacity=pv.disabled?'.35':'1'}
  $('dayinfo').textContent=`${names[date.getDay()]} ${iso(date)} · يوم ${day} من 742 في الرود ماب`+
-  (day<=28?' · أول 4 أسابيع تدريبات عملية، الكتب بعد 28 يوم':' · قراءة 10+10 ودروس')+
+  ' · خلوة وقراءة 10+10 كل يوم، والتعافي الأحد والأربعاء بس، والدروس متوزعة درسين في اليوم'+
   (date.getDay()===2?' · يوم مراجعة الثلاثاء':'')+
-  ' · اللي ما يخلصش بيترحل لبكرة زي ما هو لحد ما يخلص';
+  ' · اللي ما يخلصش بيترحل لبكرة زي ما هو لحد ما يخلص · اليوم بيبدأ 6 الصبح';
  $('dayprog').style.width=Math.max(0,Math.min(100,day/742*100))+'%';
  const list=currentTasks(date), done=list.filter(t=>t.done).length;
  $('daycount').textContent=`خلص ${done} من ${list.length} مهمة`;
- const groups={}; list.forEach((t,i)=>{const k=secOf(t);(groups[k]=groups[k]||[]).push([t,i])});
- $('tasks').innerHTML=SECTIONS.filter(([k])=>groups[k]).map(([k,name])=>{
-  const g=groups[k],gd=g.filter(([t])=>t.done).length;
-  return `<div class="sec-head"><b>${name}</b><span class="badge">${gd}/${g.length}</span></div>`+
-  g.map(([t,i])=>`<div class="task ${t.done?'done':''}" data-id="${t.id}" data-idx="${i}">
+ $('daycount').textContent=(iso(date)===iso(today0())?'مهام النهاردة':'مهام يوم '+iso(date))+`: خلص ${done} من ${list.length} · فاضل ${list.length-done}`;
+ const BLOCKS=[['دراسة',['sales','invest','brands','speech','admin','scenario']],
+  ['روحاني',['khalwa','study','recovery']],['شغل',['work','content']],['صحة',['gym']],
+  ['شخصي',['ideas','personal','review','other']]];
+ const row=([t,i])=>`<div class="task ${t.done?'done':''}" data-id="${t.id}" data-idx="${i}">
   <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')">
-  <label style="flex:1;cursor:pointer" onclick="openTask('${t.id}')">${esc(t.text)}${t.repeat?' <span class="badge">🔁 '+repeatLabel(t.rule)+'</span>':''}${t.carried&&!t.done?' <span class="badge">↩ مترحلة</span>':''}</label>
+  <label style="flex:1;cursor:pointer" onclick="openTask('${t.id}')"><span class="badge">${esc(t.cat)}</span> ${esc(t.text)}${t.repeat?' <span class="badge">🔁 '+repeatLabel(t.rule)+'</span>':''}${t.carried&&!t.done?' <span class="badge">↩ مترحلة</span>':''}</label>
   ${t.custom?`<button class="btn ghost mini rep ${t.repeat?'on':''}" title="تكرار المهمة" onclick="openTaskRepeat('${t.id}')">🔁</button>
   <button class="btn ghost mini" onclick="delTask('${t.id}')">✕</button>`:''}
   <button class="btn ghost mini ${remTime(t.id)?'rep on':''}" title="تنبيه" onclick="setReminder('${t.id}')">${remTime(t.id)?'🔔 '+remTime(t.id)+(remRule(t.id)&&remRule(t.id).repeat!=='none'?' 🔁':''):'🔔'}</button>
- </div>`).join('')}).join('');
- bindDrag();
+ </div>`;
+ const indexed=list.map((t,i)=>[t,i]).filter(([t])=>t.id!=='read-sales'&&t.id!=='read-invest');
+ $('tasks').innerHTML=BLOCKS.map(([name,secs])=>{
+  const g=indexed.filter(([t])=>secs.includes(secOf(t)));
+  if(!g.length)return'';
+  const gd=g.filter(([t])=>t.done).length;
+  return `<div class="card" style="margin:12px 0;border:1px solid #1A2634"><div class="sec-head"><b>${name}</b><span class="badge">${gd}/${g.length}</span></div>`+g.map(row).join('')+'</div>'}).join('');
+ drawReadCards(list); bindDrag();
  pushWidget();
 }
+window.speakTask=function(id){const t=currentTasks(viewDate).find(x=>x.id===id);
+ inSales=true;curPage='sales';curMain='sales';curSalesTab='lessons';curSub='learn';showSection('learn');
+ if(window.MeyerBooks&&MeyerBooks.speakToday)MeyerBooks.speakToday(id);else if(window.drawTodaySync)drawTodaySync()};
+function drawReadCards(list){const el=$('readcards');if(!el)return;
+ const reads=list.filter(t=>t.id==='read-sales'||t.id==='read-invest');
+ if(!reads.length){el.innerHTML='<div class="card"><b>أجزاء الكتب النهاردة</b><p class="dim">مفيش جزء كتاب متاح — الكتب اللي وصلت خلصت أو لسه ما وصلش كتاب جديد.</p></div>';return}
+ el.innerHTML='<div class="sec-head"><b>القراءة</b><span class="badge">10 + 10 · اقرأ أو اسمع</span></div>'+reads.map(t=>{
+  const nx=bookAt(t.id==='read-sales'?'سيلز':'استثمار',trackPointer(t.id,viewDate)+1);
+  const scanned=t.book&&t.book.startsWith('Influence');
+  return `<div class="card" style="border:1px solid #8EB4F0"><p class="dim">${t.id==='read-sales'?'قراءة المبيعات':'قراءة الاستثمار'} · جزء النهاردة</p><p onclick="openTask('${t.id}')" style="cursor:pointer"><b>${esc(t.book||'')}</b></p><p>صفحات ${t.from}–${t.to} (10 صفحات) — اقرأها أو اسمعها، اللي يريحك.</p>
+   <div class="row"><button class="btn" onclick="openTask('${t.id}')">📖 اقرأ صفحات النهاردة</button>
+   <button class="btn ghost" onclick="speakTask('${t.id}')">🎧 اسمع صفحات النهاردة</button>
+   <label class="chip"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')"> خلصت</label></div>
+   ${scanned?'<p class="dim">«التأثير» نسخة عربية ممسوحة: دوس اقرأ أو اسمع هتلاقي صفحات النهاردة والنص العربي قدامك.</p>':''}
+   <p class="dim">اللي بعده: ${nx?esc(nx.title)+' ص '+nx.from+'–'+nx.to:'الكتاب اللي بعده لما يوصل'}.</p></div>`}).join('')}
+window.drawProgressFull=function drawProgressFull(){const el=$('progressfull-body');if(!el)return;
+ const cats=[['شغل',['lesson-sales','lesson-invest','scenario','prospect','followup','content','review-week']],
+  ['تطوير',['read-sales','read-invest','listen','lesson-brands','lesson-speech']],
+  ['شخصي',[]],['صحة',['gym']],['روحاني',['khalwa','study','recovery']]];
+ const list=currentTasks(today0());
+ const rows=cats.map(([name,ids])=>{const mine=list.filter(t=>ids.includes(t.id));const d=mine.filter(t=>t.done).length;
+  return {name,total:mine.length,done:d}});
+ const log=JSON.parse(localStorage.getItem('ml_done_log')||'{}');
+ const days=[];for(let i=13;i>=0;i--){const d=today0();d.setDate(d.getDate()-i);days.push(iso(d))}
+ const grid=cats.filter(c=>c[1].length).map(([name,ids])=>'<div class="pf-grid-row"><b style="flex:0 0 58px">'+name+'</b>'+
+  days.map(day=>{const hit=Object.keys(log).some(k=>log[k]===day&&ids.some(id=>k.indexOf(id+':')===0));
+   return '<span class="pf-cell" title="'+day+'" style="background:'+(hit?'#8EB4F0':'transparent')+'"></span>'}).join('')+'</div>').join('');
+ const totalDone=Object.keys(log).length;
+ el.innerHTML='<h3>النهاردة</h3><p class="dim">النهاردة: '+rows.map(r=>r.name+' <span dir="ltr">'+r.done+'/'+r.total+'</span>').join(' · ')+' · من سجل دفتر المهام</p>'+
+  '<div class="card">'+rows.map(r=>'<div class="row pf-row"><b style="flex:0 0 58px">'+r.name+'</b>'+
+   '<div class="bar" style="flex:1"><i style="width:'+(r.total?r.done/r.total*100:0)+'%"></i></div>'+
+   '<span class="dim" style="flex:0 0 70px">'+(r.total?r.done+' / '+r.total:'مفيش صفوف')+'</span></div>').join('')+'</div>'+
+  '<h3>آخر 14 يوم</h3><p class="dim">كل مربع يوم. امتلاء المربع = نسبة اللي خلصته من اللي كان متاح لك في اليوم ده.</p><div class="card">'+grid+'</div>'+
+  '<h3>على المدى</h3><p class="dim">عدد العلامات اللي سجلتها، لكل فترة.</p><div class="card">'+
+  '<p>إجمالي المهام المخلصة المسجلة: <b>'+totalDone+'</b></p>'+
+  '<p>دروس مخلصة: <b>'+Object.keys(lessonDone).length+'</b> من 771</p>'+
+  '<p>أيام فيها علامة: <b>'+new Set(Object.values(log)).size+'</b></p></div>'}
 function syncLessonDone(id,done,dateIso){try{const t=fixedTasks(parseIso(dateIso)).find(x=>x.id===id);
  if(t&&t.track){if(done)lessonDone[t.track+':'+t.n]=dateIso;else delete lessonDone[t.track+':'+t.n];saveLessonDone()}}catch(e){}}
+function syncSpiritDone(id,done,dateIso){ // notebook/widget tick must move the
+ // khalwa portion / study / recovery episode too, and unticking must hold it
+ try{const key=id==='khalwa'?'mc_khalwa_seq':id==='study'?'mc_episode_study':id==='recovery'?'mc_episode_recovery':null;
+  if(!key)return;const st=JSON.parse(localStorage.getItem(key)||'null');if(!st)return;
+  if(done){st.pending=true;st.lastDone=dateIso}
+  else if(st.lastDone===dateIso){st.pending=false;st.lastDone=''}
+  localStorage.setItem(key,JSON.stringify(st))}catch(e){}}
+function setTaskDone(id,done){const st=dayState(today0());syncSpiritDone(id,!!done,iso(today0()));if(!!st.done[id]===!!done)return;st.done[id]=!!done;saveDaily();logDone(id,iso(today0()),!!done);syncLessonDone(id,!!done,iso(today0()));drawDaily();if(window.drawTodaySync)drawTodaySync();if(window.drawLessons)drawLessons()}
 function toggleTask(id){if(viewDate>today0()){showMsg('ده يوم جاي للمعاينة، التعليم لما ييجي اليوم نفسه.');drawDaily();return}
- const st=dayState(viewDate);st.done[id]=!st.done[id];saveDaily();logDone(id,iso(viewDate),st.done[id]);syncLessonDone(id,st.done[id],iso(viewDate));
+ const st=dayState(viewDate);st.done[id]=!st.done[id];saveDaily();logDone(id,iso(viewDate),st.done[id]);syncLessonDone(id,st.done[id],iso(viewDate));syncSpiritDone(id,st.done[id],iso(viewDate));
  drawDaily();if(window.drawTodaySync)drawTodaySync();if(window.drawLessons)drawLessons()}
 let reminders=JSON.parse(localStorage.getItem('ml_reminders')||'{}');
 let remRules=JSON.parse(localStorage.getItem('ml_reminder_rules')||'{}');
@@ -476,7 +770,7 @@ function nextReminderAt(rule){ // next datetime > now matching rule, or null
  const parts=rule.time.split(':').map(Number);
  let d=rule.from?parseIso(rule.from):today0();
  const now=new Date(), iv=intervalOf(rule);
- for(let i=0;i<4000;i++){const when=new Date(d);when.setHours(parts[0],parts[1],0,0);
+ for(let i=0;i<4000;i++){const when=new Date(d);if(parts[0]<DAY_START_HOUR)when.setDate(when.getDate()+1);when.setHours(parts[0],parts[1],0,0);
   if(rule.to&&iso(d)>rule.to)return null;
   if(when>now)return when;
   if(!iv)return null;
@@ -486,7 +780,7 @@ function armReminder(id){const r=remRule(id);if(!r)return;
  const when=nextReminderAt(r);
  if(window.MeyerNotify&&MeyerNotify.cancelReminder)MeyerNotify.cancelReminder('rule:'+id);
  if(!when||!window.MeyerNotify)return;
- const until=r.to?parseIso(r.to).getTime()+864e5-1:0;
+ const until=r.to?parseIso(r.to).getTime()+(24+DAY_START_HOUR)*3600e3-1:0;
  if(MeyerNotify.setReminderRule)MeyerNotify.setReminderRule('rule:'+id,r.text,when.getTime(),intervalOf(r),until);
  else if(MeyerNotify.setReminder)MeyerNotify.setReminder('rule:'+id,r.text,when.getTime())}
 let remEdit=null;
@@ -584,12 +878,31 @@ function deleteTaskRepeat(){if(!taskRepEdit)return;
 function moveTask(i,dir){const list=currentTasks(viewDate),j=i+dir;if(j<0||j>=list.length)return;
  const ids=list.map(t=>t.id);[ids[i],ids[j]]=[ids[j],ids[i]];
  dayState(viewDate).order=ids;saveDaily();drawDaily()}
-function addTask(){const v=$('newtask').value.trim();if(!v)return;
- const sec=$('newsec').value||'other', rep=$('newrepeat').checked, id='c'+Date.now();
- if(rep){recurring.push({id,text:v,sec,repeat:'daily',interval:1,from:iso(viewDate),to:''});saveRecurring()}
- else{const st=dayState(viewDate);st.custom.push({id,text:v,sec});
+function newRuleFromForm(){return{repeat:$('newrepeat').value,
+ interval:Math.max(2,+$('newinterval').value||2),
+ from:$('newfrom').value||iso(viewDate),to:$('newto').value||''}}
+function newRepeatChanged(){$('newIntervalRow').style.display=$('newrepeat').value==='custom'?'block':'none';newSummary()}
+function newSummary(){const r=newRuleFromForm();
+ $('newTimeRow').style.display=$('newnotify').checked?'block':'none';
+ $('newSummary').textContent=ruleSummary(r,'')+($('newnotify').checked?' · ريمايندر '+($('newtime').value||''):' · من غير ريمايندر')}
+function resetNewTaskForm(){$('newtask').value='';$('newrepeat').value='none';
+ $('newinterval').value=3;$('newfrom').value=iso(viewDate);$('newto').value='';
+ $('newnotify').checked=false;$('newtime').value='09:00';newRepeatChanged()}
+function addTask(){const v=$('newtask').value.trim();if(!v){showMsg('اكتب المهمة الأول');return}
+ const sec=$('newsec').value||'other', id='c'+Date.now(), rule=newRuleFromForm();
+ if(rule.to&&rule.to<rule.from){showMsg('تاريخ النهاية قبل تاريخ البداية');return}
+ const notify=$('newnotify').checked, time=$('newtime').value;
+ let remRuleNew=null;
+ if(notify){if(!/^\d{2}:\d{2}$/.test(time||'')){showMsg('اختار وقت الريمايندر');return}
+  remRuleNew={repeat:rule.repeat,interval:rule.interval,from:rule.from,to:rule.to,time:time,text:v};
+  if(!nextReminderAt(remRuleNew)){showMsg('وقت الريمايندر عدى أو بره فترة التكرار، اختار وقت جاي');return}}
+ if(rule.repeat!=='none'){recurring.push({id,text:v,sec,repeat:rule.repeat,
+   interval:rule.interval,from:rule.from,to:rule.to});saveRecurring()}
+ else{const st=dayState(parseIso(rule.from));st.custom.push({id,text:v,sec});
   if(st.order)st.order.push(id);}
- $('newtask').value='';$('newrepeat').checked=false;saveDaily();drawDaily()}
+ if(remRuleNew){remRules[id]=remRuleNew;saveRemRules();armReminder(id)}
+ saveDaily();resetNewTaskForm();drawDaily();
+ showMsg('اتضافت: '+ruleSummary(rule,'')+(notify?' · ريمايندر '+time+' 🔔':''))}
 function delTask(id){const st=dayState(viewDate);
  st.custom=st.custom.filter(c=>c.id!==id);
  recurring=recurring.filter(r=>r.id!==id);saveRecurring();
@@ -603,39 +916,76 @@ function toggleRepeat(id){const st=dayState(viewDate);
   const c=st.custom.splice(ci,1)[0];
   recurring.push({id:c.id,text:c.text,sec:c.sec||'other',from:iso(viewDate)});saveRecurring();}
  saveDaily();drawDaily()}
-// long-press drag reorder
-function bindDrag(){document.querySelectorAll('#tasks .task').forEach(el=>{
- let timer=null,drag=false,startY=0;
- el.addEventListener('pointerdown',e=>{if(e.target.closest('input,button'))return;
-  startY=e.clientY;
-  timer=setTimeout(()=>{drag=true;el.classList.add('dragging');
-   try{el.setPointerCapture(e.pointerId)}catch(_){}
-   if(navigator.vibrate)navigator.vibrate(30)},350)});
- el.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();
-  const y=e.clientY;
-  document.querySelectorAll('#tasks .task:not(.dragging)').forEach(o=>{
-   const r=o.getBoundingClientRect(),mid=r.top+r.height/2;
-   if(y<mid&&el.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING)o.parentNode.insertBefore(el,o);
-   else if(y>mid&&el.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_PRECEDING)o.parentNode.insertBefore(el,o.nextSibling);});
-  el.scrollIntoView({block:'nearest'})});
- const end=()=>{clearTimeout(timer);if(!drag)return;drag=false;el.classList.remove('dragging');
-  const ids=[...document.querySelectorAll('#tasks .task')].map(x=>x.dataset.id);
-  dayState(viewDate).order=ids;saveDaily();drawDaily()};
- el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
-})}
+// long-press drag reorder: transform-only while moving (no DOM churn / no scrollIntoView),
+// siblings slide via cached rects, DOM changes once on drop. Delegated once.
+let dragSuppressClick=0;
+function bindDrag(){const box=$('tasks');if(!box||box.dataset.dragBound)return;box.dataset.dragBound='1';
+ let pend=null,drag=null;
+ const clearPend=()=>{if(pend){clearTimeout(pend.timer);pend=null}};
+ const finish=(commit)=>{if(!drag)return;const d=drag;drag=null;cancelAnimationFrame(d.raf);
+  d.sibs.forEach(o=>{o.el.style.transform='';o.el.classList.remove('drag-shift')});
+  d.el.style.transform='';d.el.classList.remove('dragging');document.body.classList.remove('drag-active');
+  dragSuppressClick=Date.now()+350;
+  if(commit&&d.target!==d.orig){const ref=d.sibs[d.target].el;
+   if(d.target>d.orig)ref.after(d.el);else ref.before(d.el);
+   const ids=[...box.querySelectorAll('.task')].map(x=>x.dataset.id);
+   dayState(viewDate).order=ids;saveDaily();pushWidget()}};
+ const render=()=>{if(!drag)return;const d=drag;
+  if(d.y<96)window.scrollBy(0,-Math.ceil((96-d.y)/6));
+  else if(d.y>innerHeight-96)window.scrollBy(0,Math.ceil((d.y-(innerHeight-96))/6));
+  let dy=(d.y-d.startY)+(scrollY-d.startScroll);
+  dy=Math.max(d.minDy,Math.min(d.maxDy,dy));
+  d.el.style.transform=`translate3d(0,${dy}px,0) scale(1.015)`;
+  const center=d.origTop+dy+d.height/2;
+  const target=d.sibs.reduce((t,o,i)=>center>o.mid?i:t,0);
+  if(target!==d.target){d.target=target;
+   d.sibs.forEach((o,i)=>{if(i===d.orig)return;
+    let shift=0;
+    if(d.orig<target&&i>d.orig&&i<=target)shift=-d.step;
+    else if(d.orig>target&&i>=target&&i<d.orig)shift=d.step;
+    o.el.classList.toggle('drag-shift',!!shift);
+    o.el.style.transform=shift?`translate3d(0,${shift}px,0)`:''})}
+  d.raf=requestAnimationFrame(render)};
+ const startDrag=()=>{if(!pend)return;const el=pend.el,y=pend.y;pend=null;
+  const sibEls=[...el.parentElement.querySelectorAll(':scope > .task')];
+  const sibs=sibEls.map(o=>{const r=o.getBoundingClientRect();
+   return{el:o,top:r.top+scrollY,height:r.height,mid:r.top+scrollY+r.height/2}});
+  const orig=sibEls.indexOf(el),me=sibs[orig];
+  const step=sibs.length>1?Math.abs(sibs[1].top-sibs[0].top):me.height;
+  drag={el,sibs,orig,target:orig,startY:y,y,startScroll:scrollY,origTop:me.top,
+   height:me.height,step,minDy:sibs[0].top-me.top,
+   maxDy:sibs[sibs.length-1].top-me.top,raf:0};
+  el.classList.add('dragging');document.body.classList.add('drag-active');
+  if(navigator.vibrate)navigator.vibrate(25);
+  drag.raf=requestAnimationFrame(render)};
+ box.addEventListener('contextmenu',e=>{if(e.target.closest('.task'))e.preventDefault()});
+ box.addEventListener('click',e=>{if(Date.now()<dragSuppressClick){e.preventDefault();e.stopPropagation()}},true);
+ box.addEventListener('pointerdown',e=>{if(drag||pend||!e.isPrimary)return;
+  if(e.target.closest('input,button'))return;
+  const el=e.target.closest('.task');if(!el)return;
+  pend={el,id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(startDrag,280)}});
+ box.addEventListener('pointermove',e=>{if(pend&&e.pointerId===pend.id){
+   if(Math.abs(e.clientY-pend.y)>12||Math.abs(e.clientX-pend.x)>12)clearPend();return}
+  if(drag){e.preventDefault();drag.y=e.clientY}},{passive:false});
+ const up=e=>{if(pend&&e.pointerId===pend.id)clearPend();else if(drag)finish(true)};
+ box.addEventListener('pointerup',up);
+ box.addEventListener('pointercancel',e=>{clearPend();finish(false)});
+}
 function testNotif(){try{
  if(window.MeyerNotify){window.MeyerNotify.test();showMsg('اتبعت تنبيه تجريبي، شوف شريط الإشعارات. لو ما ظهرش، فعّل إشعارات Meyer Life من إعدادات الموبايل.')}
  else if('Notification' in window){Notification.requestPermission().then(p=>{
    if(p==='granted')new Notification('Meyer Life',{body:'ده تنبيه تجريبي، الإشعارات شغالة ✅'});
    else showMsg('الإشعارات مش مفعلة، فعّلها من إعدادات المتصفح/الموبايل.')})}
  else showMsg('الإشعارات مش مدعومة هنا، جرّب من التطبيق نفسه.')}catch(e){showMsg('حصلت مشكلة في التنبيه: '+e)}}
-function moveDate(n){viewDate.setDate(viewDate.getDate()+n);if(viewDate<today0())viewDate=today0();drawDaily()}
-function pickDate(v){if(v){viewDate=parseIso(v);if(viewDate<today0())viewDate=today0();drawDaily()}}
-function goToday(){viewDate=today0();drawDaily()}
-(function(){const sel=$('newsec');if(sel)sel.innerHTML=SECTIONS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')})();
+function moveDate(n){viewDate.setDate(viewDate.getDate()+n);if(viewDate<anchorDate())viewDate=anchorDate();$('newfrom').value=iso(viewDate);newSummary();drawDaily()}
+function pickDate(v){if(v){viewDate=parseIso(v);if(viewDate<anchorDate())viewDate=anchorDate();$('newfrom').value=iso(viewDate);newSummary();drawDaily()}}
+function goToday(){viewDate=today0();$('newfrom').value=iso(viewDate);newSummary();drawDaily()}
+(function(){const sel=$('newsec');if(sel)sel.innerHTML=SECTIONS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');resetNewTaskForm()})();
 function pushWidget(){try{if(window.MeyerWidget){
- const today=new Date();today.setHours(0,0,0,0);
- const all=currentTasks(today).map(t=>({src:'daily',id:t.id,date:iso(today),cat:SECNAME[secOf(t)]||'أخرى',sec:secOf(t),carried:!!(t.carried&&!t.done),text:t.text,done:t.done,section:t.section,track:t.track||'',n:t.n||0,book:t.book||''}));
+ // Push 14 days: widget filters to logical today itself, so at 06:00 it
+ // already holds today's tasks even if the app was not opened that morning.
+ const all=[];for(let k=0;k<14;k++){const d=today0();d.setDate(d.getDate()+k);
+  currentTasks(d).forEach(t=>all.push({src:'daily',id:t.id,date:iso(d),cat:SECNAME[secOf(t)]||'أخرى',sec:secOf(t),carried:!!(t.carried&&!t.done),text:t.text,done:t.done,section:t.section,track:t.track||'',n:t.n||0,book:t.book||''}))}
  window.MeyerWidget.setTasks(JSON.stringify(all))}}catch(e){}}
 function applyWidgetPending(){try{if(!window.MeyerWidget||!window.MeyerWidget.getPending)return;
  const acts=JSON.parse(window.MeyerWidget.getPending()||'[]');let changed=false;
@@ -645,7 +995,7 @@ function applyWidgetPending(){try{if(!window.MeyerWidget||!window.MeyerWidget.ge
      else{const st=dayState(parseIso(a.from||iso(today0())));if(!st.custom.some(c=>c.id===a.id))st.custom.push({id:a.id,text:a.text,sec:a.sec||'other'})}
      if(a.notify&&a.time){remRules[a.id]={repeat:(a.repeat&&a.repeat!=='none')?a.repeat:'none',interval:a.interval||1,from:a.from||iso(today0()),to:a.to||'',time:a.time,text:a.text};saveRemRules();armReminder(a.id)}
      changed=true}
-  }else if(a.date&&a.id){const st=dayState(parseIso(a.date));st.done[a.id]=a.done;logDone(a.id,a.date,a.done);syncLessonDone(a.id,a.done,a.date);changed=true}});
+  }else if(a.date&&a.id){const st=dayState(parseIso(a.date));st.done[a.id]=a.done;logDone(a.id,a.date,a.done);syncLessonDone(a.id,a.done,a.date);syncSpiritDone(a.id,a.done,a.date);changed=true}});
  if(changed){saveDaily();drawDaily();drawTodaySync();if(window.drawLessons)drawLessons()}}catch(e){}}
 
 // ===== Single source of truth: Notebook <-> Lessons/Reading/Khalwa =====
@@ -663,11 +1013,18 @@ function toggleLesson(track,n){const a=assignedFor(track,n);
  if(a){const st=dayState(viewDate);st.done[a.id]=!st.done[a.id];logDone(a.id,iso(viewDate),st.done[a.id]);
   if(st.done[a.id])lessonDone[track+':'+n]=iso(viewDate);else delete lessonDone[track+':'+n];
   saveDaily();saveLessonDone();drawDaily()}
- else{if(lessonDone[track+':'+n])delete lessonDone[track+':'+n];else lessonDone[track+':'+n]=iso(viewDate);saveLessonDone()}
+ else{const tid={'sales':'lesson-sales','invest':'lesson-invest','branded':'lesson-brands','talk':'lesson-talk'}[track];
+  const tot={'sales':251,'invest':251,'branded':259,'talk':10}[track];
+  if(tid&&n===trackPointer(tid,today0())%tot+1&&!doneOn(tid,iso(today0()))){
+   // ticking the current lesson anywhere must go through the rollover log,
+   // otherwise the count advances while the notebook assignment stays
+   setTaskDone(tid,true)}
+  else if(tid&&n===trackPointer(tid,today0())%tot+1&&doneOn(tid,iso(today0()))){setTaskDone(tid,false)}
+  else{if(lessonDone[track+':'+n])delete lessonDone[track+':'+n];else lessonDone[track+':'+n]=iso(viewDate);saveLessonDone()}}
  drawTodaySync();if(window.drawLessons)drawLessons();
  const r=$('lreader');if(r&&r.dataset.track===track&&+r.dataset.n===n)openLesson(track,n)}
 window.drawTodaySync=function(){const box=$('todaysync');if(!box)return;
- const ids=['khalwa','lesson-sales','lesson-invest','lesson-brands','lesson-talk','read-sales','read-invest','listen','review-lessons'];
+ const ids=['khalwa','study','recovery','lesson-sales','lesson-invest','lesson-brands','lesson-talk','read-sales','read-invest','listen','review-week'];
  const list=currentTasks(viewDate).filter(t=>ids.includes(t.id));
  const done=list.filter(t=>t.done).length;
  box.innerHTML=`<div class="card" style="margin:8px 0"><h2 style="font-size:16px">حاجة النهاردة (${iso(viewDate)}) — ${done}/${list.length}</h2>
@@ -700,7 +1057,7 @@ function periodToggle(key,i){periodStore[key][i].done=!periodStore[key][i].done;
 function periodProg(key,i,v){periodStore[key][i].prog=Math.max(0,Math.min(100,+v||0));savePeriods();drawPeriods()}
 function periodDel(key,i){periodStore[key].splice(i,1);savePeriods();drawPeriods()}
 function drawPeriods(){
- const now=new Date();now.setHours(0,0,0,0);
+ const now=today0();
  const y=now.getFullYear(),m=now.getMonth(),q=Math.floor(m/3)+1;
  const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
  $('goals-body').innerHTML=
@@ -719,7 +1076,6 @@ function drawPeriods(){
  const dayNames=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  let weekDays='';
  for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(d.getDate()+i);
-  if(d<now)continue; // no past days
   const list=currentTasks(d),done=list.filter(t=>t.done).length;
   weekDays+=`<div class="task"><label style="flex:1;cursor:pointer" onclick="viewDate=parseIso('${iso(d)}');drawDaily();openSection('daily')">${dayNames[d.getDay()]} ${iso(d)}${d.getDay()===2?' · مراجعة':''}</label><span class="badge">${done}/${list.length}</span></div>`}
  $('week-body').innerHTML=`<p class="dim">أسبوع ${weekNo} من الرود ماب · من ${iso(weekStart)} · المراجعة الثلاثاء. دوس على أي يوم تفتحه في يومي.</p>`+weekDays+
@@ -740,14 +1096,24 @@ function drawPeriods(){
   periodBlock('year-review-'+y,'مراجعة السنة','الحصاد والدروس والسنة الجاية.');
 }
 setTimeout(()=>{drawDaily();applyWidgetPending();drawPeriods()},0);
+// If the app stays open across 06:00, roll to the new logical day by itself.
+let _lastLogicalDay=iso(today0());
+setInterval(()=>{const cur=iso(today0());if(cur!==_lastLogicalDay){
+ const wasToday=iso(viewDate)===_lastLogicalDay;_lastLogicalDay=cur;
+ if(wasToday)viewDate=today0();
+ drawDaily();drawPeriods();if(window.drawTodaySync)drawTodaySync();
+ if(window.drawProgressFull)drawProgressFull()}},30000);
 // Books
 const BOOKS=[{"track": "سيلز", "title": "Influence: The Psychology of Persuasion", "author": "Robert Cialdini", "pages": 351}, {"track": "سيلز", "title": "The Millionaire Real Estate Agent", "author": "Gary Keller & Jay Papasan", "pages": 330}, {"track": "سيلز", "title": "How to Win Friends and Influence People", "author": "Dale Carnegie", "pages": 288}, {"track": "سيلز", "title": "SPIN Selling", "author": "Neil Rackham", "pages": 240}, {"track": "سيلز", "title": "Never Split the Difference", "author": "Chris Voss", "pages": 320}, {"track": "سيلز", "title": "Fanatical Prospecting", "author": "Jeb Blount", "pages": 400}, {"track": "سيلز", "title": "Sell It Like Serhant", "author": "Ryan Serhant", "pages": 320}, {"track": "سيلز", "title": "Question Based Selling", "author": "Thomas Freese", "pages": 300}, {"track": "سيلز", "title": "The Sandler Rules", "author": "David Sandler", "pages": 170}, {"track": "سيلز", "title": "Exactly What to Say", "author": "Phil M. Jones", "pages": 110}, {"track": "سيلز", "title": "Secrets of Closing the Sale", "author": "Zig Ziglar", "pages": 350}, {"track": "سيلز", "title": "The Closer's Survival Guide", "author": "Grant Cardone", "pages": 230}, {"track": "سيلز", "title": "Way of the Wolf", "author": "Jordan Belfort", "pages": 240}, {"track": "سيلز", "title": "The Psychology of Selling", "author": "Brian Tracy", "pages": 240}, {"track": "سيلز", "title": "What Every BODY is Saying", "author": "Joe Navarro", "pages": 260}, {"track": "سيلز", "title": "Ninja Selling", "author": "Larry Kendall", "pages": 260}, {"track": "سيلز", "title": "SHIFT: How Top Real Estate Agents Tackle Tough Times", "author": "Gary Keller", "pages": 250}, {"track": "سيلز", "title": "$100M Leads: How to Get Strangers to Want to Buy Your Stuff", "author": "Alex Hormozi", "pages": 280}, {"track": "سيلز", "title": "Gap Selling: Getting the Customer to Yes", "author": "Keenan", "pages": 288}, {"track": "سيلز", "title": "Building a StoryBrand", "author": "Donald Miller", "pages": 256}, {"track": "سيلز", "title": "To Sell Is Human", "author": "Daniel H. Pink", "pages": 272}, {"track": "سيلز", "title": "Atomic Habits", "author": "James Clear", "pages": 320}, {"track": "استثمار", "title": "The ABCs of Real Estate Investing", "author": "Ken McElroy", "pages": 200}, {"track": "استثمار", "title": "What Every Real Estate Investor Needs to Know About Cash Flow... And 36 Other Key Financial Measures", "author": "Frank Gallinelli", "pages": 300}, {"track": "استثمار", "title": "Commercial Real Estate Investing For Dummies", "author": "Peter Conti & Peter Harris", "pages": 380}, {"track": "استثمار", "title": "The Commercial Real Estate Investor's Handbook", "author": "Steven D. Fisher", "pages": 300}, {"track": "استثمار", "title": "Negotiating Commercial Real Estate Leases", "author": "Martin I. Zankel", "pages": 280}, {"track": "استثمار", "title": "The Millionaire Real Estate Investor", "author": "Gary Keller, Dave Jenks & Jay Papasan", "pages": 410}, {"track": "استثمار", "title": "The Book on Rental Property Investing", "author": "Brandon Turner", "pages": 400}, {"track": "استثمار", "title": "How to Succeed in Commercial Real Estate", "author": "John L. Bowman", "pages": 250}, {"track": "استثمار", "title": "The Book on Investing in Real Estate with No", "author": "Brandon Turner", "pages": 234}, {"track": "استثمار", "title": "Best Ever Apartment Syndication Book", "author": "Joe Fairless & Theo Hicks", "pages": 280}, {"track": "استثمار", "title": "Real Estate Finance and Investments", "author": "William Brueggeman & Jeffrey Fisher", "pages": 300}, {"track": "استثمار", "title": "Commercial Real Estate Analysis and Investments", "author": "David Geltner et al.", "pages": 300}, {"track": "استثمار", "title": "Real Estate Development: Principles and Process", "author": "Mike Miles et al.", "pages": 300}, {"track": "استثمار", "title": "نشتري كل شيء: تحولات السكن والعمران في مصر", "author": "تحرير: يحيى شوكت وشهيب فخري إسماعيل (دار المرايا، 2022)", "pages": 300}, {"track": "استثمار", "title": "عندما يدخل الدولار إلى موقع البناء", "author": "د. أحمد ياسين حامد الديب", "pages": 250}, {"track": "استثمار", "title": "The Intelligent Investor", "author": "Benjamin Graham", "pages": 300}, {"track": "استثمار", "title": "Real Estate by the Numbers", "author": "J Scott & Dave Meyer", "pages": 350}];
 let bstat=JSON.parse(localStorage.getItem('mu_books')||'{}');
 const STATUSES=['لسه ما وصلش','وصل','بيتقرأ','خلص'];
+function receivedBookNs(){return new Set((window.MEYER_BOOKS||[]).map(b=>b.n))}
+function bookStatus(i,recv){const s=bstat[i];if(recv.has(i+1)&&(!s||s==='لسه ما وصلش'))return 'وصل';return s||'لسه ما وصلش'}
 function drawBooks(){
- $('bookcount').textContent=`${BOOKS.length} كتاب · وصل ${Object.values(bstat).filter(s=>s&&s!=='لسه ما وصلش').length}`;
+ const recv=receivedBookNs();
+ $('bookcount').textContent=`${BOOKS.length} كتاب · وصل ${BOOKS.filter((b,i)=>bookStatus(i,recv)!=='لسه ما وصلش').length}`;
  $('books').innerHTML=BOOKS.map((b,i)=>`<div class="book" id="book-${i}" data-title="${esc2(b.title)}"><div><b>${i+1}. ${b.title}</b><div class="dim">${b.author} · ${b.pages} صفحة · ${b.track}</div></div>
- <select onchange="setBook(${i},this.value)">${STATUSES.map(s=>`<option ${bstat[i]===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')}
+ <select onchange="setBook(${i},this.value)">${STATUSES.map(s=>`<option ${bookStatus(i,recv)===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')}
 function setBook(i,v){bstat[i]=v;localStorage.setItem('mu_books',JSON.stringify(bstat));drawBooks()}
 drawBooks();drawTodaySync();
 // Studio
@@ -788,30 +1154,197 @@ function downloadAll(){document.querySelectorAll('#slides canvas').forEach((c,i)
 
 // Lessons inventory (titles from source files)
 const LESSONS={"دروس الاستثمار العقاري": ["L001 — ليه بتستثمر أصلاً؟", "L002 — الأصل والمصروف", "L003 — الدخل والنمو: طريقتين مختلفتين للكسب", "L004 — المخاطرة والعائد: مفيش عائد زيادة ببلاش", "L005 — التضخم: الرقم اللي بيحدد كل قرار", "L006 — قيمة الفلوس في الزمن", "L007 — البديل الآمن: الرقم اللي أي عقار لازم يغلبه", "L008 — السيولة: العقار بيتبيع في كام يوم؟", "L009 — السعر مش القيمة", "L010 — أول حساب كامل: الوحدة بتجيب كام في السنة", "L011 — الأربع محركات: من فين الجنيه بييجي فعلاً", "L012 — أنواع الأصول العقارية في مصر ومين بيشتريها", "L013 — مين بيستأجر في التجمع: الطلب الحقيقي", "L014 — سعر المتر: نفس المنطقة بـ3.5 مرة فرق", "L015 — سعر المطور مقابل سعر الريسيل", "L016 — المساحة والتشطيب: إنت بتدفع على إيه؟", "L017 — الإيجار بالمتر: إزاي تقرا عرض إيجار", "L018 — العائد الإجمالي: أول مقياس بيقارن", "L019 — الإجمالي مقابل الصافي: الرقم اللي بيضحك على الناس", "L020 — حالة كاملة: مكتب 100 متر في التجمع", "L021 — صافي الدخل التشغيلي NOI: الرقم اللي كل حاجة بتتبني عليه", "L022 — Cap Rate: العائد اللي السوق طالبه", "L023 — Cash-on-Cash: العائد على الكاش اللي دفعته إنت", "L024 — ROE و ROA: العائد على فلوسك مقابل العائد على الأصل", "L025 — الاسترداد: كام سنة ترجع فلوسك", "L026 — DSCR: الإيجار يغطي القسط؟", "L027 — IRR ببساطة: العائد اللي بيحسب توقيت الفلوس", "L028 — التقسيط مش ببلاش: الفايدة المخفية", "L029 — المصاريف والضرايب: اللي بيقلل العائد من غير ما تشوفه", "L030 — المقارنة النهائية: عقار مقابل البنك والتضخم", "L031 — إزاي تفلتر عروض السوق في ساعة", "L032 — المعاينة اللي بتكشف الحقيقة", "L033 — تقييم المبنى قبل ما تشتري فيه", "L034 — الترخيص والنشاط: إداري وطبي وتجاري", "L035 — المطور: إزاي تقرا سجله", "L036 — أوف بلان مقابل جاهز: القرار بالأرقام", "L037 — قراءة كراسة الشروط والعقد", "L038 — نظام السداد: مقدم وأقساط ودفعة استلام", "L039 — خطة 5 سنين مقابل 7 مقابل 10", "L040 — التفاوض: على السعر ولا على الخطة", "L041 — التسليم: إزاي تستلم وحدة صح", "L042 — الوديعة والمصاريف عند الاستلام", "L043 — التشطيب: ميزانية ومقاول", "L044 — التمويل البنكي: البرامج المدعومة والسوق", "L045 — متى تستخدم البنك ومتى تبعد عنه", "L046 — العقد الأخضر وتسجيل الشهر العقاري", "L047 — إعادة البيع قبل التسليم", "L048 — مخاطر المطور والتأخير: حماية فلوسك", "L049 — شراء وحدة بمستأجر موجود", "L050 — صفقة كاملة: من الفلتر للتوقيع", "L051 — تجهيز الوحدة للتأجير", "L052 — تسعير الإيجار: فوق السوق ولا تحته", "L053 — اختيار المستأجر: شركة ولا فرد", "L054 — عقد الإيجار: البنود اللي تحميك", "L055 — التأمين والضمانات", "L056 — الدفع ربع سنوي ولا شهري", "L057 — إدارة الوحدة بنفسك ولا بشركة", "L058 — الصيانة: ميزانية سنوية واقعية", "L059 — الشهر الفاضي: إزاي تقلله", "L060 — رفع الإيجار مع السوق", "L061 — المستأجر اللي مش بيدفع", "L062 — إخلاء الوحدة: إجراءات وحسابات", "L063 — تشغيل الشاليه: موسمي ولا سنوي", "L064 — الإيجار المفروش: عائد أعلى ومخاطرة أعلى", "L065 — إدارة 3 وحدات في نفس الوقت", "L066 — التأمين على العقار والمسؤولية", "L067 — الضريبة على الإيجار عملياً", "L068 — اتحاد الشاغلين ورسوم الخدمات", "L069 — إمتى تبيع وتشتري أكبر", "L070 — مراجعة سنة: تقرير أداء الوحدة", "L071 — قراءة سوق التجمع: العرض والطلب", "L072 — دورة السوق العقاري المصري", "L073 — التضخم والفايدة: سيناريوهات 2027", "L074 — العملة والأصول المسعّرة بالدولار", "L075 — الساحل: أصل استثماري ولا استهلاكي", "L076 — العاصمة الإدارية: إمتى تدخل وإمتى تخرج", "L077 — المحلات: النشاط بيحدد القيمة", "L078 — العيادات: سوق مستأجرين ضيق", "L079 — الأراضي والمخاطر التنظيمية", "L080 — مول صغير ولا مبنى إداري", "L081 — محفظة عقارية متوازنة", "L082 — الارتباط بين الأصول", "L083 — مخاطر التركيز", "L084 — حساسية السعر: لو النمو 3% بدل 8%", "L085 — ثلاثة سيناريوهات لكل صفقة", "L086 — إمتى الكاش أفضل من الشراء", "L087 — شراء تحت السوق: إزاي تلاقي الفرص", "L088 — إعادة التمويل والبيع الجزئي", "L089 — مذكرة استثمار لوحدة", "L090 — قرار استثماري كامل على 3 عروض", "L091 — المستثمر المصري: أنواعه وقراراته", "L092 — خمسة أسئلة تكشف العميل", "L093 — تحويل العائد لكلام يفهمه العميل", "L094 — الاعتراض: العقار غالي", "L095 — الاعتراض: البنك بيديني 20%", "L096 — الاعتراض: مش عارف أبيع", "L097 — مقارنة عرضين قدام العميل", "L098 — ثلاثة أرقام في 30 ثانية", "L099 — عميل بيثق في ضمان المطور", "L100 — البيع لعميل عايز دخل شهري", "L101 — البيع لعميل عايز نمو", "L102 — البيع لمغترب بالدولار", "L103 — حدود دورك: إيه اللي مش من حقك تقوله", "L104 — لما الإجابة تكون: مش مناسبة", "L105 — مذكرة استثمار للعميل", "L106 — متابعة بعد البيع", "L107 — من بائع لوحدات لمستشار بيحسب", "L108 — خمس أخطاء بتكلف العميل فلوس", "L109 — أرقام مضللة في السوق", "L110 — استشارة كاملة من أول مكالمة للقرار", "L111 — ملف كامل: مكتب في التجمع", "L112 — ملف كامل: عيادة في مبنى طبي", "L113 — ملف كامل: محل في مول صغير", "L114 — ملف كامل: شقة في كمبوند", "L115 — ملف كامل: شاليه في الساحل", "L116 — ملف كامل: أوف بلان بمقدم 5%", "L117 — محفظة 20 مليون: بناء وتوزيع", "L118 — مناظرة: كاش مقابل تقسيط", "L119 — اختبار السوق: 3 وحدات في يوم", "L120 — خطة السنة الجاية", "L121 — محفظة من تلات وحدات: التوزيع بيحمي", "L122 — إعادة التوازن: إمتى تبيع واحدة", "L123 — السيولة: الاحتياطي اللي بيحمي المحفظة", "L124 — الرافعة في المحفظة: إمتى تستخدمها", "L125 — مراجعة المحفظة: أربع أرقام كل سنة", "L126 — تكلفة الفرصة داخل محفظتك", "L127 — الضرايب على المحفظة: التخطيط قبل الحساب", "L128 — إعادة التمويل: إمتى تعيد هيكلة الدين", "L129 — أصل جديد: كاش ولا دين", "L130 — إدارة أنواع المستأجرين في محفظة مختلطة", "L131 — عرضين بنفس العائد: إزاي تختار", "L132 — مطور جديد: علامات القدرة قبل السعر", "L133 — الشراء تحت الإنشاء: التوقيت هو المخاطرة", "L134 — الجاهز مقابل تحت الإنشاء: إيه اللي بتشتريه فعلًا", "L135 — الشراء لإعادة البيع السريع: إمتى ينفع", "L136 — توقيت الخروج: إمتى تبيع", "L137 — مين المشتري: مستثمر ولا مستخدم نهائي", "L138 — تسعير أصل للبيع: من العائد لسعر الطلب", "L139 — تكاليف الخروج: مصاريف البيع والضرايب", "L140 — تسليم الأصل: الملف والمفاتيح", "L141 — خريطة المخاطر: إيه اللي ممكن يضرب المحفظة", "L142 — اختبار السيناريو: نزول الإيجار 20%", "L143 — مخاطر المطور والتسليم", "L144 — مخاطر السيولة: الأصل اللي مش بيتباع بسرعة", "L145 — مخاطر العملة والتحويل", "L146 — قرض ولا شريك: مقارنة التكلفة والتحكم", "L147 — خدمة الدين: الرقم اللي البنك بيبص عليه", "L148 — التمويل المدعوم: مين يستحقه وإزاي", "L149 — الشريك: أدوار وحصص مكتوبة", "L150 — هيكل الملكية: شركة ولا شخصي", "L151 — ضريبة الإيجار: الوعاء والشرائح", "L152 — ضريبة التصرفات: مين بيدفعها", "L153 — الزكاة على العقار: إزاي تتحسب", "L154 — الملف الضريبي: المستندات والإقرار", "L155 — التخطيط الضريبي قبل البيع", "L156 — قرار الشراء المكتوب", "L157 — ضغط السوق: الشراء بالعاطفة", "L158 — قياس الأداء سنويًا", "L159 — التعلم من صفقة خاسرة", "L160 — خطة عشر سنين", "L161 — الاستثمار غير المباشر: يعني إيه", "L162 — الصناديق العقارية: إزاي تتقيّم", "L163 — شراء أرض: حساب قبل الشراء", "L164 — الشراكة بصيغة شركة", "L165 — الاستثمار غير المباشر: المخاطر", "L166 — تقييم موقف البائع", "L167 — أساس التفاوض: السعر ولا الشروط", "L168 — تقديم عرض مكتوب", "L169 — إغلاق الفجوة السعرية", "L170 — بعد الاتفاق: التوثيق", "L171 — عقد الصيانة: إمتى يستاهل", "L172 — إدارة المستأجر: الحدود", "L173 — تجديد الإيجار: إزاي تحدد الزيادة", "L174 — تكلفة الفراغ الحقيقية", "L175 — تحسين الوحدة قبل التأجير", "L176 — صافي القيمة الحالية: القرار بالأرقام", "L177 — معدل العائد الداخلي وفترة الاسترداد", "L178 — تحليل الحساسية", "L179 — مقارنة بدائل بأعمار مختلفة", "L180 — قرار الاستثمار في ورقة", "L181 — إدارة ذاتية ولا مدير عقارات", "L182 — نظام متابعة المحفظة", "L183 — أتمتة التحصيل والتذكير", "L184 — متى توظف مدير للمحفظة", "L185 — تكلفة الأخطاء الإدارية", "L186 — البيع بالتقسيط للعميل", "L187 — بيع الحصة بدل الأصل", "L188 — الإيجار مع حق التملك", "L189 — التبرع والبيع العائلي", "L190 — الخروج من المحفظة كلها", "L191 — تقسيم الوحدة: جدوى قبل التنفيذ", "L192 — تغيير الاستخدام", "L193 — إضافة دور أو توسعة", "L194 — الترميم الشامل", "L195 — جدوى التطوير في ورقة", "L196 — سكني مقابل مكتب", "L197 — محل مقابل وحدة إدارية", "L198 — أرض مقابل أصل مؤجر", "L199 — شقة فندقية مقابل سكنية", "L200 — اختيار بين فرصتين في ورقة", "L201 — الشراء في المزاد", "L202 — أصول البنوك والمصادرة", "L203 — فحص الملكية قبل الشراء", "L204 — التقييم السريع في المزاد", "L205 — التمويل في المزاد", "L206 — اختيار المقاول", "L207 — عقد المقاولة والدفعات", "L208 — مراقبة التنفيذ", "L209 — الاستلام والعيوب", "L210 — المقاول والميزانية", "L211 — الإيجار اليومي: مين بيشغّل ومين بياخد إيه", "L212 — القنوات والصور والتقييمات: إزاي الوحدة بتظهر", "L213 — الترخيص والرسوم: قبل ما تحسب عائد", "L214 — حساب العائد اليومي على الورق", "L215 — الوحدة المُدارة: تشتري وتسلّم لمشغل", "L216 — الاحتياطي النقدي: كام شهر تحتفظ", "L217 — قرار عدم الشراء: إمتى تقول لأ", "L218 — العائد بعد الضرايب: مقارنة عادلة", "L219 — مخاطر شخصية: المرض والسفر والورثة", "L220 — مستأجر واحد طويل الأجل", "L221 — تحليل وحدة قعدت 6 شهور فاضية", "L222 — تخفيض الإيجار ولا الانتظار", "L223 — فسخ العقد وإعادة التأجير", "L224 — الوحدة اللي مش بتناسب السوق", "L225 — حساب تكلفة الفراغ", "L226 — المخاطر اللي مش في الشيت", "L227 — خطة صيانة خمس سنين", "L228 — تسويق الوحدة الفاضية في سوق هادي", "L229 — ميزانية تشغيل سنة كاملة", "L230 — قرار الترميم قبل التأجير", "P01 — الإداري: المكتب اللي بيتأجر بالمتر", "P02 — التجاري: المحل بيتباع على الحركة مش على المتر", "P03 — الفندقي والمخدّم: بتشتري وحدة والمشغل بيشغلها", "P04 — السكني: الشقة والفيلا والشاليه", "P05 — الارتفاعات: رقم صغير بيحدد الوحدة تبقى إيه", "P06 — المساحات: بيعي وصافي ونسبة التحميل", "P07 — العائد لكل نوع: نفس المعيار للجميع", "P08 — القاهرة: التجمع مش زي المعادي ولا وسط البلد", "P09 — الشيخ زايد و6 أكتوبر: الحي أهم من المدينة", "P10 — العاصمة الإدارية: السعر سبق الخدمة", "P11 — الساحل والعين السخنة: الموسم مش السنة", "P12 — البحر الأحمر: سوق لوحده بالدولار", "P13 — مقارنة المناطق على أساس واحد", "P14 — إزاي تحكم إن العقار كويس: عشرة معايير", "P15 — استثمار ولا سكن: نفس الوحدة، قرارين", "P16 — التقييم: تلات طرق تعرف بيها السعر العادل", "P17 — الضريبة العقارية السنوية: الرقم اللي محدش بيحسبه", "P18 — تكلفة الصفقة كاملة: من المعاينة للخروج", "P19 — الفحص القانوني: الورق قبل الفلوس", "P20 — التأجير قصير الأجل: أرقام القاهرة وترخيصه", "P21 — التحوط: عقار مقابل شهادة ودولار"], "Sales — البيع العقاري في مصر": ["L001 — البيع مش إقناع، البيع تشخيص", "L002 — العميل بيشتري إيه فعلاً", "L003 — السوق اللي بتبيع فيه", "L004 — مين إنت في السوق: مستشار مش سمسار", "L005 — الأرقام الخمسة اللي لازم تكون في دمك", "L006 — القيمة مقابل السعر: إزاي تبيع 21 مليون من غير ما تدافع", "L007 — الثقة في 10 دقايق", "L008 — العميل اللي مش هتشتري منه", "L009 — خط الأنابيب: من 100 رسالة لصفقة", "L010 — يوم البائع: إنت بتدفع وقتك فين", "L011 — أول رسالة واتساب: 3 سطور", "L012 — الرد في 5 دقايق", "L013 — أسئلة التأهيل الخمسة", "L014 — الميزانية: إزاي تسأل عن الفلوس من غير ما تكسف", "L015 — مين اللي بيقرر فعلاً", "L016 — الدافع الحقيقي: خمس دوافع وكل واحد بيشتري حاجة تانية", "L017 — الأفق الزمني: إمتى محتاج الوحدة", "L018 — كاش ولا تقسيط ولا بنك", "L019 — اختار 3 وحدات بس", "L020 — حجز المعاينة في نفس المحادثة", "L021 — هيكل المقابلة في 30 دقيقة", "L022 — المعاينة: إمتى تعرض وإمتى تسمع", "L023 — ثلاث وحدات: الأرخص والمتوازن والأعلى", "L024 — ورقة الأرقام اللي بتخلي العميل يقرر", "L025 — احسب القسط قدام العميل", "L026 — المقارنة مع البديل: البنك والتضخم", "L027 — جولة الوحدة: إيه اللي توريه وإيه اللي تقوله بصراحة", "L028 — أسئلة العميل الصعبة في المعاينة", "L029 — إشارات الشراء: إمتى تسكت وتقفل", "L030 — التجربة الأولى: مقابلة كاملة", "L031 — «السعر غالي»: أول اعتراض وأشهره", "L032 — الاعتراض مش دايماً اعتراض", "L033 — «هفكر فيها»: أشهر هروب في السوق", "L034 — «لازم أستشير حد»: الشريك الغايب", "L035 — «عندي عرض أرخص من مطور تاني»", "L036 — «فيه ريسيل أرخص في نفس المنطقة»", "L037 — «السوق واقف والأسعار هتنزل»", "L038 — «مش واثق في المطور»", "L039 — «التسليم بعيد»", "L040 — «القسط عالي»", "L041 — «المقدم كبير»", "L042 — «الوحدة مش مثالية»", "L043 — الاعتراض اللي مش مقصود", "L044 — اعتراضين في نفس الوقت", "L045 — التدريب: 20 اعتراض في 20 دقيقة", "L046 — إشارة الشراء اللي بتتجاهلها", "L047 — سؤال الإغلاق: صيغته وأوقاته", "L048 — الإغلاق في المقابلة مش بعدها", "L049 — العربون: 50 ألف ولا 100", "L050 — إمتى تقبل حجز وإمتى ترفض", "L051 — الإغلاق بالتجربة", "L052 — «لازم أشوف حاجات تانية»", "L053 — الندرة: الحقيقية والمصنوعة", "L054 — الورق: من الحجز للتعاقد", "L055 — العقد: البنود اللي لازم يقراها", "L056 — الإغلاق الناقص: تبيع أقل بدل ما تخسر", "L057 — الإغلاق مع عميل مش جاهز", "L058 — أكتر من صاحب قرار في الغرفة", "L059 — الإغلاق في الواتساب", "L060 — التدريب: 5 إغلاقات في يوم", "L061 — ليه 44% بيسيبوا بعد أول اتصال", "L062 — أول 48 ساعة بعد المقابلة", "L063 — إيقاع الأسبوع الأول", "L064 — إيقاع الشهر الأول", "L065 — المتابعة بالقيمة مش بالتنبيه", "L066 — إمتى تسكت", "L067 — مسار الصفقات على ورقة واحدة", "L068 — CRM بسيط في إكسل", "L069 — نظام مش ذاكرة", "L070 — العميل اللي شاف ومردش", "L071 — إعادة إحياء عميل قديم", "L072 — المتابعة مع الشريك", "L073 — من الحجز للتعاقد: أسبوع حساس", "L074 — المتابعة اللي بتبيع تاني", "L075 — التدريب: 10 رسائل متابعة في ساعة", "L076 — مين بيمسك الورقة", "L077 — التفاوض على الحزمة مش السعر", "L078 — الخصم: إمتى تديه وإيه اللي تاخده مقابله", "L079 — خصم الكاش 25%–40%", "L080 — إعادة هيكلة المقدم", "L081 — القسط مقابل السعر", "L082 — إنت في النص: المطور والعميل", "L083 — عمولتك: تدافع عنها ولا تخصم منها", "L084 — تخفيض العمولة كأداة أخيرة", "L085 — العميل اللي بيفاوض على كل حاجة", "L086 — التفاوض المكتوب على الواتساب", "L087 — آخر تنازل", "L088 — التدريب: تفاوض كامل على وحدة", "L089 — أول 30 يوم بعد التوقيع", "L090 — يوم التسليم", "L091 — طلب الترشيح: إمتى وإزاي", "L092 — نص الترشيح الجاهز", "L093 — الترشيح مش توصية", "L094 — العميل المتكرر", "L095 — العميل اللي بيشتري تاني", "L096 — المستأجر: إدارة علاقة", "L097 — مشاكل ما بعد البيع", "L098 — السمعة على السوشيال", "L099 — قائمة 100 عميل", "L100 — التدريب: صفقة واحدة بثلاث نتايج", "L101 — الصفقة اللي خسرتها: التشريح", "L102 — الخسارة للسعر", "L103 — الخسارة للسكوت", "L104 — الخسارة للمنافس", "L105 — الخسارة للثقة", "L106 — العميل اللي كان بيضحك وخلاص", "L107 — العميل اللي مش مؤهل من الأول", "L108 — إحصائياتك الشخصية", "L109 — مراجعة أسبوعية في 30 دقيقة", "L110 — التدريب: تحليل 5 خسائر", "L111 — دورة بيع كاملة: من رسالة لترشيح", "L112 — العميل المستثمر", "L113 — العميل اللي بيشتري لنفسه", "L114 — الشركة اللي بتشتري مكتب", "L115 — الأخلاق: اللي متقولوش للعميل", "L116 — القانون: سجل السماسرة والعقد", "L117 — خطة أول 30 يوم", "L118 — الرقم الواحد", "L119 — الاستعداد للامتحان النهائي", "L120 — الملف: من أول رسالة للترشيح", "L121 — القيد في سجل السماسرة: وضعك اليوم", "L122 — العقد المكتوب والعمولة غير النقدية", "L123 — مين يعتبر وسيط ومين لا", "L124 — الإعلان: اللي مسموح واللي ممنوع", "L125 — الوعود اللي ممنوع تقولها", "L126 — قانون حماية البيانات: اللي بيمس شغلك", "L127 — القوائم المشتراة و150 رسالة في اليوم", "L128 — حقوق صاحب البيانات وأمن المعلومات", "L129 — تواصل بارد من غير مخالفة", "L130 — واتساب بيزنس: القواعد والآداب", "L131 — ضريبة التصرفات العقارية", "L132 — الشهر العقاري والتسجيل", "L133 — الضريبة العقارية", "L134 — ضريبة دخل الإيجار", "L135 — الأوف بلان والضمان", "L136 — إعادة البيع في سوق بطيء", "L137 — تسعير وحدة إعادة بيع", "L138 — العميل المصري بالخارج", "L139 — التمويل العقاري: الحقيقة وإزاي تبيع من غيره", "L140 — خد listing من البائع", "L141 — بعد التوقيع: أول أسبوع هو اللي بيحدد العلاقة", "L142 — تأخر التسليم: إزاي تتعامل قبل ما يبقى أزمة", "L143 — بعد التسليم: الاستلام والتشطيب والشكاوى", "L144 — طلب التوصية في اللحظة الصح", "L145 — خطة سنة للبيع السكني: أرقام مش أمنيات", "L146 — تصعيد الشكوى: إمتى تحلها وإمتى ترفعها", "L147 — العميل اللي بيختفي: إزاي ترجعه من غير إلحاح", "L148 — العميل اللي بيشتري بالتقسيط: إزاي تحسب قدرته", "L149 — المقارنة بين وحدتين للعميل المتردد", "L150 — العميل اللي بيطلب خصم قبل المعاينة", "L151 — عمولتك: من الصفقة للدخل السنوي", "L152 — العمولة على القيمة المضافة: إزاي تشرحها", "L153 — خطة الأسبوع: خمس مهام بتقيس الشغل", "L154 — متابعة بعد شهر: رسالة واحدة بمعلومة", "L155 — بيانات العميل: إيه اللي تكتبه وإيه اللي متكتبهوش", "L156 — مراجعة الشهر: خمسة أرقام تحكم شغلك", "L157 — وساطة الإيجار: إزاي تكسب منها", "L158 — تسعير الإيجار: السعر العادل للوحدة", "L159 — فحص المستأجر قبل التوقيع", "L160 — عقد الإيجار: البنود اللي بتحمي الطرفين", "L161 — إدارة علاقة الإيجار بعد التوقيع", "L162 — قائمة العملاء: الأصل الحقيقي في شغلك", "L163 — التوصية: أرخص عميل تجيبه", "L164 — المتابعة بعد الصفقة: العميل التاني", "L165 — المحتوى: إزاي تبني سمعة بدون إعلان مدفوع", "L166 — تكلفة العميل: إزاي تعرف إعلانك مجدي", "L167 — مخزون المطور: تعرف إيه قبل ما تعرض", "L168 — شروط عمولة المطور: اقراها مكتوبة", "L169 — مطابقة العميل بالوحدة", "L170 — عرض المطور ولا الريسيل: إزاي تقارن", "L171 — متابعة الحجز مع المطور", "L172 — قبل المعرض: تجهيز يوم واحد", "L173 — إدارة الزيارة: أول 5 دقايق", "L174 — أسئلة العميل الشائعة في المعرض", "L175 — الإغلاق في المعرض", "L176 — بعد المعرض: 72 ساعة", "L177 — العميل المغترب: مين بيشتري", "L178 — المعاينة بالفيديو", "L179 — التوقيع عن بعد والوكالة", "L180 — فرق التوقيت والمتابعة", "L181 — خطة العميل المغترب: من أول رسالة للتسليم", "L182 — العميل المستثمر: بيفكر إزاي", "L183 — عائد ولا نمو: إيه الفرق", "L184 — المحفظة الصغيرة", "L185 — عقار مقابل وديعة", "L186 — التوقعات الواقعية", "L187 — ملفك المهني: أول انطباع", "L188 — إعلان الوحدة", "L189 — الصور: أول فلتر", "L190 — الرد على التعليقات والرسائل", "L191 — السمعة الرقمية: التوصية الجديدة", "L192 — أول موظف: إمتى تحتاجه", "L193 — تقسيم المهام: مين بيعمل إيه", "L194 — عمولة الفريق", "L195 — التدريب: أسبوع واحد بيفرق", "L196 — إدارة أداء الفريق", "L197 — الوعود الشفهية", "L198 — تسعير غلط: التخفيض المتأخر", "L199 — تفويت الفحص", "L200 — بيع وحدة مش متاحة", "L201 — إهمال المتابعة", "L202 — اعتراض السعر", "L203 — اعتراض التوقيت", "L204 — اعتراض الشريك أو العائلة", "L205 — اعتراض المقارنة", "L206 — اعتراض الثقة", "L207 — العقد الابتدائي", "L208 — الإيصالات والعربون", "L209 — التوكيل والتوقيع بالنيابة", "L210 — التسجيل والشهر العقاري", "L211 — الملف الكامل للصفقة", "L212 — الإعلان المدفوع: إمتى يستاهل", "L213 — الاستهداف: مين بتكلم", "L214 — المحتوى مقابل الإعلان", "L215 — قياس الحملة", "L216 — الميزانية الشهرية للتسويق", "L217 — العميل الغاضب", "L218 — طلب الاسترداد", "L219 — تأخير المطور", "L220 — الخلاف مع زميل أو مطور", "L221 — الشكوى العلنية", "L222 — الشراكة بين وسيطين", "L223 — فريق تحتك", "L224 — مكتب أو مساحة عمل", "L225 — التخصص في منطقة", "L226 — التوسع لمنطقة جديدة", "L227 — تمويل العميل: البنك", "L228 — مستندات التمويل", "L229 — توقيت التمويل في الصفقة", "L230 — العميل المرفوض تمويليًا", "L231 — التمويل والعمولة", "L232 — عميل بيسأل من الخليج: أول 10 دقايق", "L233 — السوق اللي بيفكر فيه: بلده ولا مصر", "L234 — التملك والورق لغير المصري", "L235 — التحويل والدفع من بره", "L236 — إدارة فرق التوقيت والمواعيد", "L237 — العرض في 3 دقايق على الورق", "L238 — المتابعة بعد العرض: 48 ساعة", "L239 — التفاوض مع شريك العميل", "L240 — الإغلاق لما القرار مش في الغرفة", "L241 — تسليم العميل: مين بيكمل الشغل", "L242 — أسبوع البائع: الساعات بتتوزع إزاي", "L243 — المتابعة الجماعية: قايمة واحدة", "L244 — العميل اللي بيشتري بعد سنة", "L245 — قراءة تقرير السوق الشهري", "L246 — الصفقة اللي بتاخد وقت أكتر من قيمتها", "L247 — التوقيع الإلكتروني والملف", "L248 — قوالب الواتساب: السرعة من غير برود", "L249 — العمولة مع المطور: تفاوض مكتوب", "L250 — لوحة الصفقات: 5 أعمدة", "L251 — المساعد أو الشريك: تقسيم الشغل"], "Brands & hotels — البراندات والسلاسل الفندقية": ["B001 — البراند مش المطور: تلات أدوار مختلفة", "B002 — الموديلات التلاتة: براندد ريزيدنس، فندقي مخدوم، وبركة إيجار", "B003 — مين بيدفع لمين: هيكل رسوم الإدارة", "B004 — اللي البراند بيضيفه فعلًا للقيمة والإيجار", "B005 — ADR والإشغال وRevPAR: من إيراد الغرفة", "B006 — من الإيراد للربح التشغيلي GOP", "B007 — من GOP لصافي اللي في جيب المالك", "B008 — العائد على وحدة فندقية مقابل شقة إيجار عادية", "B009 — خريطة السلاسل الفندقية في مصر", "B010 — البراندد ريزيدنس في القاهرة: مين نزل فعلًا", "B011 — الساحل والبحر الأحمر: الموسم بيحكم العائد", "B012 — فندقي مخدوم ولا براندد ريزيدنس: الفرق في الورق", "B013 — إدارة ولا امتياز ولا براند بس: تلات عقود مختلفة", "B014 — اللي لازم يتقري في عقد الوحدة قبل أي وعد", "B015 — مخاطر الوحدة الفندقية: أربع مخاطر بتتقال للعميل", "B016 — إعادة البيع: البراند بيحمي السعر ولا بيقفله؟", "B017 — تشخيص العميل: مستثمر، ولا مستخدم، ولا خليجي", "B018 — ملف المقارنة: تلات وحدات على ورقة واحدة", "B019 — الاعتراضات: «الرسوم كتير» و«الخدمة غالية»", "B020 — عرض 60 ثانية وإغلاق بخطوة واحدة", "B021 — المجموعة والبراند والفرع: تلات مستويات في قايمة واحدة", "B022 — من مطعم وبيتش كلوب لفندق: إزاي مجموعة ضيافة تدخل العقار", "B023 — خلفية صاحب المجموعة: إيه اللي بتقوله وقت البيع", "B024 — مجموعة مفيهاش فندق: إزاي تقرأ وضعها العقاري", "B025 — سعر المتر مش مقياس: سعر المفتاح", "B026 — التقييم بالدخل: الصافي ÷ معدل الرسملة", "B027 — الخصم: قيمة الوحدة على عشر سنين", "B028 — أصل مدر للدخل ولا سكن: نفس الوحدة بتقييمين", "B029 — السنة الأولى مش السنة المستقرة", "B030 — الخدمة السنوية: البند اللي بياكل العائد", "B031 — خمسة أرقام بتخلي أي وحدتين قابلين للمقارنة", "B032 — تقييم كامل على الورق في عشر دقايق", "B033 — قبل الافتتاح: مين بيدفع تكاليف التشغيل الأولى", "B034 — التسعير هو اللي بيجيب الإشغال، مش العكس", "B035 — تقويم الإيراد: السنة مش شهر واحد", "B036 — التقارير الشهرية: اللي المالك لازم يستلمه", "B037 — دورة التجديد: الأثاث بيتغير قبل ما تحس", "B038 — العمالة: البند اللي بيوكل الربح التشغيلي", "B039 — قنوات التوزيع: من بيجيب الضيوف وبكام", "B040 — لوحة أرقام المالك: مراجعة سنة كاملة", "B041 — المانشايز: صيغة بين الإدارة والامتياز", "B042 — الخروج من العقد: البنود اللي بتحدد تمن الخروج", "B043 — الرسوم التحفيزية: البند اللي بيربط المشغل بالربح", "B044 — حماية المنطقة: بند بيحمي إيرادك أو بيوقفه", "B045 — ضمان العائد: مين بيدفعه وفين متسجل", "B046 — مين بيملك الأثاث: بند بيتحسم عند البيع", "B047 — التأمين والمسؤولية: مين بيدفع لو حصلت مشكلة", "B048 — مراجعة العقد في عشر دقايق: تمن بنود", "B049 — بنود الضرايب والرسوم: خريطة قبل الأرقام", "B050 — الضريبة العقارية: بند ثابت بيتحسب على الوحدة", "B051 — التمويل البنكي لوحدة فندقية: الفرق عن السكني", "B052 — التضخم وسعر الصرف: الأصل بالجنيه والعائد بالحقيقة", "B053 — مصاريف التسجيل والدمغة: تمن إضافي على السعر", "B054 — العائد لصاحب الوحدة غير المقيم", "B055 — الخروج: تمن البيع مش سعر البيع", "B056 — الصافي الحقيقي: ورقة واحدة بعد كل البنود", "B057 — البراندد ريزيدنس كسكن: إنت بتشتري إيه فعلًا", "B058 — الخدمة: إيه اللي جواها وإيه اللي بيتحاسب لوحده", "B059 — المجتمع والمرافق: قيمة بتتسعّر عند الخروج", "B060 — التأجير قصير الأجل: مسموح ولا لأ، وبكام", "B061 — شقة براندد ولا فيلا مخدومة: نفس الخدمة ومساحة مختلفة", "B062 — البيت التاني: تكلفة الليلة في وحدة بتدفع خدمة", "B063 — إعادة بيع وحدة مخدومة: مين المشتري وإيه ورقك", "B064 — ورقة المقارنة: براندد مقابل فاخر غير براندد", "B065 — القاهرة الجديدة والعاصمة الإدارية: إشغال الشركات", "B066 — الساحل: العلمين والجونة ورأس الحكمة", "B067 — البحر الأحمر: إشغال موزع على السنة", "B068 — العين السخنة والسويس: القرب من القاهرة كعامل طلب", "B069 — وسط القاهرة والجيزة: طلب محلي وإقامة أطول", "B070 — الإسكندرية والساحل الشمالي الغربي", "B071 — ورقة قرار المناطق: خمس أرقام تقارن أي منطقتين", "B072 — الأقصر وأسوان: سياحة ثقافية بموسم واضح", "B073 — محفظة المجموعة: الرقم اللي بيقول قدرتها", "B074 — المجموعة اللي بتشغل والمجموعة اللي بترخص الاسم", "B075 — إدارة الإيرادات: من بيحدد السعر وامتى", "B076 — مقاييس أداء المجموعة: إزاي تعرف إنها شغالة كويس", "B077 — مجموعة بتتوسع بسرعة: علامات الخطر", "B078 — مجموعة بقت مطور: تعارض المصالح", "B079 — مجموعة مصرية بتشتري علامة عالمية", "B080 — قراءة مجموعة في خمسة عشر دقيقة", "B081 — العميل الخليجي: قراره مش العائد بس", "B082 — العميل الأجنبي: التملك والورق قبل السعر", "B083 — تحويل العائد: من الفندق لجيب العميل في بلده", "B084 — عميل خليجي بيسأل عن وحدة في الساحل", "B085 — أجنبي مقيم في مصر: قرار مختلف وأرقام أسهل", "B086 — العرض اللي بيشتغل مع عميل غير مصري", "B087 — بعد أول زيارة: إزاي تكمل مع عميل من بره مصر", "B088 — ورقة العرض لغير المقيم: خمس بنود ورقمين", "B089 — «الرسوم كتير»: الرد على مستوى المشروع مش الوحدة", "B090 — «الخدمة غالية»: الخدمة مش ضريبة", "B091 — «العائد مش مضمون»: الصدق بيكسب", "B092 — «في مشروع أرخص»: المقارنة على العائد مش السعر", "B093 — «المقدم كبير» في وحدة فندقية", "B094 — التفاوض على السعر: خمس أوراق في إيدك", "B095 — التفاوض على البنود: إيه اللي بيتغير فعلًا", "B096 — الإغلاق: خطوة واحدة بعد كل مقابلة", "B097 — أول تقرير بعد التسليم: أهم تقرير في العلاقة", "B098 — لما الأداء يقل: التشخيص قبل الشكوى", "B099 — المراجعة السنوية: جلسة واحدة بتحمي السنة الجاية", "B100 — التوصيات: العميل الراضي بيجيب عميل", "B101 — التجديد: إعادة التفاوض في وقته", "B102 — بيع الوحدة وعليها عقد إدارة", "B103 — الخروج من العقد: خطة مش معركة", "B104 — خدمة المالك بعد البيع: تقرير مش مكالمة", "B105 — IRR: الرقم اللي بيجمع كل حاجة في رقم واحد", "B106 — NPV مقابل IRR: امتى تستخدم كل واحد", "B107 — الحساسية: أربع متغيرات بتغير القرار", "B108 — الرفع المالي في IRR: بيضاعف المكسب والخسارة", "B109 — مقارنة فرصتين بـIRR: نفس المدة ونفس المخاطرة", "B110 — قيمة الخروج: إزاي تختار معدل الرسملة", "B111 — مدة الاستثمار: 5 ولا 10 ولا 15 سنة", "B112 — أربع أخطاء بتخرب حساب IRR", "B113 — لو المشغل خرج فجأة: خطة البديل", "B114 — البراند بيسيب المشروع: إيه اللي بيفضل", "B115 — تأخر التسليم: تكلفة الشهور الضايعة", "B116 — لو المطور تعثر: المستندات اللي بتحميك", "B117 — مخاطر التشغيل الداخلية: السرقة وسوء الإدارة", "B118 — مصفوفة المخاطر: خمس مخاطر وأوزانها", "B119 — السوق عند الخروج: العرض اللي هتلاقيه بعد سنين", "B120 — ورقة المخاطر للعميل: خمسة أسطر", "B121 — سعر الخروج: ثلاث طرق للتقدير", "B122 — مدة البيع: الرقم اللي بيتنسى", "B123 — المشتري في السوق الثانوي: مين بيدفع ولماذا", "B124 — ورق إعادة البيع: القايمة اللي بتفتح الباب", "B125 — تفاوض الخروج: نقاط الضغط الحقيقية", "B126 — إعلان إعادة بيع وحدة فندقية: إيه اللي بيتكتب", "B127 — معاينة الوحدة الفندقية: إيه اللي بتشوفه فعلًا", "B128 — إغلاق صفقة إعادة البيع: الخطوات بالترتيب", "B129 — الوديعة البنكية: البديل اللي لازم تحسبه الأول", "B130 — الشقة الإيجارية: أقرب بديل للوحدة الفندقية", "B131 — الصناديق والصكوك العقارية: بديل بدون تشغيل", "B132 — الذهب والدولار: حماية القيمة مش دخل", "B133 — ورقة المقارنة الخمسية: كل البدائل في صفحة", "B134 — كام من المحفظة في الوحدة الفندقية", "B135 — التضخم: الأصل العقاري في بيئة تضخمية", "B136 — متى تبيع وحدة فندقية وتشتري تانية", "B137 — صفقة كاملة: وحدة بركة إيجار في القاهرة الجديدة", "B138 — صفقة كاملة: براندد ريزيدنس للسكن", "B139 — صفقة كاملة: عميل خليجي في الساحل", "B140 — عشرة أسئلة تدريبية على المسار", "B141 — خطة السنة الجاية: البراندات في شغلك", "B142 — من التعاقد للافتتاح: خمس مراحل بتمر بيها", "B143 — قراءة الجدول الزمني: علامات الخطر", "B144 — فريق ما قبل الافتتاح: مين بيتعين وامتى", "B145 — التسويق قبل الافتتاح: بناء الطلب من بدري", "B146 — عقود الشركات قبل الافتتاح: الطلب المستقر", "B147 — أول ست شهور: خطة تصحيح مش انتظار", "B148 — قياس تجربة الضيف: الأرقام اللي بتسبق الشكوى", "B149 — صيانة المبنى بعد الافتتاح: بند مش بيظهر في التقرير", "B150 — التوسع: غرف إضافية ولا خدمات", "B151 — مراجعة الافتتاح: إيه اللي بيتعلم لصفقة تانية", "B152 — مؤشر الإيراد مقابل المنافسين: إزاي يتحسب", "B153 — مجموعة المنافسين: مين تختار", "B154 — تحليل الانحراف: الإيراد أقل ليه", "B155 — إعادة التسعير بعد موسم ضعيف", "B156 — مبنى قديم: إعادة تأهيل ولا بناء جديد", "B157 — بنود عقد الإدارة: إيه اللي بيتفاوض عليه", "B158 — الرسوم: الإدارة والتسويق والأثاث", "B159 — بنود الأداء: ضمان الإيراد ومكافأة الأداء", "B160 — الخروج من العقد: المدة والإنهاء والغرامة", "B161 — تجديد العقد وإعادة التفاوض", "B162 — بيع الوحدة البراندد: مين المشتري", "B163 — دور المشغل في تسويق المشروع", "B164 — بيع الوحدة في السوق الثانوي", "B165 — حماية القيمة على المدى الطويل", "B166 — قراءة تقرير المشغل الشهري", "B167 — تقييم الأصل البراندد: من الدخل للسعر", "B168 — المستثمر المؤسسي: بيسأل عن إيه", "B169 — الفحص النافي للجهالة: الملف اللي بيوقف الصفقة", "B170 — هيكل الصفقة: أصل ولا شركة", "B171 — البيع بالجملة ولا بالتجزئة", "B172 — معايير الخدمة: اللي بيتقاس بيتدار", "B173 — تكلفة الخدمة لكل وحدة", "B174 — الشكاوى والتقييم", "B175 — الصيانة الوقائية", "B176 — فريق التشغيل: مين بيعمل إيه", "B177 — إمتى توسع: الشروط الخمسة", "B178 — اختيار الموقع للمشروع التاني", "B179 — مقارنة مشروعين بأربعة أرقام", "B180 — الشراكة مع مطور لمشروع تاني", "B181 — خطة نمو خمس سنين", "B182 — ميزانية التشغيل السنوية", "B183 — إقرار الأرباح والتوزيعات", "B184 — مراجعة الحسابات والتدقيق", "B185 — النزاع مع المشغل", "B186 — تدقيق أرقام المشغل: خمس علامات", "B187 — البراند مقابل التشغيل الذاتي: التكلفة", "B188 — الأداء المتوقع ببراند وبدونه", "B189 — التحكم: مين بيقرر إيه", "B190 — التشغيل الذاتي: إمتى يبقى أفضل", "B191 — قرار البراند في السوق المصري", "B192 — عمر الأصول وخطة التحديث", "B193 — الطاقة وتكاليف التشغيل", "B194 — الشهادات والمعايير", "B195 — التشغيل وأثره على القيمة", "B196 — خطة عشر سنين للأصل", "B197 — مين بيستأجر الوحدة البراندد", "B198 — التسعير اليومي والقنوات", "B199 — الإشغال في الفترات الضعيفة", "B200 — تجربة المستأجر", "B201 — خطة تأجير سنوية", "B202 — تأمين المبنى والمحتوى", "B203 — المسؤولية تجاه النزلاء", "B204 — انقطاع التشغيل", "B205 — البيانات والخصوصية", "B206 — مراجعة المخاطر السنوية", "B207 — الملكية العائلية", "B208 — الصندوق العائلي", "B209 — تقسيم الحصص بين الورثة", "B210 — الوصية والتخطيط للتوريث", "B211 — الإدارة بعد الجيل الأول", "B212 — عمولة قنوات الحجز", "B213 — الحجز المباشر", "B214 — مزيج القنوات", "B215 — شروط القناة وتسعير التوازن", "B216 — عقود الشركات", "B217 — دراسة الجدوى لمشروع جديد", "B218 — اختيار المشغل", "B219 — الجدول الزمني للمشروع", "B220 — تكلفة المشروع ومصادر التمويل", "B221 — إطلاق المشروع", "B222 — الإيراد غير الغرفي", "B223 — المطعم كخدمة", "B224 — القاعات والمناسبات", "B225 — الخدمات والسبا والمواقف", "B226 — حساب الإيراد الإضافي في التقييم", "B227 — بيع المشروع كامل", "B228 — بيع حصة في المشروع", "B229 — المستثمر المؤسسي والملف", "B230 — توقيت البيع", "B231 — بعد البيع: ماذا بعد", "B232 — اقتصاديات مشروع 30 غرفة", "B233 — التشغيل المختصر: فريق 12 واحد", "B234 — تقييم مشروع صغير: الدخل والرسملة", "B235 — المشغل المحلي مقابل السلسلة", "B236 — الموقع: الساحل مقابل المدينة", "B237 — عقد إدارة قصير: اللي لازم يكون فيه", "B238 — لوحة أرقام المشروع الشهرية", "B239 — مقارنة مشروعين بأربعة أرقام", "B240 — الرسوم والضرايب في مشروع صغير", "B241 — قرار الدخول في مشروع جديد", "B242 — الموردين وتكاليف التشغيل", "B243 — تكلفة الخدمة لكل وحدة", "B244 — تسويق المشروع محلياً", "B245 — التراخيص والرسوم التشغيلية", "B246 — الصيانة الوقائية وميزانيتها", "B247 — مقارنة منطقة بمنطقة", "B248 — إعادة التفاوض مع المشغل", "B249 — خطة تجديد الأثاث", "B250 — بيع الوحدة بعقد إدارة: الورق", "B251 — مراجعة سنوية للأصل", "B252 — ستة أنواع منتج: إنت بتبيع إيه فعلًا؟", "B253 — البراند العالمي: إنت بتدفع على إيه بالظبط", "B254 — البوتيك: اسم صغير بسعر كبير", "B255 — السيرفسد: إنت بتشتري عقد إدارة مش شقة", "B256 — اللوكال: أرخص في الدخول، وأغلى في الخروج؟", "B257 — المطعم: أكل جوّه السعر ولا جنبه", "B258 — البوفيه: الباقة اللي بتبيع بالكم", "B259 — ورقة القرار: ستة أنواع على ورقة واحدة"], "الكلام: دروس قصيرة": ["SP01 — الأربع خطوات وليه الترتيب ده", "SP02 — الافتتاح في جملة واحدة", "SP03 — «ليه»: من مواصفة لسبب", "SP04 — المثال من حياتك", "SP05 — جملة الإغلاق", "SP06 — «غالي» في تلات جمل", "SP07 — الكلام على الكاميرا", "SP08 — ستين ثانية: فكرة واحدة", "SP09 — تسمع قبل ما ترد", "SP10 — التدريب اليومي"]};
-const MORE=[['الخلوة','خلوة النهاردة + قراءة مرقس + مزامير + مسار دراسة','Placeholder: النص الكامل في khalwa-data.js يندمج'],['الوقفة','موضوع/وقت/تسميع/تعليم على اللي اتعمل','Placeholder'],['إزاي تتكلم','10 دروس كلام في قسم كل الدروس','حقيقي: العناوين'],['الأخبار','32 خبر محدث 2026-12-21 + تقارير ربع سنوية','Placeholder: يحتاج تحديث سيرفر'],['كتالوج الوحدات','3072 مشروع من 9 مصادر','Placeholder: البيانات الكاملة بره البروتوتايب'],['التقارير','14 تقرير JLL/KW + نسخ عربي','Placeholder: ملفات PDF في النسخة الاحتياطية'],['المعرفة','6416 سجل مشروع (2551+3865)','Placeholder: بحث المشاريع يندمج'],['البراندات والفنادق','58 سلسلة + 372 براند + 256 فندق + 259 درس','حقيقي: عناوين الدروس'],['الصورة (التقدم)','النهاردة/آخر 14 يوم/استمرارية','Placeholder: يحتاج بيانات شخصية'],['الميزانية','ميزانية الشهر ومصروف اليوم','حقيقي: تسجيل محلي تحت'],['الجيم','سنة كاملة 12 شهر','حقيقي: تعليم محلي تحت'],['الإعدادات','مفاتيح AI + أجهزة مقترنة','Placeholder: ما بيتحطش مفاتيح هنا']];
-$('morelist').innerHTML=MORE.map(m=>`<div class="book"><div><b>${m[0]}</b><div class="dim">${m[1]}</div></div><span class="badge">${m[2]}</span></div>`).join('');
+const MORE=[['الخلوة','دراسة + خلوة + تعافي','Placeholder: النص الكامل في khalwa-data.js يندمج'],['الوقفة','موضوع/وقت/تسميع/تعليم على اللي اتعمل','Placeholder'],['إزاي تتكلم','10 دروس كلام في قسم كل الدروس','حقيقي: العناوين'],['الأخبار','32 خبر محدث 2026-12-21 + تقارير ربع سنوية','Placeholder: يحتاج تحديث سيرفر'],['كتالوج الوحدات','3072 مشروع من 9 مصادر','Placeholder: البيانات الكاملة بره البروتوتايب'],['التقارير','14 تقرير JLL/KW + نسخ عربي','Placeholder: ملفات PDF في النسخة الاحتياطية'],['المعرفة','6416 سجل مشروع (2551+3865)','Placeholder: بحث المشاريع يندمج'],['البراندات والفنادق','58 سلسلة + 372 براند + 256 فندق + 259 درس','حقيقي: عناوين الدروس'],['الصورة (التقدم)','النهاردة/آخر 14 يوم/استمرارية','Placeholder: يحتاج بيانات شخصية'],['الميزانية','ميزانية الشهر ومصروف اليوم','حقيقي: تسجيل محلي تحت'],['الجيم','سنة كاملة 12 شهر','حقيقي: تعليم محلي تحت'],['الإعدادات','مفاتيح AI + أجهزة مقترنة','Placeholder: ما بيتحطش مفاتيح هنا']];
+if($('morelist'))$('morelist').innerHTML=MORE.map(m=>`<div class="book"><div><b>${m[0]}</b><div class="dim">${m[1]}</div></div><span class="badge">${m[2]}</span></div>`).join('');
 const TRACKS={invest:'دروس الاستثمار العقاري',sales:'دروس السيلز',branded:'البراندات والفنادق',talk:'إزاي تتكلم'};
 const ALL=(window.LESSONS||[]);
 Object.keys(TRACKS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=`${TRACKS[k]} (${ALL.filter(l=>l.track===k).length})`;$('ltrack').appendChild(o)});
 function esc(x){return x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function drawLessons(){const t=$('ltrack').value,q=$('lsearch').value.trim();const list=ALL.filter(l=>l.track===t&&(!q||l.title.includes(q)||l.body.includes(q)));
 const tot=ALL.filter(l=>l.track===t),dn=tot.filter(l=>isLessonDone(l.track,l.n)).length;
-$('lcount').textContent=`${list.length} من ${tot.length} درس · خلص ${dn} · النص الكامل موجود`;
-$('llist').innerHTML=list.slice(0,300).map(l=>{const d=isLessonDone(l.track,l.n),a=assignedFor(l.track,l.n);
-return `<div class="task ${d?'done':''}" id="lesson-${l.track}-${l.n}"><input type="checkbox" ${d?'checked':''} onchange="toggleLesson('${l.track}',${l.n})"><label style="flex:1;cursor:pointer" onclick="openLesson('${l.track}',${l.n})">${l.n}. ${esc(l.title)}${a?' <span class="badge">درس النهاردة</span>':''}</label></div>`}).join('')}
+const todayL=todayAssigned().find(x=>x.track===t);
+const _tid={'sales':'lesson-sales','invest':'lesson-invest','branded':'lesson-brands','talk':'lesson-talk'}[t];
+const curN=todayL?todayL.n:(_tid?trackPointer(_tid,today0())%Math.max(1,tot.length)+1:dn+1);
+$('lcount').innerHTML=`<div class="card" style="margin:8px 0"><b style="color:#8EB4F0">مكانك</b>
+ <div class="prog" style="margin:8px 0"><i style="width:${tot.length?Math.round(dn/tot.length*100):0}%"></i></div>
+ <div class="dim">${dn} من ${tot.length} درس خلص</div>
+ ${todayL?`<div class="dim">درس النهاردة: ${esc(lessonTitle(t,todayL.n))}</div>`:''}</div>`;
+let html='',lastGroup=-1;
+list.slice(0,300).forEach(l=>{
+ const g=Math.floor((l.n-1)/10);
+ if(g!==lastGroup&&!q){lastGroup=g;
+   const gl=tot.filter(x=>Math.floor((x.n-1)/10)===g);
+   const gd=gl.filter(x=>isLessonDone(x.track,x.n)).length;
+   html+=`<div class="sec-head"><b>مجموعة ${g+1} · دروس ${gl[0].n}–${gl[gl.length-1].n}</b><span class="badge">${gd}/${gl.length}</span></div>`}
+ const d=isLessonDone(l.track,l.n),a=assignedFor(l.track,l.n);
+ const locked=!d&&!a&&l.n>curN;
+ html+=`<div class="task ${d?'done':''}" id="lesson-${l.track}-${l.n}" ${locked?'style="opacity:.55"':''}>
+  <input type="checkbox" ${d?'checked':''} ${locked?'disabled':''} onchange="toggleLesson('${l.track}',${l.n})">
+  <label style="flex:1;cursor:pointer" onclick="${locked?`showMsg('الدرس ده مقفول لحد ما توصل له في الرود ماب')`:`openLesson('${l.track}',${l.n})`}">${esc(l.title)}${a?' <span class="badge">درس النهاردة</span>':''}</label>
+  <span class="badge">${l.n}</span>${locked?'<span class="dim">مقفول</span>':''}</div>`});
+$('llist').innerHTML=html}
+function closeLesson(){const r=$('lreader');r.style.display='none';$('llist').style.display='';$('lcount').style.display='';$('ltrack').style.display='none';$('lsearch').style.display=''}
 function openLesson(t,n){const l=ALL.find(x=>x.track===t&&x.n===n);if(!l)return;const r=$('lreader');r.style.display='block';r.dataset.track=t;r.dataset.n=n;
+$('llist').style.display='none';$('lcount').style.display='none';$('ltrack').style.display='none';$('lsearch').style.display='none';
 const d=isLessonDone(t,n);
-r.innerHTML=`<div class="task ${d?'done':''}"><input type="checkbox" ${d?'checked':''} onchange="toggleLesson('${t}',${n})"><label style="flex:1"><b>${d?'خلص الدرس ده ✅':'علّم لما تخلص الدرس'}</b>${assignedFor(t,n)?' <span class="badge">درس النهاردة — يسمع في النوت بوك</span>':''}</label></div><h3>${esc(l.title)}</h3>`+esc(l.body);r.scrollIntoView()}
+const paras=String(l.body||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>'<p style="margin:0 0 12px;line-height:1.95">'+esc(x)+'</p>').join('');
+r.innerHTML=`<button class="btn ghost" onclick="closeLesson()">‹ رجوع للدروس</button>
+<div style="margin:8px 0"><span class="badge">درس ${n}</span>${assignedFor(t,n)?' <span class="badge">درس النهاردة</span>':''}</div>
+<h3 style="margin:6px 0 14px;font-size:20px;line-height:1.6">${esc(l.title)}</h3>`+paras+
+`<div class="task ${d?'done':''}" style="border-top:1px solid #1A2634"><input type="checkbox" ${d?'checked':''} onchange="toggleLesson('${t}',${n});openLesson('${t}',${n})"><label style="flex:1"><b>${d?'خلص الدرس ده ✅':'علّم لما تخلص الدرس'}</b></label></div>
+<div class="row" style="display:flex;gap:8px"><button class="btn ghost" onclick="openLesson('${t}',${n-1})">‹ اللي قبله</button><button class="btn ghost" onclick="closeLesson()">كل الدروس</button></div>`;
+window.scrollTo(0,0)}
+
+// ===== Weekly exam + recap from this week's lessons/reading/listening =====
+function weekLessons(){
+ const out=[],since=new Date(today0());since.setDate(since.getDate()-6);
+ Object.keys(lessonDone||{}).forEach(k=>{const d=lessonDone[k];if(d>=iso(since)){const[tr,n]=k.split(':');const l=ALL.find(x=>x.track===tr&&x.n===+n);if(l)out.push(l)}});
+ if(!out.length){['sales','invest','branded','talk'].forEach(tr=>{const a=todayAssigned().find(t=>t.track===tr);if(a){const l=ALL.find(x=>x.track===tr&&x.n===a.n);if(l)out.push(l)}})}
+ return out.slice(0,14)}
+function drawWeekly(){
+ const box=$('weekly-body');if(!box)return;
+ const ls7=weekLessons();
+ const since=new Date(today0());since.setDate(since.getDate()-6);
+ const cnt=id=>(rollover.log[id]||[]).filter(d=>d>=iso(since)).length;
+ const keyIdeas=ls7.map(l=>{const first=String(l.body||'').split('\n').map(x=>x.trim()).filter(Boolean)[0]||'';
+   return `<div class="task"><label style="flex:1"><b>${esc(l.title)}</b> <span class="badge">${esc(l.track)}</span><div class="dim">${esc(first.slice(0,180))}</div></label></div>`}).join('');
+ // exam: true/false + which-track MCQ from week lessons
+ const qs=[];
+ ls7.slice(0,6).forEach((l,i)=>{
+   const isTrue=i%2===0;
+   const wrong=ALL.find(x=>x.track!==l.track&&x.n===l.n);
+   qs.push({type:'tf',q:`درس «${isTrue?l.title:(wrong?wrong.title:l.title)}» من تراك ${l.track}.`,answer:isTrue?1:0,
+     why:`الدرس ده من تراك ${l.track} ورقمه ${l.n}.`});
+   const opts=[l.track,...['sales','invest','branded','talk'].filter(x=>x!==l.track).slice(0,2)];
+   qs.push({type:'mcq',q:`درس «${l.title}» تابع لأي تراك؟`,options:opts,answer:0,why:`تابع لتراك ${l.track}.`});
+ });
+ box.innerHTML=`<p class="dim">آخر 7 أيام: دروس خلصت ${ls7.length} · قراءة سيلز ${cnt('read-sales')} يوم · قراءة استثمار ${cnt('read-invest')} يوم · سماع ${cnt('listen')} يوم · خلوة ${cnt('khalwa')} يوم.</p>
+ <h3 style="color:#8EB4F0">أهم أفكار ونقط الأسبوع</h3>${keyIdeas||'<p class="dim">لسه مفيش دروس خلصت الأسبوع ده.</p>'}
+ <h3 style="color:#8EB4F0">امتحان الأسبوع — صح/غلط واختيار من متعدد</h3>
+ <p class="dim">الإجابة الصح بتظهر على طول بعد ما تختار.</p>`+
+ qs.map((q,i)=>`<div class="card" style="margin:8px 0"><p><b>${i+1}.</b> ${esc(q.q)}</p>`+
+   (q.type==='tf'
+     ? `<button class="btn ghost" onclick="weeklyAnswer(this,${q.answer},1,'${esc(q.why)}')">صح</button><button class="btn ghost" onclick="weeklyAnswer(this,${q.answer},0,'${esc(q.why)}')">غلط</button>`
+     : q.options.map((o,oi)=>`<button class="btn ghost" onclick="weeklyAnswer(this,${q.answer},${oi},'${esc(q.why)}')">${esc(o)}</button>`).join(''))
+   +`<p class="dim" data-wfb></p></div>`).join('')+
+ `<button class="btn" onclick="setTaskDone('review-week',true);showMsg('اتعلمت مراجعة الأسبوع خلصت ✅')">خلصت امتحان وملخص الأسبوع</button>`;
+}
+window.weeklyAnswer=function(btn,answer,picked,why){
+ const wrap=btn.parentNode;if(wrap.dataset.done)return;wrap.dataset.done='1';
+ wrap.querySelectorAll('button').forEach(b=>b.disabled=true);
+ const ok=answer===picked;btn.style.outline='2px solid '+(ok?'#8EB4F0':'#E8A0A0');
+ const fb=wrap.querySelector('[data-wfb]');if(fb)fb.textContent=(ok?'صح ✅ ':'غلط ❌ ')+why;
+};
+var _showWeekly=showSection;
+
+// ===== Daily scenario call bot + admin/commercial =====
+const SCENARIOS=[
+ {topic:'السعر غالي',kind:'سيلز',open:'الوحدة عجباني بس سعرها غالي قوي مقارنة باللي حوالين المشروع.',follow:['طيب إيه اللي يخليها تستاهل الفرق ده؟','لو السعر نزل شوية هفكر جديًا.'],model:'أفهمك، خلينا نقارن سعر المتر بنفس المرحلة والتشطيب وموعد التسليم، وبعدين نحسب القسط والعائد. إيه الرقم اللي لو وصلناله تبقى مرتاح؟',tech:['سؤال مفتوح','مقارنة بالأرقام','عزل الاعتراض']},
+ {topic:'الأوفر عالي في الريسيل',kind:'استثمار',open:'الأوفر المطلوب عالي، أنا كده بدفع زيادة عن سعر الشركة.',follow:['طب ما أشتري من الشركة على طول؟','الأوفر ده هيتعوض إزاي؟'],model:'صح إنك تقارن، بس شوف سعر الشركة الحالي وموعد التسليم والمدفوع. الأوفر بيتحسب على إجمالي أقل من سعر النهاردة ولا لأ؟ خلينا نحسبها رقم برقم.',tech:['حساب بالأرقام','مقارنة بدائل','سؤال مفتوح']},
+ {topic:'الصيانة كتير',kind:'سيلز',open:'وديعة الصيانة 10% كتير قوي، دي فلوس مرمية.',follow:['الصيانة دي بتروح فين أصلًا؟','في مشاريع صيانتها أقل.'],model:'حقك تسأل. الصيانة بتحافظ على قيمة الوحدة والخدمات، وخلينا نشوف بتتدفع إمتى وعلى كام دفعة، ونقارن إجمالي التكلفة مش بند واحد.',tech:['تعاطف وإصغاء','تفكيك التكلفة','مقارنة بدائل']},
+ {topic:'التسليم هيتأخر',kind:'سيلز',open:'أنا خايف التسليم يتأخر سنين زي مشاريع تانية.',follow:['إيه الضمان؟','طب لو اتأخر هعمل إيه؟'],model:'قلق مشروع. خلينا نبص على نسبة الإنشاءات الفعلية وسجل المطور وغرامة التأخير في العقد، وبعدين نقرر على بينة.',tech:['تعاطف وإصغاء','أدلة ووقائع','خطوة جاية واضحة']},
+ {topic:'السيولة وإعادة البيع',kind:'استثمار',open:'لو احتجت أبيع بسرعة هعرف أطلع بفلوسي؟',follow:['الريسيل في المنطقة دي شغال؟','هخسر الأوفر؟'],model:'سؤال مهم. السيولة بتتوقف على سعر الدخول والمرحلة والطلب. خلينا نشوف أسعار ريسيل فعلية لنفس النوع ومدة العرض.',tech:['أدلة ووقائع','حساب بالأرقام','سؤال مفتوح']},
+ {topic:'العائد الإيجاري مش مضمون',kind:'استثمار',open:'بتقولوا عائد 7%، مين يضمن الإيجار ده؟',follow:['طب لو ما اتأجرتش؟','المصاريف والصيانة هتاكل العائد.'],model:'مفيش ضمان، وده لازم يبقى واضح. نحسب العائد الصافي بعد الصيانة والشواغر بسيناريو متحفظ، ولو الرقم ما عجبكش ما نشتريش.',tech:['صدق وشفافية','حساب صافي','سيناريو متحفظ']},
+ {topic:'المقدم والقسط تقال',kind:'سيلز',open:'المقدم كبير والقسط كل 3 شهور تقيل عليا.',follow:['في خطة أطول؟','ممكن نقلل المقدم؟'],model:'خلينا نشوف قدرتك الشهرية الحقيقية الأول، وبعدين نختار وحدة وخطة تناسبها من غير ما تضغطك. إيه القسط المريح ليك؟',tech:['سؤال مفتوح','تأهيل مالي','بدائل']},
+ {topic:'الموقع بعيد',kind:'سيلز',open:'المشروع بعيد عن شغلي وحياتي اليومية.',follow:['الطريق هياخد وقت قد إيه؟','الخدمات هتكمل إمتى؟'],model:'المسافة لوحدها مش الحكم، الوقت الفعلي والخدمات اللي هتستخدمها أهم. هتسكن ولا استثمار؟ وعلى أساسها نقرر.',tech:['سؤال مفتوح','تأهيل احتياج','أدلة ووقائع']},
+ {topic:'التشطيب مش متشطب',kind:'سيلز',open:'الوحدة مش متشطبة، هصرف عليها كتير بعد الاستلام.',follow:['التشطيب هيكلف كام؟','في وحدات متشطبة بنفس السعر؟'],model:'نحسب تكلفة التشطيب بالمتر ونضيفها للإجمالي ونقارن بالمتشطب الجاهز، وساعتها الصورة تبقى كاملة.',tech:['حساب بالأرقام','مقارنة بدائل','تفكيك التكلفة']},
+ {topic:'هفكر وأرد عليك',kind:'سيلز',open:'تمام، هفكر وأرد عليك.',follow:['لسه بفكر والله.','ابعتلي التفاصيل واتساب.'],model:'براحتك، بس عشان أساعدك: إيه أكتر حاجة موقفاك — السعر ولا التوقيت ولا الوحدة نفسها؟ ونحدد معاد مكالمة قصيرة بكرة؟',tech:['عزل الاعتراض','خطوة جاية بموعد','سؤال مفتوح']},
+ {topic:'مراتي/شريكي لازم يوافق',kind:'سيلز',open:'لازم أخد رأي مراتي الأول قبل أي قرار.',follow:['هي قلقانة من القسط.','ممكن نبعت لها التفاصيل؟'],model:'طبعًا، القرار ده لازم يبقى مشترك. إيه أكتر حاجة هتقلقها؟ أجهز ملخص صفحة واحدة بالأرقام ونعمل مكالمة ثلاثية قصيرة.',tech:['تعاطف وإصغاء','إشراك صانع القرار','خطوة جاية بموعد']},
+ {topic:'مشروع تاني أرخص',kind:'استثمار',open:'في مشروع تاني أرخص بالمتر من ده بكتير.',follow:['ليه أدفع أكتر هنا؟','الأرخص مش دايمًا أوحش.'],model:'ممكن يكون اختيار أحسن فعلًا. نقارن المطور والتسليم والصيانة وسعر الريسيل، مش سعر المتر بس، ونشوف أنهي قيمة مقابل سعر.',tech:['مقارنة بدائل','أدلة ووقائع','صدق وشفافية']},
+ {topic:'محل تجاري ولا مكتب إداري',kind:'إداري وتجاري',open:'معايا مبلغ، أحطه في محل تجاري ولا مكتب إداري؟',follow:['أنهي عائده أعلى؟','أنهي أسهل في التأجير؟'],model:'المحل بيتباع على الحركة والنشاط، والمكتب على الإيجار بالمتر والمستأجر. هدفك عائد شهري ولا زيادة سعر؟ نحسب الاتنين صافي.',tech:['سؤال مفتوح','حساب صافي','مقارنة بدائل']},
+ {topic:'العمولة كتير',kind:'سيلز',open:'العمولة بتاعتك كتير، ممكن تقللها؟',follow:['في بروكر تاني هياخد أقل.','اشتغل معايا من غير عمولة؟'],model:'أفهمك. عمولتي مقابل التفاوض والمتابعة وحماية فلوسك في الورق. خلينا نركز الأول على سعر نهائي يكسبك أكتر من فرق العمولة.',tech:['قيمة مقابل سعر','عزل الاعتراض','تفاوض']},
+];
+let scenarioState=null;
+function todayScenario(){return SCENARIOS[trackPointer('scenario',today0())%SCENARIOS.length]}
+function drawScenario(){
+ const box=$('scenario-body');if(!box)return;
+ const sc=todayScenario();
+ if(!scenarioState||scenarioState.topic!==sc.topic)scenarioState={topic:sc.topic,round:0,answers:[],done:false};
+ const st=scenarioState;
+ box.innerHTML=`<p class="dim">سيناريو النهاردة · ${esc(sc.kind)} · موضوع بيتغير كل يوم وبيترحل لو ما خلصش.</p>
+ <div class="card" style="margin:8px 0"><b>العميل بيقول:</b><p style="line-height:1.9">«${esc(sc.open)}»</p></div>
+ <div id="sc-chat">${st.answers.map((a,i)=>`<div class="card" style="margin:8px 0"><b>ردك ${i+1}:</b><p>${esc(a)}</p>${sc.follow[i]?`<p><b>العميل:</b> «${esc(sc.follow[i])}»</p>`:''}</div>`).join('')}</div>
+ ${st.done?scenarioReport(sc,st):`<label class="dim">ردك على العميل (الجولة ${st.round+1} من 3)</label>
+ <textarea id="sc-answer" rows="3" placeholder="اكتب هتقول إيه بالظبط…"></textarea>
+ <button class="btn" onclick="scenarioSend()">ابعت الرد</button>
+ <button class="btn ghost" onclick="scenarioVoice()">🎙 رد بصوتك</button>
+ <p class="dim" id="sc-voice-note"></p>`}`;
+}
+window.scenarioSend=function(){
+ const sc=todayScenario(),st=scenarioState;
+ const v=($('sc-answer')||{}).value||'';if(!v.trim()){showMsg('اكتب ردك الأول');return}
+ st.answers.push(v.trim());st.round++;
+ if(st.round>=3){st.done=true;setTaskDone('scenario',true)}
+ drawScenario();
+};
+window.__scenarioVoiceResult=function(t){const ta=$('sc-answer'),note=$('sc-voice-note');if(ta&&t)ta.value=(ta.value?ta.value+' ':'')+t;if(note)note.textContent=t?'اتكتب ردك، راجعه ودوس ابعت الرد.':'ما قدرش يسمع، اكتب ردك.'};
+window.scenarioVoice=function(){
+ const note=$('sc-voice-note');
+ if(window.MeyerSpeech&&MeyerSpeech.start){if(note)note.textContent='بيسمعك… اتكلم';try{MeyerSpeech.start()}catch(e){if(note)note.textContent='ما قدرش يسمع، اكتب ردك.'}return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){if(note)note.textContent='التعرف على الصوت مش متاح في المتصفح ده — اكتب ردك، أو سجل فويس واكتب أهم جملة قلتها.';return}
+ const rec=new SR();rec.lang='ar-EG';rec.interimResults=false;
+ if(note)note.textContent='بيسمعك… اتكلم';
+ rec.onresult=e=>{const t=e.results[0][0].transcript;const ta=$('sc-answer');if(ta)ta.value=(ta.value?ta.value+' ':'')+t;if(note)note.textContent='اتكتب ردك، راجعه ودوس ابعت الرد.'};
+ rec.onerror=()=>{if(note)note.textContent='ما قدرش يسمع، اكتب ردك.'};
+ try{rec.start()}catch(e){if(note)note.textContent='ما قدرش يسمع، اكتب ردك.'}
+};
+function scenarioReport(sc,st){
+ const all=st.answers.join(' ');
+ const checks=[
+  ['سؤال مفتوح',/[؟?]/.test(all)&&/(إيه|ايه|إزاي|ازاي|ليه|إمتى|امتى|كام)/.test(all)],
+  ['تعاطف وإصغاء',/(أفهم|افهم|حقك|قلق|طبيعي|براحتك|طبعا|طبعًا)/.test(all)],
+  ['أرقام وحساب',/(\d|متر|قسط|عائد|صافي|إجمالي|اجمالي|نحسب|حساب)/.test(all)],
+  ['عزل الاعتراض',/(أكتر حاجة|اكتر حاجة|موقفاك|السبب|السعر ولا|التوقيت)/.test(all)],
+  ['خطوة جاية بموعد',/(بكرة|موعد|معاد|مكالمة|نقابل|أبعت|ابعت|الساعة)/.test(all)],
+  ['مقارنة بدائل',/(نقارن|مقارنة|بديل|البديل|مقابل)/.test(all)],
+ ];
+ const used=checks.filter(c=>c[1]).map(c=>c[0]);
+ const missed=checks.filter(c=>!c[1]).map(c=>c[0]);
+ const unusedTech=sc.tech.filter(t=>!used.some(u=>t.includes(u.split(' ')[0])));
+ return `<div class="card" style="margin:8px 0"><h3 style="color:#8EB4F0">تقرير المكالمة</h3>
+ <p><b>النتيجة:</b> استخدمت ${used.length} من ${checks.length} تقنيات.</p>
+ <p><b>اللي عملته صح:</b> ${used.length?esc(used.join(' · ')):'لسه مفيش تقنية واضحة في ردودك.'}</p>
+ <p><b>أخطاء/ناقص:</b> ${missed.length?esc(missed.join(' · ')):'مفيش ناقص واضح، كمل كده.'}</p>
+ <p><b>تقنيات من الدرس ما استخدمتهاش:</b> ${unusedTech.length?esc(unusedTech.join(' · ')):'استخدمت تقنيات السيناريو الأساسية.'}</p>
+ <p><b>كان المفروض تقول حاجة زي:</b></p><p style="line-height:1.9">«${esc(sc.model)}»</p>
+ <button class="btn ghost" onclick="scenarioState=null;drawScenario()">العب السيناريو تاني</button></div>`;
+}
+// admin/commercial: lessons present in invest track + dedicated quiz/exam
+function adminLessons(){return ALL.filter(l=>/إداري|تجاري|محل|مكتب|مول|مستأجر/.test(l.title))}
+
+const ADMIN_CURRICULUM=[
+ ['١) المشغّلين الأقوياء في مصر — محلي وعالمي','عالميًا: سلاسل الفنادق والمشغّلين اللي في قسم البراندات (58 سلسلة، 22 في مصر) — ماريوت وهيلتون وIHG وأكور وفورسيزونز وغيرهم، وكل سلسلة تحتها علاماتها وفنادقها في مصر. محليًا: المجموعات المصرية الـ15 (ضيافة وويلنس ولايف ستايل ومطاعم) زي مجموعة باكي وغيرها — افتح كل مجموعة تشوف برانداتها وفروعها ووضعها في العقار، والمصادر مكتوبة في صفحة كل مدخل. في التجاري والمولات المشغّل القوي هو اللي بيجيب أنكورز وبراندات F&B عالمية ومحلية (قسم المطاعم والكافيهات) ويدير التأجير والحركة، مش اللي بيبني ويمشي. القاعدة: اسأل دايمًا مين المشغّل، ومين الأنكور، ومين مدير التأجير — دي اللي بتفرق مشروع شغال من مشروع فاضي.'],
+ ['٢) إيه اللي نجّح مشاريع جوه مصر وبره','جوه مصر: موقع على محور حركة حقيقي، أنكور أو مشغّل معروف من أول يوم، مزيج مستأجرين متوازن (F&B + تجزئة + خدمات + ترفيه)، إدارة تأجير نشطة بتغيّر المزيج، وباركينج ووصول سهل. بره مصر نفس المعادلة: المولات والمباني الإدارية الناجحة عالميًا قامت على أنكورز أقوياء وتجربة وخدمات، مش على مساحة بس. الفاشل المشترك: بناء كبير من غير مشغّل، بيع محلات لأفراد متفرقين من غير إدارة موحدة، وموقع حلو على الورق بس مفيش حركة فعلية.'],
+ ['٣) الفرق بين الإداري والتجاري','الإداري: مكتب لشركة، المستأجر بيدور على عنوان وموقع وخدمات مبنى (أسانسير، باركينج، أمن، تكييف مركزي) وعقد أطول واستقرار. التجاري: محل لنشاط بيبيع، المستأجر بيدور على حركة ناس وواجهة وفتحة محل وموقع جوه المول أو الشارع، والإيجار مرتبط بالمبيعات. الإداري أهدى وأثبت، التجاري أعلى عائد محتمل وأعلى مخاطرة لو الحركة وقعت. المول حالة خاصة: القيمة في الإدارة والمزيج كله، مش في محل لوحده.'],
+ ['٤) سعر المتر والموقع والارتفاعات','سعر متر الإداري بيتحرك بالموقع والمبنى: محور رئيسي وقرب من شركات وبنوك، درجة المبنى وخدماته، والدور (الأدوار العليا بإطلالة أغلى في الإداري عادة، والأرضي والميزانين أغلى في التجاري عشان الحركة والواجهة). في التجاري الفتحة والواجهة والموقع جوه المول (قرب الأنكور والمدخل والفود كورت) أهم من المساحة. مفيش رقم ثابت يتقال لعميل من غير مقارنة فعلية: قارن بسعر متر وإيجار متر وحدات شبهها في نفس المنطقة والمبنى، واستخدم المقيّم في الحاسبات.'],
+ ['٥) تعرف إزاي الإداري/التجاري/المول مربح','احسب: الإيجار السنوي الصافي بعد الشغور والمصاريف (NOI) ÷ السعر = Cap Rate، وقارنه بعائد بدائل السوق وقتها. اسأل: المستأجر مين وعقده قد إيه؟ الإيجار ثابت ولا نسبة مبيعات؟ مصاريف التشغيل والصيانة على مين؟ نسبة الإشغال في المبنى/المول؟ المشغّل ومدير التأجير مين؟ لو الإيجار مش مثبت بعقد أو تاريخ تحصيل، اعتبره وعد مش عائد. المول المربح: إشغال عالي، أنكورز شغالة، حركة باينة في أوقات مختلفة، وإدارة بتجدد المزيج. استخدم حاسبات العائد والمقيّم بالأرقام اللي معاك، ومتخترعش إيجار.'],
+ ['٦) سيناريو وامتحان','امتحان سريع تحت، وسيناريو مكالمة يومي فيه مواقف إداري وتجاري (عميل بيسأل عن عائد محل، أو مكتب فاضي، أو مول جديد). راجع دروس الإداري والتجاري في تراك الاستثمار تحت.']];
+
+function drawAdmin(){
+ const box=$('admin-body');if(!box)return;
+ const lsx=adminLessons();
+ box.innerHTML='<h3 style="color:#8EB4F0">منهج الإداري والتجاري في مصر</h3>'+ADMIN_CURRICULUM.map(m=>'<div class="card" style="margin:8px 0"><b>'+m[0]+'</b><p>'+m[1]+'</p></div>').join('')+`<p class="dim">دروس الإداري والتجاري موجودة جوه تراك الاستثمار: ${lsx.length} درس. دوس على الدرس يفتحه، وتحت أسئلة وامتحان سريع. الأرقام من المقيّم والحاسبات والمقارنات الفعلية، مفيش أرقام مخترعة.</p>`+
+ lsx.map(l=>`<div class="task"><input type="checkbox" ${isLessonDone(l.track,l.n)?'checked':''} onchange="toggleLesson('${l.track}',${l.n});drawAdmin()"><label style="flex:1;cursor:pointer" onclick="inSales=true;curPage='sales';curSalesTab='lessons';openSub('track:invest');openLesson('${l.track}',${l.n})"><b>${l.n}. ${esc(l.title)}</b></label></div>`).join('')+
+ `<h3 style="color:#8EB4F0">أسئلة إداري وتجاري — صح/غلط واختيار</h3>`+
+ lsx.slice(0,6).map((l,i)=>{
+   const isTrue=i%2===0;
+   const wrong=ALL.find(x=>x.track!==l.track&&x.n===l.n);
+   return `<div class="card" style="margin:8px 0"><p><b>${i+1}.</b> درس «${esc(isTrue?l.title:(wrong?wrong.title:l.title))}» من دروس الإداري والتجاري في تراك الاستثمار.</p>
+   <button class="btn ghost" onclick="weeklyAnswer(this,${isTrue?1:0},1,'الدرس الصح من القائمة فوق: ${esc(l.title)}')">صح</button>
+   <button class="btn ghost" onclick="weeklyAnswer(this,${isTrue?1:0},0,'الدرس الصح من القائمة فوق: ${esc(l.title)}')">غلط</button>
+   <p class="dim" data-wfb></p></div>`}).join('');
+}
 drawLessons();
 function calcAll(){const P=+$('c_price').value,R=+$('c_rent').value*12,E=+$('c_exp').value,A=+$('c_area').value,C=+$('c_cash').value;
 const noi=R-E,fmt=n=>Math.round(n).toLocaleString('en-US');
 $('c_out').innerHTML=[['سعر المتر',fmt(P/A)+' جنيه'],['العائد الإجمالي',(R/P*100).toFixed(2)+'%'],['صافي الدخل NOI',fmt(noi)+' جنيه/سنة'],['Cap Rate',(noi/P*100).toFixed(2)+'%'],['العائد على الكاش',(noi/C*100).toFixed(2)+'%'],['فترة الاسترداد',(P/noi).toFixed(1)+' سنة']].map(r=>`<div class="book"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}
 let budget=JSON.parse(localStorage.getItem('mu_budget')||'[]');
-function saveBudget(){const v=+$('b_today').value;if(!v)return;budget.push({d:new Date().toISOString().slice(0,10),v});localStorage.setItem('mu_budget',JSON.stringify(budget));drawBudget()}
-function drawBudget(){$('b_out').textContent=budget.length?`سجلت ${budget.length} مصروف، آخرهم ${budget[budget.length-1].v} جنيه`:'لسه ما سجلتش مصاريف.'}drawBudget();
+function saveBudget(){const v=+$('b_today').value;if(!v)return;budget.push({d:iso(today0()),v});localStorage.setItem('mu_budget',JSON.stringify(budget));drawBudget()}
+function drawBudget(){if(!$('b_out'))return;$('b_out').textContent=budget.length?`سجلت ${budget.length} مصروف، آخرهم ${budget[budget.length-1].v} جنيه`:'لسه ما سجلتش مصاريف.'}drawBudget();
 let gym=JSON.parse(localStorage.getItem('mu_gym')||'[]');
-function gymToday(){const d=new Date().toISOString().slice(0,10);if(!gym.includes(d))gym.push(d);localStorage.setItem('mu_gym',JSON.stringify(gym));drawGym()}
-function drawGym(){$('g_out').textContent=`أيام تمرين متعلمة: ${gym.length}`}drawGym();
+function gymToday(){const d=iso(today0());if(!gym.includes(d))gym.push(d);localStorage.setItem('mu_gym',JSON.stringify(gym));drawGym()}
+function drawGym(){if(!$('g_out'))return;$('g_out').textContent=`أيام تمرين متعلمة: ${gym.length}`}drawGym();
 
 /* ===== Tamleek Data (Drive import) + WhatsApp Sender ===== */
 function esc(x){return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -828,7 +1361,7 @@ function onDriveSync(json,st){showDrive(st);
 function onImportDone(json){onDriveSync(json,null)}
 function saveTier(){localStorage.setItem('mu_stier',$('stier').value);showTierSel()}
 function showTierSel(){if($('stiersel'))$('stiersel').textContent=$('stier').value?('التير المختار: '+$('stier').value):''}
-function fillTiers(){let t=[];try{if(window.MeyerSender)t=JSON.parse(MeyerSender.tiers())||[]}catch(e){}
+let _allTiers=[];function fillTiers(){let t=[];try{if(window.MeyerSender)t=JSON.parse(MeyerSender.tiers())||[]}catch(e){} if(t.length)_allTiers=t;
  const prevD=$('dtier').value,prevS=$('stier').value||localStorage.getItem('mu_stier')||'';
  const opts='<option value="">كل التيرز</option>'+t.map(x=>`<option value="${esc(x.tier)}">${esc(x.tier)} (${x.count})</option>`).join('');
  $('dtier').innerHTML=opts;if([...$('dtier').options].some(o=>o.value===prevD))$('dtier').value=prevD;
@@ -837,12 +1370,49 @@ function fillTiers(){let t=[];try{if(window.MeyerSender)t=JSON.parse(MeyerSender
  else{$('stier').disabled=false;$('stier').innerHTML=t.map(x=>`<option value="${esc(x.tier)}">${esc(x.tier)} (${x.count})</option>`).join('');
   if([...$('stier').options].some(o=>o.value===prevS))$('stier').value=prevS;
   localStorage.setItem('mu_stier',$('stier').value);showTierSel();
-  if($('stierempty'))$('stierempty').style.display='none';}}
+  if($('stierempty'))$('stierempty').style.display='none';
+  if($('stiersearch')&&$('stiersearch').value)filterTierOptions('stier',$('stiersearch').value);
+  if($('dtiersearch')&&$('dtiersearch').value)filterTierOptions('dtier',$('dtiersearch').value);}}
+
+function normAr(x){return String(x||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim()}
+function filterTierOptions(selId,q){const sel=$(selId);if(!sel||!_allTiers.length)return;
+ const cur=sel.value,nq=normAr(q);
+ const list=nq?_allTiers.filter(x=>normAr(x.tier).includes(nq)):_allTiers;
+ const head=selId==='dtier'?'<option value="">كل التيرز</option>':'';
+ sel.innerHTML=head+list.map(x=>`<option value="${esc(x.tier)}">${esc(x.tier)} (${x.count})</option>`).join('')
+  +(cur&&cur.startsWith('بحث:')?`<option value="${esc(cur)}">${esc(cur)} (في كل التييرز)</option>`:'')
+  +(!list.length&&nq?'<option value="">مفيش تير بالاسم ده — شوف نتيجة البحث تحت</option>':'');
+ if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+ else if(list.length&&selId==='stier'){sel.value=list[0].tier;saveTier()}
+ if(selId==='dtier')loadLeads();}
+let _compoundTimer=null;
+function compoundHint(q){clearTimeout(_compoundTimer);const box=$('compoundbox');if(!box)return;
+ q=(q||'').trim();if(q.length<2){box.style.display='none';return}
+ _compoundTimer=setTimeout(()=>{let n=0;try{n=JSON.parse(MeyerSender.compoundSearch(q)).count||0}catch(e){}
+  if(!n){box.style.display='none';return}
+  box.style.display='block';
+  box.innerHTML=`<b>داتا «${esc(q)}» في كل التييرز: ${n} رقم مختلف</b><p class="dim">بيجمع اللي اسم الكمباوند/المشروع/المنطقة فيه «${esc(q)}» من كل التييرز، من غير تكرار رقم، واللي اتبعت قبل كده بيتمنع.</p><button class="btn" onclick="pickCompound('${esc(q).replace(/'/g,"\\'")}')">ابعت لداتا «${esc(q)}»</button>`;},350)}
+function pickCompound(q){const sel=$('stier'),v='بحث: '+q;
+ if(![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=v+' (في كل التييرز)';sel.appendChild(o)}
+ sel.value=v;saveTier();showMsg('اختارت داتا «'+q+'» في كل التييرز — جهّز الطابور أو دوس ابدأ')}
 function loadLeads(){if(!window.MeyerSender)return;
  const leads=JSON.parse(MeyerSender.query($('dtier').value,$('dsearch').value,50,0));
  $('dcount').textContent=leads.length+' نتيجة (أول 50)';
  $('dlist').innerHTML=leads.map(l=>`<div class="book"><b>${esc(l.name)||'—'}<br><span class="dim">${esc(l.number)} · ${esc(l.tier)} · ${esc(l.area)} · ${esc(l.project)}</span></b>
  <button class="btn ghost" onclick="manualSend('${esc(l.number)}')">واتساب</button></div>`).join('')||'<p class="dim">الداتا بتجهز، استنى ثواني.</p>';}
+function setVd(){if(window.MeyerSender&&MeyerSender.setVdMode)showSender(JSON.parse(MeyerSender.setVdMode($('svd').value==='1')))}
+function setKeepAwake(){if(window.MeyerSender&&MeyerSender.setKeepAwake)showSender(JSON.parse(MeyerSender.setKeepAwake($('skeep').checked)))}
+function openShizukuApp(){try{showMsg(MeyerSender.openShizuku())}catch(e){showMsg('ما قدرناش نفتح Shizuku: '+e)}}
+function vdSetup(){const b=$('btnvd'),v=$('vdstat');
+ if(!window.MeyerSender||!MeyerSender.vdSetup){showMsg('فعّل الإرسال في الخلفية بيشتغل من جوه تطبيق Meyer Life بس');if(v)v.textContent='مش جوه التطبيق — افتح Meyer Life ودوس تاني';return}
+ if(b){b.disabled=true;b.textContent='بيفحص Shizuku…'}
+ if(v)v.textContent='بيفحص Shizuku…';
+ showMsg('بيفحص Shizuku…');
+ try{const st=JSON.parse(MeyerSender.vdSetup());showSender(st);
+  showMsg(st.vdActive?'الإرسال في الخلفية جاهز ✓':(st.vdStatus||'بيجهّز Shizuku…'));
+ }catch(e){if(v)v.textContent='غلطة: '+e;showMsg('حصلت غلطة: '+e);if(b){b.disabled=false;b.textContent='فعّل الإرسال في الخلفية (Shizuku)'}}
+ [600,1500,3000,6000,10000].forEach((ms,i)=>setTimeout(()=>{try{refreshSender()}catch(e){}
+   if(i===4&&b){b.disabled=false;b.textContent='فعّل الإرسال في الخلفية (Shizuku)'}},ms))}
 function setWa(){localStorage.setItem('mu_wa',$('swa').value);
  if(window.MeyerSender&&MeyerSender.setWa)showSender(JSON.parse(MeyerSender.setWa($('swa').value)))}
 function manualSend(num){setWa();if(window.MeyerSender)MeyerSender.manual(num,$('smsg').value||'')}
@@ -851,7 +1421,7 @@ function doQueueTier(){if(!window.MeyerSender||!$('stier').value)return;
  const st=JSON.parse(MeyerSender.queueTier(tier,+$('slimit').value||50));showSender(st);
  showMsg(st.queue?('الطابور جاهز من '+tier+': '+st.queue+' رقم لسه ما اتبعتش'):'مفيش أرقام جديدة في '+tier+'، كله اتبعت قبل كده')}
 function queueTier(){if(!window.MeyerSender)return;
- let linked=false;try{linked=JSON.parse(MeyerSender.driveState()).linked}catch(e){}
+ let linked=false;try{linked=_allTiers.length>0||JSON.parse(MeyerSender.driveState()).linked}catch(e){}
  if(!linked){showMsg('الداتا لسه بتجهز، استنى ثواني ودوس تاني');return}
  window._queueAfterSync=true;$('sreport').textContent='بيجهّز الطابور…';MeyerSender.refreshDrive()}
 function startSender(){if(!window.MeyerSender){showMsg('الإرسال بيشتغل من جوه تطبيق Meyer Life');return}
@@ -866,7 +1436,7 @@ function startSender(){if(!window.MeyerSender){showMsg('الإرسال بيشت�
   if(!st.queue){showMsg('مفيش أرقام جديدة في '+$('stier').value+'، كله اتبعت قبل كده');return}
   if(st.queueTier&&st.queueTier!==$('stier').value){showMsg('غلطة: تير الطابور '+st.queueTier+' مش '+$('stier').value+' — ما بدأش');return}
   if(st.current&&st.current.tier&&st.current.tier!==$('stier').value){showMsg('غلطة: أول ليد من '+st.current.tier+' مش '+$('stier').value+' — ما بدأش');return}}
- const r=MeyerSender.start($('smsg').value,+$('scap').value||50,+$('sdelay').value||20);
+ const r=MeyerSender.start($('smsg').value,+$('scap').value||50,+$('sdelay').value||8);
  showMsg(r||'بدأ الإرسال');refreshSender();setTimeout(refreshSender,600)}
 function senderSkip(){if(window.MeyerSender)MeyerSender.skip();refreshSender()}
 function senderPrev(){if(window.MeyerSender)MeyerSender.prev();refreshSender()}
@@ -874,7 +1444,7 @@ function senderNext(){if(window.MeyerSender)MeyerSender.nextLead();refreshSender
 function leadLine(l){return l?`<b>${esc(l.name)||'—'}</b> · ${esc(l.number)}<br><span class="dim">${esc(l.tier)}${l.area?' · '+esc(l.area):''}${l.project?' · '+esc(l.project):''}</span>`:'—'}
 function loadReport(){if(!window.MeyerSender||!MeyerSender.report)return;
  let rows=[];try{rows=JSON.parse(MeyerSender.report('',$('rsearch').value||''))||[]}catch(e){}
- $('rcount').textContent='تقرير النهاردة: '+rows.length+' سجل';
+ $('rcount').textContent='تقرير النهاردة: '+rows.length+' سجل';if($('rcountsum'))$('rcountsum').textContent=rows.length+' سجل';
  $('rlist').innerHTML=rows.map(r=>`<div class="book"><b>${esc(r.name)||'—'}<br><span class="dim">${esc(r.number)} · ${esc(r.tier)} · ${esc(r.area)} ${esc(r.project)}<br>${esc(r.time)} · ${esc(r.status)}${r.note?' · '+esc(r.note):''} · ${esc(r.source)} · ${esc(r.wa)}</span></b>
  <button class="btn" style="border-radius:50%;width:48px;height:48px;padding:0" title="افتح واتساب" onclick="manualSend('${esc(r.number)}')">✆</button></div>`).join('')
  ||'<p class="dim">لسه مفيش حاجة في تقرير النهاردة.</p>'}
@@ -893,8 +1463,15 @@ function showSender(st){$('sstat').textContent=st.running?'▶ بيبعت دلو
  if($('btnoverlay'))$('btnoverlay').style.display=st.overlay?'none':'';
  if($('permstat'))$('permstat').textContent=(st.accessibility?'Accessibility شغالة ✓':'Accessibility مش مفعلة')+' · '+(st.overlay?'الفقاعة مفعلة ✓':'الفقاعة مش مفعلة');
  if(st.wa&&$('swa'))$('swa').value=st.wa;
+ if($('svd')&&st.vdMode!==undefined)$('svd').value=st.vdMode?'1':'0';
+ if($('vdstat'))$('vdstat').textContent=st.vdActive?('الإرسال في الخلفية شغال ✓ شاشة افتراضية '+st.vdDisplay+' — شاشتك حرة'+(st.vdAlwaysUnlocked?'، واقفل الموبايل عادي والإرسال يكمل':'')):('Shizuku: '+(st.shizukuRunning?'شغال':'مش شغال')+' · الصلاحية: '+(st.shizukuPerm?'ممنوحة ✓':'لسه')+(st.vdStatus?((!st.shizukuRunning&&st.vdStatus.indexOf('Shizuku مش شغال')===0)?st.vdStatus.slice('Shizuku مش شغال'.length):' · '+st.vdStatus):''));
+ if($('btnvd'))$('btnvd').style.display=st.vdActive?'none':'';
+ if($('btnshizuku'))$('btnshizuku').style.display=st.shizukuRunning?'none':'';
+ if($('skeep')&&st.keepAwake!==undefined)$('skeep').checked=!!st.keepAwake;
+ if($('keepstat'))$('keepstat').textContent=st.vdActive&&st.vdAlwaysUnlocked?'وضع الخلفية شغال ✓ — اقفل الموبايل بزر الباور والإرسال هيكمل':(st.screenAwake?'الشاشة صاحية خافتة دلوقتي ✓ — سيب الموبايل والإرسال هيكمل':(st.keepAwake?'الشاشة هتفضل صاحية خافتة في الإرسال العادي أول ما يبدأ':'إبقاء الشاشة صاحية مقفول — في الإرسال العادي الشاشة ممكن تقفل وتوقف الإرسال'));
+ if($('btnbattery'))$('btnbattery').style.display=st.batteryUnrestricted?'none':'';
  $('sreport').innerHTML=`ليدز مستوردة: ${st.leads} · الطابور: ${st.queue} · اتبعت النهاردة: ${st.sentToday}/${st.cap} · اتخطى مكرر: ${st.skipped}<br>${esc(st.last)}<br>الإرسال من: ${esc(st.waName||'واتساب عادي')}${(st.wa==='com.whatsapp.w4b'?!st.w4bInstalled:!st.waInstalled)?' (مش متثبت!)':''}<br>Accessibility: ${st.accessibility?'شغالة':'مش مفعلة'} · الفقاعة: ${st.overlay?'مفعلة':'مش مفعلة'}`}
-function refreshSender(){if(window.MeyerSender)showSender(JSON.parse(MeyerSender.state()))}
+function refreshSender(){if(window.MeyerSender){const st=JSON.parse(MeyerSender.state());showSender(st);return st}}
 function refreshAllSender(manual){if(!window.MeyerSender)return;refreshSender();fillTiers();
  try{showDrive(JSON.parse(MeyerSender.driveState()))}catch(e){}
  if(manual)showMsg('اتحدّث: Accessibility والفقاعة وواتساب والداتا')}
@@ -902,12 +1479,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll
 window.addEventListener('focus',()=>refreshAllSender(false));
 if(localStorage.getItem('mu_wa'))$('swa').value=localStorage.getItem('mu_wa');
 try{if(window.MeyerSender&&MeyerSender.driveState)showDrive(JSON.parse(MeyerSender.driveState()))}catch(e){}
-fillTiers();loadLeads();setWa();refreshSender();loadReport();setInterval(()=>{const before=window._rc;refreshSender();try{const st=JSON.parse(MeyerSender.state());if(st.reportToday!==before){window._rc=st.reportToday;loadReport()}}catch(e){}},1500);
+fillTiers();loadLeads();setWa();refreshSender();loadReport();setInterval(()=>{if(document.hidden||curPage!=='sender')return;const before=window._rc;try{const st=refreshSender();if(st.reportToday!==before){window._rc=st.reportToday;loadReport()}}catch(e){}},2500);
 /* Poll until tiers land (seed race / slow first open), with progress + timeout. */
 let _dataTries=0,_dataTimer=setInterval(()=>{let t=[];try{t=JSON.parse(MeyerSender.tiers())||[]}catch(e){}
  if(t.length){clearInterval(_dataTimer);fillTiers();loadLeads();try{showDrive(JSON.parse(MeyerSender.driveState()))}catch(e){}return}
- if(++_dataTries>25){clearInterval(_dataTimer);onDataProgress(-1,'الداتا أخدت وقت أطول من اللازم. دوس حاول تاني.');}},800);
+ if(++_dataTries>225){clearInterval(_dataTimer);onDataProgress(-1,'الداتا أخدت وقت أطول من اللازم. دوس حاول تاني.');}},800);
 function onDataProgress(pct,msg){const el=$('dataprog');if(el)el.textContent=msg;
+ if(pct<0){const d=$('drivestat');if(d)d.innerHTML=msg+' <button class="btn" onclick="retryData()">حاول تاني</button>';const c=$('dcount');if(c)c.textContent='';const l=$('dlist');if(l)l.innerHTML=''}
  if($('stierempty'))$('stierempty').style.display='block';
  if($('dataretry'))$('dataretry').style.display=pct<0?'':'none';
  if(pct>=100){fillTiers();loadLeads()}}
@@ -915,5 +1493,126 @@ function retryData(){_dataTries=0;$('dataretry').style.display='none';onDataProg
  if(window.MeyerSender)MeyerSender.refreshDrive();
  _dataTimer=setInterval(()=>{let t=[];try{t=JSON.parse(MeyerSender.tiers())||[]}catch(e){}
   if(t.length){clearInterval(_dataTimer);fillTiers();loadLeads()}
-  else if(++_dataTries>25){clearInterval(_dataTimer);onDataProgress(-1,'الداتا أخدت وقت أطول من اللازم. دوس حاول تاني.')}},800)}
+  else if(++_dataTries>225){clearInterval(_dataTimer);onDataProgress(-1,'الداتا أخدت وقت أطول من اللازم. دوس حاول تاني.')}},800)}
+</script><script src="calculators.js"></script><script src="sender-gaps.js"></script>
+<script src="misc-data.js"></script><script src="misc.js"></script>
+<script src="books/books-manifest.js"></script><script src="books/books.js"></script>
+<script>
+try{window._calcApi=MeyerCalculators.mount(document.getElementById('calc-mount'))}catch(e){}
+try{window._miscApi=MeyerMisc.mount(document.getElementById('misc-mount'),{reportsBase:'',single:true})}catch(e){}
+try{var _nm=document.getElementById('news-mount');_nm.classList.add('mm');MeyerMisc.views.news(_nm,{})}catch(e){}
+try{MeyerMisc.views.publish(document.getElementById('publish-mount'),{})}catch(e){}
+window._lazy={};function lazyLoad(src,cb,err){if(window._lazy[src]){cb&&cb();return}var t=document.createElement('script');t.src=src;t.onload=function(){window._lazy[src]=1;cb&&cb()};t.onerror=function(){t.remove();err&&err(new Error(src))};document.head.appendChild(t)}
+var _show=showSection;showSection=function(id){_show(id);
+ if(id==='knowledge'&&!window._km){window._km=1;lazyLoad('knowledge.js',function(){lazyLoad('knowledge-data.js',function(){try{MeyerKnowledge.mount(document.getElementById('meyer-knowledge'))}catch(e){}})})}
+ if(id==='content'&&window._pendingContent){var _s=window._pendingContent;window._pendingContent=null;window._openContent(_s)}};
+window._openContent=function(sec){
+ if(window._contentApi&&sec==='khalwa'){window._contentApi=null;document.getElementById('content-mount').innerHTML='';window._pendingContent=sec;window._cm=0;window._openContent(sec);return}
+ if(window._contentApi){window._contentApi.show(sec);return}
+ window._pendingContent=sec;
+ if(window._cm)return;window._cm=1;
+ var fail=function(e){window._cm=0;var m=document.getElementById('content-mount');if(m)m.innerHTML='<p>مش قادر أحمّل المحتوى. <button class="btn" onclick="window._cm=0;window._openContent(window._pendingContent||\'khalwa\')">حاول تاني</button></p>'};
+ lazyLoad('content.js',function(){lazyLoad('content-data.js',function(){try{
+   window._contentApi=MeyerContent.mount(document.getElementById('content-mount'),{section:window._pendingContent||'khalwa',only:true,spiritTab:window._spiritTab||'khalwa',audioBase:'listen-audio/',onTick:function(k,id,done){try{if(id==='__all__'&&window.setTaskDone&&(k==='khalwa'||k==='study'||k==='recovery'))setTaskDone(k,done)}catch(e){}}});
+   window._pendingContent=null;
+ }catch(e){fail(e)}},fail)},fail)};
+
+// ===== الأكل اليومي (v4.42): شهر منوّع، السمك الجمعة دايمًا =====
+const DIET_WEEKS=[[["السبت", "ساندويتشان فول بالليمون والكمون والطماطم والخيار", "نصف فرخة في الفرن بالبطاطس والبصل + سلطة + سلطة كابوتشا وجزر — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة 4 بيضات أومليت + صويا مجروشة بالبسلة والجزر", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس بالليمون والكمون)، وباقي الترمس بعد الغدا"], ["الأحد", "شكشوكة 4 بيضات بالطماطم والفلفل + رغيفان", "كفتة لحم باللية والصويا + أرز أبيض + سلطة بلدي — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة 200 جرام جبنة قريش بالطماطم والخيار والنعناع + رغيفان + سلطة بنجر بالليمون", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس بالشطة والليمون)، وباقي الترمس بعد الغدا"], ["الاثنين", "قريش بالخضار + رغيفان + برتقالة + سلطة بنجر بالليمون", "كشري بروتين: أرز وعدس وحمص وصوص صويا بالطماطم — لانش بوكس للشغل", "أومليت بطاطا 4 بيضات", "سلطة ترمس وخيار وجزر"], ["الثلاثاء", "أومليت 4 بيضات بالفلفل والبصل والطماطم + قرنبيط مشوي", "نصف فرخة مسلوقة ثم محمرة + ملوخية + أرز + مخلل لفت — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة كفتة صويا في ساندويتشين مع طحينة وسلطة", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس مهروس بالليمون والثوم)، وباقي الترمس بعد الغدا"], ["الأربعاء", "شوربة عدس بالليمون + رغيفان", "حواوشي لحم وصويا + سلطة + بطاطس فرن صغيرة + مخلل لفت وسلطة كابوتشا — لانش بوكس للشغل", "شكشوكة 3 بيضات + قريش 100 جرام", "ترمس بالكمون"], ["الخميس", "فول + بيضتان مسلوقتان + خضار", "كبدة فراخ إسكندراني + مكرونة أو رغيفان + سلطة — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة سلطة حمص وطماطم وخيار + 150 جرام قريش + بنجر مسلوق بالليمون", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس بالليمون)، وباقي الترمس بعد الغدا"], ["الجمعة", "شوفان باللبن والموز + بيضتان", "بلطي مقلي أو مشوي خفيف + أرز صيادية + سلطة + سلطة كابوتشا وبنجر — لانش بوكس للشغل", "شوربة عدس كبيرة + رغيف محمص + بيضتان مسلوقتان + لفت وجزر في الشوربة", "ترمس"]], [["السبت", "فول بالطحينة والطماطم", "شاورما نصف فرخة منزلية + أرز + سلطة + صوص زبادي أو طحينة خفيف — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة بيض وصويا على الطريقة المكسيكية بالفلفل والبصل + سلطة كابوتشا", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس)، وباقي الترمس بعد الغدا"], ["الأحد", "قريش بالأعشاب والخيار + سلطة بنجر", "كفتة مشوية باللية والصويا + مكرونة بالطماطم + مخلل لفت — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة شوربة عدس + بيضتان", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس)، وباقي الترمس بعد الغدا"], ["الاثنين", "شكشوكة حارة", "محشي كرنب بحشو أرز وصويا و80 جرام لحم مفروم فقط + شوربة عدس + سلطة بنجر — لانش بوكس للشغل", "أومليت سبانخ 4 بيضات", "ترمس"], ["الثلاثاء", "أومليت بالقريش والفلفل", "فاهيتا فراخ: نصف فرخة مخلية تقريبًا مع فلفل وبصل + أرز — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة شكشوكة صويا وبسلة و3 بيضات + سلطة كابوتشا", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس)، وباقي الترمس بعد الغدا"], ["الأربعاء", "عدس بالكمون والليمون", "حواوشي حار بالفلفل والبصل + سلطة + سلطة كابوتشا وجزر — لانش بوكس للشغل", "قريش وبيضتان وخضار + بنجر بالليمون", "ترمس"], ["الخميس", "فول وبيضتان", "صينية نصف فرخة بالخضار: كوسة وجزر ولفت وبنجر وبطاطس وبصل + أرز — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة سلطة حمص مهروس بالليمون والطحينة + بيضتان + سلطة كابوتشا", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس)، وباقي الترمس بعد الغدا"], ["الجمعة", "شوفان ولبن وموز وبيضتان", "بلطي مشوي بالليمون والثوم والكمون + بطاطا فرن — لانش بوكس للشغل", "فول بالليمون + قريش 100 جرام + مخلل لفت", "ترمس"]], [["السبت", "فول بالليمون والبقدونس", "نصف فرخة كاري بالبطاطس والجزر + أرز + سلطة كابوتشا — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة صويا وبسلة و4 بيضات + سلطة بنجر", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس بالكاري الخفيف والليمون)، وباقي الترمس بعد الغدا"], ["الأحد", "شكشوكة", "كفتة لحم وصويا بصوص كاري وطماطم + أرز + مخلل لفت — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة قريش وخضار + سلطة بنجر", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس)، وباقي الترمس بعد الغدا"], ["الاثنين", "قريش وبرتقالة", "تشيلي صويا وفاصوليا حمراء أو بيضاء بالطماطم والفلفل + أرز + سلطة كابوتشا — لانش بوكس للشغل", "أومليت قرنبيط 4 بيضات", "ترمس"], ["الثلاثاء", "أومليت سبانخ", "فراخ مكسيكية بالفلفل والبصل والطماطم + أرز + سلطة بنجر — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة كفتة صويا حارة في عيش بلدي", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس)، وباقي الترمس بعد الغدا"], ["الأربعاء", "شوربة عدس", "حواوشي بالبهارات والفلفل الحار + سلطة + مخلل لفت وسلطة كابوتشا — لانش بوكس للشغل", "شكشوكة وقريش + سبانخ بالثوم والليمون", "ترمس"], ["الخميس", "فول وبيضتان", "كبدة فراخ بالكاري والبصل + أرز + سلطة كابوتشا — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة فاصوليا أو حمص بالطماطم + قريش + بنجر بالليمون", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس)، وباقي الترمس بعد الغدا"], ["الجمعة", "شوفان ولبن وموز وبيضتان", "بلطي بصوص طماطم وكاري خفيف + أرز + سلطة كابوتشا وبنجر — لانش بوكس للشغل", "عدس وبيضتان + لفت في الشوربة", "ترمس"]], [["السبت", "فول بالطحينة", "نصف فرخة بالليمون والثوم والزعتر + بطاطا وبصل — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة بيض وصويا وبسلة + سلطة كابوتشا", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس)، وباقي الترمس بعد الغدا"], ["الأحد", "شكشوكة", "كفتة لحم وصويا بالنعناع والبقدونس + أرز وسلطة زبادي إن توفر + مخلل لفت — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة قريش وخضار + سلطة بنجر", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس)، وباقي الترمس بعد الغدا"], ["الاثنين", "قريش وبرتقالة", "مجدرة عدس وأرز وبصل محمر + قريش وبيضتان + سلطة كابوتشا وبنجر — لانش بوكس للشغل", "أومليت بطاطا وسبانخ", "ترمس"], ["الثلاثاء", "أومليت قرنبيط وسبانخ", "نصف فرخة بالروزماري أو الزعتر واللفت والجزر — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة كفتة صويا بالطحينة", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس)، وباقي الترمس بعد الغدا"], ["الأربعاء", "عدس", "حواوشي لحم وصويا + سلطة وبطاطس + سلطة كابوتشا — لانش بوكس للشغل", "شكشوكة وقريش + مخلل لفت", "ترمس"], ["الخميس", "فول وبيضتان", "صينية نصف فرخة بالكوسة والباذنجان واللفت والبصل + أرز — لانش بوكس للشغل", "بعد الجيم: 300 مل لبن، وبعده بحوالي ساعة سلطة حمص وبيضتان + بنجر بالليمون", "قبل الجيم: بطاطا مشوية 200 جرام + نصف سناك الترمس (ترمس)، وباقي الترمس بعد الغدا"], ["الجمعة", "شوفان ولبن وموز وبيضتان", "بلطي بالطماطم والفلفل والليمون + أرز + سلطة كابوتشا وبنجر — لانش بوكس للشغل", "شوربة عدس وبيضتان + بطاطا مشوية صغيرة", "ترمس"]]];
+const DIET_WEEK_NAMES=['الأسبوع الأول · مصري كلاسيكي','الأسبوع الثاني · مشويات وشاورما','الأسبوع الثالث · كاري ومكسيكي','الأسبوع الرابع · ليمون وأعشاب'];
+const DIET_SHOP=[["فراخ بيضاء كاملة", "5 فرخات، حوالي 6.5 كيلو", 510], ["لحم مفروم", "1.2 كيلو", 430], ["لية", "200 جرام", 60], ["بلطي", "2.8 كيلو", 210], ["كبدة فراخ", "600 جرام", 60], ["بيض", "4 كراتين (البيضة 5 جنيه، الكرتونة 150)", 600], ["جبنة قريش", "1.6 كيلو", 145], ["لبن", "6 لترات (300 مل بعد الجيم × 16 مرة + شوفان الجمعة)", 240], ["فول جاف", "2 كيلو", 125], ["ترمس حلو جاف", "2.1 كيلو", 95], ["صويا مجروشة", "1.5 كيلو", 120], ["عدس", "1.5 كيلو", 105], ["حمص وفاصوليا", "1 كيلو", 70], ["أرز", "5 كيلو", 175], ["مكرونة", "1.5 كيلو", 45], ["بطاطس", "5 كيلو", 90], ["بطاطا", "5 كيلو (200 جرام قبل الجيم + وجبات)", 100], ["كابوتشا", "3 كيلو", 45], ["لفت", "2 كيلو (مخلل ومطبوخ)", 40], ["بنجر", "1.5 كيلو", 40], ["قرنبيط وسبانخ وباذنجان", "2.5 كيلو تشكيلة", 60], ["عيش بلدي", "حوالي 110 أرغفة", 220], ["دقيق", "1.5 كيلو", 40], ["شوفان", "500 جرام", 40], ["خضار وفاكهة أخرى", "طماطم وخيار وبصل وفلفل وجزر وكوسة وبسلة وفاكهة", 650], ["زيت", "1.5 لتر", 175], ["طحينة", "500 جرام", 70], ["بهارات وليمون وثوم وخل", "احتياج الشهر", 150]];
+function dietMethodBase(name){
+ const n=name;
+ const has=(...ks)=>ks.some(k=>n.includes(k));
+ if(has('بلطي'))return ['سمكة بلطي 600–700 جرام قبل التنظيف + ثوم وليمون وكمون وكزبرة ناشفة وشطة','نضّف السمكة واعمل فتحات بسيطة، وتبّلها بالثوم والليمون والكمون والكزبرة والشطة نص ساعة على الأقل. مشوي: في فرن سخن 200 درجة 25–35 دقيقة. مقلي خفيف: عفّرها بدقيق بسيط واقليها في زيت سخن من الناحيتين. بالطماطم أو الكاري: شوّحها خفيف الأول وبعدين كمّلها 10 دقائق في صوص بصل وطماطم (وكاري خفيف لو مكتوب). قدّمها مع الأرز أو البطاطس والسلطة زي ما هو مكتوب، واعصر ليمون عليها وهي سخنة.'];
+ if(has('حواوشي'))return ['120 جرام لحم مفروم + 20 جرام لية + 40 جرام صويا جافة + بصلة كبيرة + فلفل + رغيفان بلدي','انقع الصويا في مية سخنة 15 دقيقة واعصرها كويس جدًا. اخلطها مع المفروم واللية والبصل المفروم والفلفل والملح والفلفل والبهارات وسيبها 20 دقيقة. افتح الرغيفين واحشِ كل واحد بنص الخليط وافرده لحد الحواف، وادهن الوش مسحة زيت خفيفة. في فرن 200 درجة 18–25 دقيقة وقلّبه مرة في النص. يتاكل مع سلطة.'];
+ if(has('كفتة لحم','كفتة مشوية'))return ['150 جرام لحم مفروم + 20–30 جرام لية + 40 جرام صويا جافة + بصلة مبشورة معصورة + بقدونس','انقع الصويا في مية سخنة 15 دقيقة واعصرها كويس جدًا عشان الكفتة ما تفكش. اخلط المفروم واللية والصويا والبصل والبقدونس والملح والفلفل وبهارات الكفتة، وسيب الخليط في التلاجة 30 دقيقة. شكّلها صوابع أو أقراص واشويها في طاسة سخنة أو الفرن 18–25 دقيقة لحد ما تستوي وتتحمر. قدّمها مع الأرز أو المكرونة والسلطة زي ما هو مكتوب.'];
+ if(has('كفتة صويا'))return ['60 جرام صويا جافة + بصلة مبشورة معصورة + بقدونس + بيضة للربط + معلقتين بقسماط أو دقيق','انقع الصويا في مية سخنة 15 دقيقة واعصرها كويس. اخلطها مع البصل والبقدونس والبيضة والبقسماط وبهارات الكفتة والملح والفلفل. شكّلها أقراص واشويها في طاسة سخنة بمسحة زيت أو في الفرن لحد ما تحمر من الناحيتين. تتاكل في عيش بلدي مع طحينة وسلطة.'];
+ if(has('كبدة'))return ['300 جرام كبدة فراخ + بصلة كبيرة + فلفل رومي وحار + 4 فصوص ثوم + ليمون وكمون وكزبرة وشطة','نضّف الكبدة وقطّعها قطع متوسطة. سخّن الطاسة جدًا بمعلقة زيت وحط الكبدة من غير تقليب أول دقيقتين عشان تاخد لون. ضيف البصل والفلفل والثوم وقلّب، وتبّل في الآخر بالملح والكمون والكزبرة والشطة وعصرة ليمون وخل بسيط. كل التسوية 8–10 دقائق بس عشان ما تنشفش. تتاكل مع العيش أو المكرونة والسلطة زي ما هو مكتوب.'];
+ if(has('فرخة','شاورما','فاهيتا','محشي')) {
+   if(has('محشي'))return ['كرنب أو كوسة + أرز + صويا منقوعة معصورة + 80 جرام لحم مفروم + شوربة عدس جنبها','اخلط الأرز المغسول مع الصويا المنقوعة المعصورة والمفروم وبصل وطماطم وخضرة وملح وفلفل وبهارات. احشِ الكرنب أو الكوسة من غير ما تكبس الحشو، ورصّها في حلة واسقيها شوربة أو مية سخنة متبلة لحد نصها. على نار هادية لحد ما الأرز يستوي. تتاكل مع شوربة العدس.'];
+   return ['نصف فرخة 600–700 جرام (من فرخة كاملة 1.2–1.4 كيلو) + بصلة كبيرة + ليمون وثوم وبهارات','اعمل فتحات بسيطة في الفرخة وتبّلها بليمون وثوم وملح وفلفل وبابريكا وبهارات فراخ ومعلقة زيت، ساعتين على الأقل ويفضل من الليلة اللي قبلها. الشاورما والفاهيتا والمكسيكية: قطّعها شرايح وشوّحها في طاسة سخنة مع بصل وفلفل لحد ما تستوي وتتحمر. باقي الطرق: في فرن سخن 200 درجة 45–60 دقيقة، والبطاطس والبصل والخضار يتحطوا تحتها من الأول لو مكتوبين. الملوخية: اسلق الفرخة الأول وحمّرها، واعمل الملوخية في الشوربة بطشة ثوم وكزبرة. سيبها ترتاح 5 دقائق قبل الأكل، وقدّمها مع الأرز أو البطاطس والسلطة زي ما هو مكتوب.'];}
+ if(has('كشري'))return ['70 جرام أرز جاف + 70 جرام عدس + 60 جرام حمص جاف + 40 جرام صويا + بصل محمر + صوص طماطم','انقع الحمص من الليلة اللي قبلها واسلقه لحد ما يطرى، واسلق العدس لوحده. اعمل الأرز بالطريقة العادية. انقع الصويا في مية سخنة واعصرها وشوّحها في صوص طماطم بالثوم والخل والكمون والشطة. رتّب الطبق: أرز، عدس، حمص، صويا بالصوص، وبصل محمر على الوش.'];
+ if(has('مجدرة'))return ['80 جرام عدس + 70 جرام أرز جاف + بصلتان كبيرتان + قريش وبيضتان جنبها','اسلق العدس نص سلقة في مية بكمون وملح، وبعدين ضيف الأرز وكمّل التسوية على نار هادية لحد ما يستووا. حمّر البصل شرايح في معلقة زيت وحطه على الوش. تتاكل مع القريش والبيض المسلوق.'];
+ if(has('تشيلي'))return ['50 جرام صويا جافة + 80 جرام فاصوليا جافة مسلوقة + طماطم وبصل وفلفل + كمون وبابريكا وشطة','انقع الفاصوليا من الليلة اللي قبلها واسلقها لحد ما تطرى، وانقع الصويا في مية سخنة واعصرها. شوّح البصل والفلفل، ضيف الصويا والفاصوليا والطماطم والبهارات وسيبها تتسبك 15 دقيقة على نار هادية. تتاكل مع أرز أو عيش.'];
+ if(has('شكشوكة'))return ['3–4 بيضات + طماطمتان كبيرتان + بصلة صغيرة + فلفل + معلقة صغيرة زيت','شوّح البصل والفلفل 3 دقائق، ضيف الطماطم المقطعة والملح والفلفل والكمون والبابريكا وسيبها تتسبك 7–10 دقائق. اعمل حفر صغيرة في الصوص واكسر البيض فيها، وغطّي الطاسة 4–6 دقائق حسب ما تحب البيض مستوي. لو مكتوب صويا وبسلة: شوّح الصويا المنقوعة المعصورة والبسلة مع الصوص قبل البيض. تتاكل برغيفين وسلطة خيار.'];
+ if(has('أومليت','بيض وصويا','صويا وبسلة'))return ['4 بيضات + معلقة صغيرة زيت + ملح وفلفل، والإضافات المكتوبة (خضار أو بطاطس أو صويا وبسلة وجزر)','لو فيها صويا: انقع 40 جرام صويا في مية سخنة واعصرها وشوّحها مع بصلة والبسلة والجزر 7 دقائق الأول. لو فيها بطاطس: اسلقها أو حمّرها في الفرن الأول. اخفق البيض بملح وفلفل وصبّه على الإضافات في طاسة سخنة بمسحة زيت، وقلّب أو سيبه قرص واقلبه مرة لحد ما يستوي. لو الأومليت بالبطاطس قلّل العيش لرغيف واحد.'];
+ if(has('فول'))return ['حوالي 200–220 جرام فول مدمس (80 جرام فول جاف) + رغيفان بلدي + طماطم وخيار','سخّن الفول واهرُس جزء منه بالشوكة. بالليمون والكمون: ليمون وكمون وملح وطماطم مقطعة. بالطحينة: معلقة طحينة وليمون وثوم بسيط. حار: فلفل حار وبصل وطماطم وكمون. بالبيض: بيضتان مسلوقتان مقطعتان على الوش. يتاكل في العيش البلدي مع الخضار. التحضير: انقع 500 جرام فول ليلة كاملة ودمّسه على نار هادية وقسّمه علب 220 جرام، 3 أيام في التلاجة والباقي في الفريزر.'];
+ if(has('قريش'))return ['200 جرام جبنة قريش (أو الكمية المكتوبة) + طماطم وخيار وفلفل + نعناع أو بقدونس + رغيفان','اهرُس نص القريش بالشوكة وسيب النص التاني قطع، واخلطها بالخضار المقطع والليمون ورشة كمون وشطة ومعلقة صغيرة زيت لو حابب. تتاكل بالعيش البلدي. لو مكتوب بيض أو حمص جنبها اعملهم زي ما هو مكتوب وقدّمهم معاها.'];
+ if(has('عدس'))return ['80–100 جرام عدس أصفر جاف + جزرة + بصلة + طماطماية + ثوم وكمون وكركم','اسلق العدس والخضار في حوالي 700 مل مية لحد ما يستووا خالص، وبعدين اضربهم بالخلاط أو اهرسهم. شوّح ثوم في معلقة صغيرة زيت وضيفه على الشوربة مع ملح وكمون. تتقدم سخنة بعصرة ليمون، ومعاها العيش المحمص والبيض المسلوق لو مكتوبين.'];
+ if(has('شوفان'))return ['40 جرام شوفان + 300 مل لبن + موزة + بيضتان جنبه','سخّن اللبن مع الشوفان على نار هادية 3–5 دقائق مع التقليب لحد ما يتقل، وحط الموزة المقطعة وقرفة لو موجودة. البيضتان مسلوقتان أو أومليت جنبه، هما اللي بيكملوا البروتين.'];
+ if(has('حمص'))return ['80 جرام حمص جاف مسلوق + الكمية المكتوبة من القريش أو البيض + طماطم وخيار وبصل وفلفل','انقع الحمص من الليلة اللي قبلها واسلقه لحد ما يطرى. اخلطه بالخضار المقطع والليمون والكمون ومعلقة صغيرة زيت، ولو مهروس اهرسه بالطحينة والليمون والثوم. يتاكل برغيفين، ومعاه القريش أو البيض زي ما هو مكتوب.'];
+ if(has('فاصوليا'))return ['80 جرام فاصوليا جافة + طماطم وبصل وفلفل + قريش جنبها','انقع الفاصوليا من الليلة اللي قبلها واسلقها لحد ما تطرى. شوّح بصل وفلفل وضيف الطماطم والفاصوليا وملح وكمون وسيبها تتسبك 10 دقائق. تتاكل مع القريش والعيش.'];
+ if(has('ترمس'))return ['70 جرام ترمس حلو جاف في اليوم (حوالي 180–200 جرام بعد السلق)','انقع 500 جرام ترمس حلو في مية 24 ساعة وغيّر المية مرتين، وبعدين اسلقه 45–75 دقيقة لحد ما يطرى. صفّيه وحطه في مية نضيفة بملح بسيط في التلاجة وغيّر مية الحفظ كل يومين. كل يوم خد حوالي 180–200 جرام وحط عليه ليمون وكمون أو شطة أو اعمله سلطة بخيار وطماطم وجزر، أو اهرسه بليمون وثوم. مهم: لو الترمس مر ولسه مر بعد النقع والسلق ما تاكلوش؛ اشتري ترمس حلو.'];
+ return ['الكميات المكتوبة في الوجبة نفسها','جهّز المكونات المكتوبة، وتبّل بملح وفلفل وكمون أو بهارات حسب النوع، وسوّيها على نار متوسطة لحد ما تستوي خالص من غير ما تزود الزيت عن معلقة واحدة. قدّمها مع السلطة والعيش أو الأرز زي ما هو مكتوب في الوجبة.'];
+}
+
+function dietMethod(name){
+ const base=dietMethodBase(name);const extra=[];
+ if(name.includes('محشي كرنب'))extra.push('المحشي المرة دي كرنب: اسلق أوراق الكرنب دقيقتين وقطّعها، واحشها بالأرز والصويا المعصورة والمفروم والخضرة، ورصّها واسقيها شوربة متبلة وسيبها على نار هادية 35–45 دقيقة.');
+ if(name.includes('لانش بوكس'))extra.push('لانش بوكس الشغل: العلبة في الثلاجة أو شنطة بتلج، والسلطة والمخلل لوحدهم، وسخّن البروتين والنشويات كويس. كل الغدا قبل الجيم بـ3–4 ساعات عشان الطاقة وما يبقاش تقيل وقت التمرين.'+(name.includes('بلطي')?' السمك في علبة مقفولة كويس وكله بعيد عن المكتب لو ريحته هتضايق حد.':''));
+ if(name.includes('قبل الجيم'))extra.push('قبل الجيم بـ60–90 دقيقة: بطاطا مشوية 200 جرام (فرن 200 درجة 35–45 دقيقة أو مسلوقة) + نصف سناك الترمس، بروتينه حوالي 14–15 جرام ويديك طاقة. باقي الترمس بعد الغدا. لو فاضل أقل من 45 دقيقة كل نصف البطاطا بس وسيب الترمس لبعد التمرين.');
+ if(name.includes('بعد الجيم')&&name.includes('لبن'))extra.push('بعد الجيم خلال 30–60 دقيقة اشرب 300 مل لبن (بروتينه حوالي 9–10 جرام)، وبعده بحوالي ساعة العشا المكتوب. لو العشا على طول، اشرب اللبن معاه وقلّل رغيف أو نصف النشويات.');
+ if(name.includes('بطاطا')&&!name.includes('قبل الجيم'))extra.push('البطاطا 200–300 جرام: اغسلها واخرمها بالشوكة واشوها في فرن 200 درجة 35–45 دقيقة أو اسلقها، وتتاكل بقشرها مع قرفة أو ليمون، وقلّل العيش أو الأرز في نفس الوجبة.');
+ if(name.includes('كابوتشا'))extra.push('سلطة الكابوتشا: 150–200 جرام شرائح رفيعة + جزرة مبشورة + ليمون وكمون وملح بسيط، وسيبها 10 دقائق قبل الأكل.');
+ if(name.includes('مخلل لفت'))extra.push('مخلل اللفت 100–150 جرام. تجهيزه: كيلو لفت أصابع بملح ساعتين ثم يتشطف، وفي برطمان مع شريحة بنجر ومحلول مية وخل وملح، في الثلاجة 2–3 أيام قبل الأكل.');
+ else if(name.includes('لفت'))extra.push('اللفت المطبوخ 150 جرام مكعبات يتحط في الشوربة أو الصينية في آخر 15–20 دقيقة بس عشان ما يتهريش، مع ليمون وكمون.');
+ if(name.includes('بنجر'))extra.push('البنجر 100–150 جرام: اسلقه أو اشوه بقشره 45–60 دقيقة لحد ما يطرى، قشّره وقطّعه بليمون وكمون وبقدونس، أو ابشره ني على السلطة.');
+ if(name.includes('قرنبيط'))extra.push('القرنبيط 200 جرام وردات: اسلقها 5 دقائق أو اشوها في فرن 200 درجة حوالي 20 دقيقة بمسحة زيت وكمون وبابريكا.');
+ if(name.includes('سبانخ'))extra.push('السبانخ 150 جرام مغسولة: شوّحها مع ثوم في معلقة صغيرة زيت 3–4 دقائق لحد ما تدبل، واعصر ليمون وصفّي المية الزيادة.');
+ if(name.includes('باذنجان'))extra.push('الباذنجان 200 جرام مكعبات: اشوها في الفرن على 200 درجة 20–25 دقيقة بمسحة زيت وملح وكمون، أو في الصينية من الأول مع الخضار.');
+ return [base[0],base[1]+(extra.length?' '+extra.join(' '):'')];
+}
+let dietWeek=null,dietDay=null,dietTab='today';
+function dietTodayIdx(){const t=today0();const anchor=new Date(2026,11,26); // Sat 26 Dec 2026 = week 1 Saturday
+ let diff=Math.floor((t-anchor)/864e5);diff=((diff%28)+28)%28;
+ return {week:Math.floor(diff/7),day:diff%7,date:t}}
+function dietDoneMap(){try{return JSON.parse(localStorage.getItem('ml_diet_done')||'{}')}catch(e){return{}}}
+window.dietToggle=function(key,el){const m=dietDoneMap();m[key]=!m[key];if(!m[key])delete m[key];
+ localStorage.setItem('ml_diet_done',JSON.stringify(m));drawDiet()};
+window.dietSet=function(tab,week,day){dietTab=tab;if(week!=null)dietWeek=week;if(day!=null)dietDay=day;drawDiet()};
+function dietMealCard(label,name,key,done){
+ const m=dietMethod(name);
+ return '<div class="card" style="margin:10px 0"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">'
+ +'<input type="checkbox" style="width:22px;height:22px;flex:none;margin-top:4px" '+(done?'checked':'')+' onchange="dietToggle(\''+key+'\',this)">'
+ +'<span style="flex:1;min-width:0"><span class="badge">'+label+'</span> <b style="'+(done?'text-decoration:line-through;opacity:.65':'')+'">'+name+'</b></span></label>'
+ +'<details style="margin-top:6px"><summary style="color:#8EB4F0;font-weight:800;cursor:pointer;padding:6px 0">طريقة العمل والكميات</summary>'
+ +'<p><b>الكميات:</b> '+m[0]+'</p><p>'+m[1]+'</p></details></div>'}
+window.drawDiet=function(){
+ const box=document.getElementById('diet-body');if(!box)return;
+ const ti=dietTodayIdx();
+ if(dietWeek==null){dietWeek=ti.week;dietDay=ti.day}
+ const labels=['الفطار','الغدا في الشغل','العشا','سناك الترمس / قبل الجيم'];
+ const pills=[['today','أكل النهاردة'],['week','الأسبوع'],['month','الشهر والتكلفة']].map(p=>
+  '<button class="btn '+(dietTab===p[0]?'':'ghost')+'" style="flex:1" onclick="dietSet(\''+p[0]+'\')">'+p[1]+'</button>').join('');
+ let h='<div style="display:flex;gap:8px;flex-wrap:wrap">'+pills+'</div>';
+ if(dietTab==='month'){
+  const total=DIET_SHOP.reduce((s,x)=>s+x[2],0);
+  h+='<p>بروتين طبيعي ونباتي من غير واي، حوالي <b>165–185 جرام بروتين</b> في اليوم. اللحمة مرتين أسبوعيًا، الفراخ مرتين لتلاتة، <b>السمك الجمعة دايمًا</b>، والكبدة أو البقوليات باقي الأيام. تكلفة الشهر حوالي <b>'+total.toLocaleString('en')+' جنيه</b>، وسايبين حوالي '+(5000-total)+' جنيه احتياطي قبل سقف 5,000. الزيت محسوب جواها (1.5 لتر بـ175 جنيه).</p>';
+  h+='<h3>يوم الشغل والجيم</h3><p>الغدا لانش بوكس في الشغل قبل الجيم بـ3–4 ساعات ويديك الطاقة. قبل الجيم بـ60–90 دقيقة: بطاطا مشوية 200 جرام + نصف سناك الترمس (بروتين حوالي 14–15 جرام)، وباقي الترمس بعد الغدا. بعد الجيم خلال 30–60 دقيقة: 300 مل لبن (بروتين حوالي 9–10 جرام)، والعشا بعده بحوالي ساعة. أيام الجيم السبت والأحد والثلاثاء والخميس؛ لو اليوم اتغير انقل السناك واللبن والعشا المتأخر لليوم الجديد. الخضار متنوع طول الشهر: بطاطا وكابوتشا ولفت وبنجر وقرنبيط وسبانخ وباذنجان، مش بطاطس بس.</p>';
+  h+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">';
+  DIET_SHOP.forEach(x=>{h+='<tr><td style="border:1px solid #22303c;padding:7px">'+x[0]+'</td><td style="border:1px solid #22303c;padding:7px">'+x[1]+'</td><td style="border:1px solid #22303c;padding:7px;white-space:nowrap">'+x[2]+' جنيه</td></tr>'});
+  h+='<tr><td style="border:1px solid #22303c;padding:7px"><b>الإجمالي</b></td><td style="border:1px solid #22303c;padding:7px"></td><td style="border:1px solid #22303c;padding:7px"><b>'+total+' جنيه</b></td></tr></table></div>';
+  h+='<h3>تجهيز أسبوع السبت 9 يناير 2027 — غدا وعشا بس، والفطار بره</h3><p>ده الأسبوع الثالث (كاري ومكسيكي) من السبت 9 للجمعة 15 يناير. الفطار بره البيت: فول جاهز بـ10 جنيه + عيش بـ5 جنيه = 15 جنيه في اليوم و105 في الأسبوع، من غير طبخ فول ناشف ولا شراه للأسبوع ده. مشتريات الغدا والعشا والسناك واللبن حوالي 800–900 جنيه، والأسبوع كله بالفطار حوالي 905–1,005 جنيه: فرخة كاملة نصفين (سبت وثلاثاء)، 270 جرام مفروم و50 جرام لية، 300 جرام كبدة، سمكة بلطي 600–700 جرام، دستة بيض، 450 جرام قريش، 1.2 لتر لبن بعد الجيم، 230 جرام صويا، 160 جرام فاصوليا و100 جرام عدس، 600–720 جرام أرز و12 رغيف، 490 جرام ترمس، كيلو بطاطا، 750 جرام كابوتشا، 500–750 جرام بنجر، 500 جرام لفت، 200 جرام قرنبيط و150 جرام سبانخ، وبصل وطماطم وفلفل وجزر وبسلة وليمون وثوم.</p><p><b>تجهيز السبت:</b> انقع الترمس قبلها بيوم واعمل مخلل اللفت من الأربعاء 6 يناير. نصف فرخة السبت كاري يتطبخ في يومه ونصف الثلاثاء مكسيكي يتجمد متبل. خلطة كفتة الأحد في الثلاجة وحواوشي الأربعاء وكبدة الخميس في الفريزر، والسمكة تتجمد أو تتجاب الخميس طازة. اسلق البنجر، اشوِ 4 بطاطات قبل الجيم، قطّع الكابوتشا من غير دريسنج، قسّم الصويا أكياس على قد الوجبات، وانقع الفاصوليا واسلقها وقسّمها للاثنين والخميس. جهّز لانش بوكس السبت والأحد بس والسلطة لوحدها.</p><p><b>نص الأسبوع:</b> طلّع فرخة الثلاثاء الاثنين بالليل، الحواوشي الثلاثاء بالليل، الكبدة الأربعاء بالليل، والسمكة الخميس بالليل. كل ليلة جهّز لانش بوكس بكرة، وفي أيام الجيم حط البطاطا والترمس واللبن في شنطة الجيم.</p>';
+  h+='<h3>التجهيز مرتين في الأسبوع</h3><p>يوم التجهيز: انقع واسلق الترمس، دمّس الفول وقسّمه علب، اسلق الحمص أو الفاصوليا، تبّل الفراخ وقسّمها أنصاف في الفريزر، وجهّز خلطة الكفتة والحواوشي في أكياس. نص الأسبوع: طلّع الفرخة أو اللحمة قبلها بليلة في التلاجة، اعمل شوربة عدس تكفي وجبتين، وجهّز صويا متبلة لوجبتين. الخضار والفاكهة تتجاب أسبوعيًا بحوالي 220 جنيه: بطاطا 1.25 كيلو، بطاطس 1.25 كيلو، كابوتشا 750 جرام، لفت 500 جرام، بنجر حوالي 375 جرام، قرنبيط وسبانخ وباذنجان حوالي 625 جرام، طماطم 2 كيلو، خيار كيلو، بصل كيلو ونص، فلفل وجزر 750 جرام، كوسة كيلو، بسلة وجزر 500 جرام، وحوالي 7 حبات برتقال أو موز. اعمل مخلل اللفت مرة كل أسبوعين، واشوِ بطاطا قبل الجيم 4 حبات وخزنها في الثلاجة، وجهّز لانش بوكس الغدا من الليلة اللي قبلها.</p>';
+  h+='<p class="dim">لو الأسعار عندك أعلى وقربت من 5,000: بدّل يوم لحمة واحد في الشهر بكبدة فراخ أو كفتة صويا، اشتري الفراخ كاملة مش بانيه، والبقوليات والترمس سايبة من عطار مضمون، وما تقللش الترمس والصويا والبيض لأنهم أرخص بروتين في النظام.</p>';
+ } else {
+  const wk=dietTab==='today'?ti.week:dietWeek, dy=dietTab==='today'?ti.day:dietDay;
+  if(dietTab==='week'){
+   h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">'+DIET_WEEK_NAMES.map((n,i)=>
+    '<button class="btn '+(i===dietWeek?'':'ghost')+'" onclick="dietSet(\'week\','+i+','+dietDay+')">'+n.split(' ·')[0]+'</button>').join('')+'</div>';
+   h+='<div style="display:flex;gap:6px;flex-wrap:wrap">'+DIET_WEEKS[dietWeek].map((d,i)=>
+    '<button class="btn '+(i===dietDay?'':'ghost')+'" onclick="dietSet(\'week\','+dietWeek+','+i+')">'+d[0]+(i===6?' 🐟':'')+'</button>').join('')+'</div>';
+  }
+  const row=DIET_WEEKS[wk][dy];
+  const dateTxt=dietTab==='today'?(' · '+iso(ti.date)):'';
+  if(wk===2)h+='<p class="dim">أسبوع السبت 9 يناير 2027: الفطار بره، وتجهيز الغدا والعشا موجود في تبويب «الشهر والتكلفة».</p>';
+  h+='<h3 style="margin:12px 0 2px">'+row[0]+(dy===6?' 🐟 يوم السمك':'')+dateTxt+'</h3><p class="dim" style="margin:0">'+DIET_WEEK_NAMES[wk]+' · علّم على الوجبة لما تاكلها، ودوس «طريقة العمل» تحت أي وجبة.</p>';
+  const done=dietDoneMap();
+  const base=dietTab==='today'?iso(ti.date):('w'+wk+'d'+dy);
+  for(let i=0;i<4;i++){const key=base+':'+i;h+=dietMealCard(labels[i],row[i+1],key,!!done[key])}
+ }
+ box.innerHTML=h;
+};
+
 </script></body></html>

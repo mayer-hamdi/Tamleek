@@ -34,7 +34,7 @@ public class QuickAddActivity extends Activity {
         b.setAllCaps(false); return b; }
     @Override protected void onCreate(Bundle saved){
         super.onCreate(saved);
-        fromIso=iso.format(new Date());
+        fromIso=MeyerWidget.logicalTodayIso();
         ScrollView scroll=new ScrollView(this);
         scroll.setBackgroundColor(Color.parseColor("#070B0E"));
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
@@ -130,11 +130,11 @@ public class QuickAddActivity extends Activity {
             a.put("repeat",repeat); a.put("interval",iv);
             a.put("from",fromIso); a.put("to",toIso);
             a.put("notify",notifyBox.isChecked()); a.put("time",timeStr);
-            a.put("date",iso.format(new Date()));
+            a.put("date",MeyerWidget.logicalTodayIso());
             pending.put(a);
             // show in widget immediately if it occurs today
             JSONArray tasks; try{tasks=new JSONArray(p.getString("tasks_json","[]"));}catch(Exception e){tasks=new JSONArray();}
-            String today=iso.format(new Date());
+            String today=MeyerWidget.logicalTodayIso();
             boolean occurs=today.compareTo(fromIso)>=0&&(toIso.isEmpty()||today.compareTo(toIso)<=0);
             if(occurs&&!repeat.equals("none")){
                 try{ long diff=(iso.parse(today).getTime()-iso.parse(fromIso).getTime())/86400000L;
@@ -160,7 +160,7 @@ public class QuickAddActivity extends Activity {
                 while(when.getTimeInMillis()<=System.currentTimeMillis()&&repeatDays>0)
                     when.add(Calendar.DAY_OF_YEAR,repeatDays);
                 long until=0;
-                if(!toIso.isEmpty()){ try{until=iso.parse(toIso).getTime()+86400000L-1;}catch(Exception ignored){} }
+                if(!toIso.isEmpty()){ try{until=iso.parse(toIso).getTime()+30L*3600000L-1;}catch(Exception ignored){} }
                 if(when.getTimeInMillis()>System.currentTimeMillis())
                     ReminderReceiver.scheduleRule(this,"rule:"+id,t,when.getTimeInMillis(),repeatDays,until);
             }

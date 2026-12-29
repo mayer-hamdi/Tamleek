@@ -63,9 +63,12 @@ public class WidgetService extends RemoteViewsService {
             // Group by section, preserving first-appearance order of sections
             // and original order of tasks inside each section.
             Map<String, List<Row>> groups = new LinkedHashMap<>();
+            String logicalToday = MeyerWidget.logicalTodayIso();
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject t = arr.optJSONObject(i);
                 if (t == null) continue;
+                String td = t.optString("date", "");
+                if (!td.isEmpty() && !logicalToday.equals(td)) continue;
                 Row r = new Row();
                 r.header = false;
                 r.index = i;

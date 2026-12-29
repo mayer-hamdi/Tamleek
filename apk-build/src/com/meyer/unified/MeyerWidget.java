@@ -1,5 +1,6 @@
 package com.meyer.unified;
 
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -33,6 +34,18 @@ public class MeyerWidget extends AppWidgetProvider {
             if (ids.length > 0)
                 m.notifyAppWidgetViewDataChanged(ids, rid(ctx, "widget_list"));
         } catch (Exception ignored) {}
+    }
+    /** Logical day starts 06:00: before 6am it is still yesterday. */
+    static Calendar logicalNow() {
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.HOUR_OF_DAY, -6);
+        return c;
+    }
+    static String logicalTodayIso() {
+        Calendar c = logicalNow();
+        return String.format(java.util.Locale.US, "%04d-%02d-%02d",
+                c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1,
+                c.get(Calendar.DAY_OF_MONTH));
     }
     static int rid(Context c, String n) {
         return c.getResources().getIdentifier(n, "id", c.getPackageName());
@@ -71,7 +84,7 @@ public class MeyerWidget extends AppWidgetProvider {
                 ctx.getResources().getIdentifier("widget_meyer", "layout", pkg));
         Calendar start = Calendar.getInstance();
         start.set(2026, 11, 23, 0, 0, 0); start.set(Calendar.MILLISECOND, 0);
-        Calendar now = Calendar.getInstance();
+        Calendar now = logicalNow();
         now.set(Calendar.HOUR_OF_DAY, 0); now.set(Calendar.MINUTE, 0);
         now.set(Calendar.SECOND, 0); now.set(Calendar.MILLISECOND, 0);
         long day = TimeUnit.MILLISECONDS.toDays(now.getTimeInMillis() - start.getTimeInMillis()) + 1;
@@ -82,15 +95,22 @@ public class MeyerWidget extends AppWidgetProvider {
         JSONArray arr;
         try { arr = new JSONArray(p.getString("tasks_json", "[]")); }
         catch (Exception e) { arr = new JSONArray(); }
-        int done = 0;
+        String logicalToday = logicalTodayIso();
+        // Payload holds 14 days; count only logical today's slice so the
+        // widget rolls to the new day at 06:00 without opening the app.
+        int done = 0, totalToday = 0;
         for (int i = 0; i < arr.length(); i++) {
             JSONObject t = arr.optJSONObject(i);
-            if (t != null && t.optBoolean("done", false)) done++;
+            if (t == null) continue;
+            String td = t.optString("date", "");
+            if (!td.isEmpty() && !logicalToday.equals(td)) continue;
+            totalToday++;
+            if (t.optBoolean("done", false)) done++;
         }
         v.setTextViewText(rid(ctx, "widget_progress"),
-                arr.length() == 0 ? "0/0" : done + "/" + arr.length() + " خلص");
+                totalToday == 0 ? "0/0" : done + "/" + totalToday + " خلص");
         try { v.setProgressBar(rid(ctx, "widget_progress_bar"), 100,
-                arr.length() == 0 ? 0 : (done * 100 / arr.length()), false); } catch (Exception ignored) {}
+                totalToday == 0 ? 0 : (done * 100 / totalToday), false); } catch (Exception ignored) {}
         v.setOnClickPendingIntent(rid(ctx, "widget_title"), openIntent(ctx, 3000, "daily", "", ""));
         v.setOnClickPendingIntent(rid(ctx, "widget_day"), openIntent(ctx, 3003, "daily", "", ""));
         v.setOnClickPendingIntent(rid(ctx, "widget_progress"), openIntent(ctx, 3004, "daily", "", ""));
@@ -153,7 +173,7 @@ public class MeyerWidget extends AppWidgetProvider {
         super.onReceive(ctx, intent);
         try {
             String action = intent.getAction();
-            if (ACTION_REFRESH.equals(action)) updateAll(ctx);
+            if (ACTION_REFRESH.equals(action)) { updateAll(ctx); scheduleDayRoll(ctx); }
             else if (ACTION_ITEM.equals(action)) {
                 if ("toggle".equals(intent.getStringExtra("kind")))
                     toggleTask(ctx, intent.getIntExtra("index", -1));
@@ -171,6 +191,24 @@ public class MeyerWidget extends AppWidgetProvider {
     }
     @Override public void onUpdate(Context ctx, AppWidgetManager m, int[] ids) {
         for (int id : ids) update(ctx, m, id);
+        scheduleDayRoll(ctx);
     }
-    @Override public void onEnabled(Context ctx) { updateAll(ctx); }
+    /** Wake at next 06:00 so the widget rolls to the new logical day
+     *  itself (updatePeriodMillis alone can lag up to 30 minutes). */
+    static void scheduleDayRoll(Context ctx) {
+        try {
+            Calendar c = Calendar.getInstance();
+            c.set(Calendar.HOUR_OF_DAY, 6); c.set(Calendar.MINUTE, 0);
+            c.set(Calendar.SECOND, 5); c.set(Calendar.MILLISECOND, 0);
+            if (c.getTimeInMillis() <= System.currentTimeMillis())
+                c.add(Calendar.DAY_OF_YEAR, 1);
+            Intent ref = new Intent(ctx, MeyerWidget.class).setAction(ACTION_REFRESH);
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, 3002, ref,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            if (am != null) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,
+                    c.getTimeInMillis(), pi);
+        } catch (Exception ignored) {}
+    }
+    @Override public void onEnabled(Context ctx) { updateAll(ctx); scheduleDayRoll(ctx); }
 }

@@ -10,7 +10,8 @@ public class ReportProvider extends ContentProvider{
  public Cursor query(Uri u,String[] p,String s,String[] a,String o){
   MatrixCursor c=new MatrixCursor(new String[]{"_display_name","_size"});
   File f=fileFor(u);c.addRow(new Object[]{f.getName(),f.length()});return c;}
- public String getType(Uri u){return "text/csv";}
+ public String getType(Uri u){String n=u.getLastPathSegment();
+  return n!=null&&n.toLowerCase().endsWith(".pdf")?"application/pdf":"text/csv";}
  public Uri insert(Uri u,ContentValues v){return null;}
  public int delete(Uri u,String s,String[] a){return 0;}
  public int update(Uri u,ContentValues v,String s,String[] a){return 0;}
