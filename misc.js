@@ -122,7 +122,7 @@ function viewNews(body){
  var cat="الكل";
  var lastSeen=load("misc_news_seen","");
  var newCount=D.news.filter(function(n){return n.date>lastSeen}).length;
- function badge(txt,bg){return "<span style='background:"+bg+";color:#070B0E;border-radius:999px;padding:3px 12px;font-weight:700;font-size:12px'>"+esc(txt)+"</span>"}
+ function badge(txt,bg){return "<span style='background:"+bg+";color:#070B0E;border-radius:999px;padding:3px 12px;font-weight:700;font-size:12px;white-space:nowrap;flex:0 0 auto'>"+esc(txt)+"</span>"}
  function impactBadge(v){return badge(v, v==="إيجابي"?"#9fe8b1":v==="سلبي"?"#f0a8a8":"#2a3644")}
  body.innerHTML="<h2>الأخبار — اللي اتحرك في السوق</h2><p class='dim'>اللي اتحرك في السوق، الأحدث الأول. إيه اللي حصل، وتأثيره على السوق والاستثمار والمعيشة، بالمصدر واللينك. أخبار عالمية مترجمة لما تأثر على مصر.</p>"+
  "<div class='row' id='mn_cats'>"+cats.map(function(c){var n=c==="الكل"?D.news.length:D.news.filter(function(x){return x.category===c}).length;
@@ -132,8 +132,8 @@ function viewNews(body){
   $("#mn_list",body).innerHTML=D.news.filter(function(n){return cat==="الكل"||n.category===cat}).map(function(n){
    var isNew=n.date>lastSeen;
    return "<div class='card'><div class='row' style='align-items:center'>"+(isNew?badge("جديد","#8EB4F0"):"")+
-   "<span class='dim' style='flex:0'>"+esc(n.category)+"</span>"+impactBadge(n.impact||"محايد")+
-   "<span class='dim'>"+esc(n.date)+"</span></div>"+
+   "<span class='dim' style='flex:0 0 auto;white-space:nowrap'>"+esc(n.category)+"</span>"+impactBadge(n.impact||"محايد")+
+   "<span class='dim' style='flex:0 0 auto;white-space:nowrap'>"+esc(n.date)+"</span></div>"+
    "<p class='dim'>· "+esc(n.source)+"</p><h3 style='color:#F2F6FC'>"+esc(n.title)+"</h3>"+
    "<h3>إيه اللي حصل</h3><p>"+esc(n.what)+"</p>"+
    "<h3>يعني إيه بالبلدي</h3><p>"+esc(n.plain)+"</p>"+

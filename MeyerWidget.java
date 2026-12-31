@@ -83,13 +83,13 @@ public class MeyerWidget extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(pkg,
                 ctx.getResources().getIdentifier("widget_meyer", "layout", pkg));
         Calendar start = Calendar.getInstance();
-        start.set(2026, 11, 23, 0, 0, 0); start.set(Calendar.MILLISECOND, 0);
+        start.set(2026, 11, 30, 0, 0, 0); start.set(Calendar.MILLISECOND, 0);
         Calendar now = logicalNow();
         now.set(Calendar.HOUR_OF_DAY, 0); now.set(Calendar.MINUTE, 0);
         now.set(Calendar.SECOND, 0); now.set(Calendar.MILLISECOND, 0);
         long day = TimeUnit.MILLISECONDS.toDays(now.getTimeInMillis() - start.getTimeInMillis()) + 1;
         v.setTextViewText(rid(ctx, "widget_day"),
-                day < 1 ? "مهام النهاردة · الرود ماب تبدأ 23 ديسمبر 2026"
+                day < 1 ? "مهام النهاردة · الرود ماب تبدأ 30 ديسمبر 2026"
                         : "مهام النهاردة · يوم " + day + " من 742" + (day <= 28 ? " · تدريبات عملية" : ""));
         SharedPreferences p = ctx.getSharedPreferences("meyer_widget", Context.MODE_PRIVATE);
         JSONArray arr;
@@ -173,7 +173,8 @@ public class MeyerWidget extends AppWidgetProvider {
         super.onReceive(ctx, intent);
         try {
             String action = intent.getAction();
-            if (ACTION_REFRESH.equals(action)) { updateAll(ctx); scheduleDayRoll(ctx); }
+            if (ACTION_REFRESH.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
+                    || Intent.ACTION_BOOT_COMPLETED.equals(action)) { updateAll(ctx); scheduleDayRoll(ctx); }
             else if (ACTION_ITEM.equals(action)) {
                 if ("toggle".equals(intent.getStringExtra("kind")))
                     toggleTask(ctx, intent.getIntExtra("index", -1));

@@ -189,6 +189,15 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override protected void onResume(){
+        super.onResume();
+        // Force widget refresh on every app open/foreground: regenerate
+        // today's payload (not only when the daily page is drawn).
+        try{ MeyerWidget.updateAll(this); MeyerWidget.scheduleDayRoll(this);
+            if(webView!=null) webView.evaluateJavascript(
+                "window.applyWidgetPending&&applyWidgetPending();window.pushWidget&&pushWidget()",null);
+        }catch(Exception ignored){}
+    }
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent); setIntent(intent);
         String section=intent!=null?intent.getStringExtra("section"):null;

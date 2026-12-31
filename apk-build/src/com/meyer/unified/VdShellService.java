@@ -20,6 +20,17 @@ public class VdShellService extends IVdService.Stub {
     private ImageReader reader;
     private HandlerThread handlerThread;
     private Handler handler;
+    private volatile boolean keepAwakeOn=false;
+    private volatile boolean alwaysUnlocked=false;
+    private volatile int vdDisplayId=-1;
+    private volatile String wakeMethod="none";
+    private volatile String lastPulse="لسه ما حصلش";
+    private Object vdWakeLock=null;
+    private final Runnable pulseLoop=new Runnable(){public void run(){
+        if(!keepAwakeOn)return;
+        pulseInternal();
+        Handler h=handler; if(h!=null)h.postDelayed(this,4000);
+    }};
 
     private synchronized Handler ensureHandler() {
         if (handlerThread == null || !handlerThread.isAlive()) {
@@ -102,17 +113,20 @@ public class VdShellService extends IVdService.Stub {
                         | (Build.VERSION.SDK_INT >= 33 ? 4096 : 0);
                 try {
                     vd = dm.createVirtualDisplay("meyer-sender-vd", width, height, dpi, surface, mid);
-                    return "displayId=" + vd.getDisplay().getDisplayId() + " flags=" + mid
+                    vdDisplayId = vd.getDisplay().getDisplayId(); alwaysUnlocked = (mid & 4096) != 0;
+                    return "displayId=" + vdDisplayId + " flags=" + mid
                          + " alwaysUnlocked=" + ((mid & 4096) != 0)
                          + " (fallback flags, first: " + first + ")";
                 } catch (Exception second) {
                     int basic = 1 | 8 | 64 | 128 | 256 | 1024 | 2048;
                     vd = dm.createVirtualDisplay("meyer-sender-vd", width, height, dpi, surface, basic);
-                    return "displayId=" + vd.getDisplay().getDisplayId() + " flags=" + basic
+                    vdDisplayId = vd.getDisplay().getDisplayId(); alwaysUnlocked = false;
+                    return "displayId=" + vdDisplayId + " flags=" + basic
                          + " alwaysUnlocked=false (basic fallback, first: " + first + ")";
                 }
             }
-            return "displayId=" + vd.getDisplay().getDisplayId() + " uid=" + android.os.Process.myUid()
+            vdDisplayId = vd.getDisplay().getDisplayId(); alwaysUnlocked = (flags & 4096) != 0;
+            return "displayId=" + vdDisplayId + " uid=" + android.os.Process.myUid()
                  + " sdk=" + Build.VERSION.SDK_INT + " flags=" + flags
                  + " alwaysUnlocked=" + ((flags & 4096) != 0);
         } catch (Exception ex) { return "createDisplay error: " + ex; }
@@ -185,10 +199,106 @@ public class VdShellService extends IVdService.Stub {
     }
 
     private String releaseDisplayInternal() {
+        keepAwakeOn=false; alwaysUnlocked=false; vdDisplayId=-1;
+        releaseVdWakeLock();
         try { if (vd != null) { vd.release(); vd = null; } } catch (Exception ignored) {}
         try { if (reader != null) { reader.close(); reader = null; } } catch (Exception ignored) {}
         return "released";
     }
 
+    // ---- per-display keep-awake (locked sending) -------------------------
+    // ALWAYS_UNLOCKED removes the keyguard from this display but does NOT
+    // keep its power group awake: pressing power can still put the VD to
+    // sleep, WhatsApp stops rendering, accessibility windows vanish or
+    // report isVisibleToUser=false, and no send press/verify happens.
+    // While a batch runs we therefore hold this display awake -- ONLY
+    // this display, and only when it was created OWN_DISPLAY_GROUP +
+    // ALWAYS_UNLOCKED, so the physical panel is never woken.
+    @Override public String setKeepAwake(boolean on) {
+        if (on && (vd == null || vdDisplayId <= 0 || !alwaysUnlocked)) {
+            keepAwakeOn = false;
+            return "keepAwake=off reason=" + (vd == null ? "no-display" : "not-always-unlocked")
+                 + " displayId=" + vdDisplayId;
+        }
+        boolean was = keepAwakeOn;
+        keepAwakeOn = on;
+        Handler h = ensureHandler();
+        if (on && !was) { h.removeCallbacks(pulseLoop); h.post(pulseLoop); }
+        if (!on) { h.removeCallbacks(pulseLoop); releaseVdWakeLock(); }
+        return "keepAwake=" + (on ? "on" : "off") + " displayId=" + vdDisplayId
+             + " method=" + wakeMethod + " last=" + lastPulse;
+    }
+    @Override public String pulse() { return pulseInternal(); }
+    private synchronized String pulseInternal() {
+        if (vd == null || vdDisplayId <= 0 || !alwaysUnlocked) {
+            lastPulse = "no-vd"; return "pulse=skip displayId=" + vdDisplayId;
+        }
+        StringBuilder tried = new StringBuilder();
+        // 1) Per-display wake lock via hidden WakeLock.acquire(timeout, displayId)
+        if (tryVdWakeLock(tried)) { wakeMethod = "vd-wakelock"; }
+        // 2) IPowerManager.userActivity(displayId, ...) pulse
+        else if (tryUserActivity(tried)) { wakeMethod = "userActivity"; }
+        // 3) Targeted WAKEUP key injection on the VD only (never main screen)
+        else {
+            String r = exec("input -d " + vdDisplayId + " keyevent 224");
+            tried.append("input224:").append(r.startsWith("exit=0") ? "ok" : r).append(' ');
+            wakeMethod = r.startsWith("exit=0") ? "input-wakeup-vd" : "none";
+        }
+        lastPulse = wakeMethod + " @" + System.currentTimeMillis() + " " + tried.toString().trim();
+        return "pulse=" + wakeMethod + " displayId=" + vdDisplayId + " " + tried.toString().trim();
+    }
+    private boolean tryVdWakeLock(StringBuilder tried) {
+        try {
+            if (vdWakeLock == null) {
+                android.os.PowerManager pm = (android.os.PowerManager)
+                    new ShellContext(base).getSystemService(Context.POWER_SERVICE);
+                if (pm == null) { tried.append("wl:no-pm "); return false; }
+                vdWakeLock = pm.newWakeLock(
+                    android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "MeyerLife:VdDisplay");
+                vdWakeLock.getClass().getMethod("setReferenceCounted", boolean.class)
+                    .invoke(vdWakeLock, false);
+            }
+            java.lang.reflect.Method acq = vdWakeLock.getClass()
+                .getMethod("acquire", long.class, int.class);
+            acq.invoke(vdWakeLock, 30000L, vdDisplayId);
+            tried.append("wl:ok ");
+            return true;
+        } catch (Exception e) { tried.append("wl:").append(e.getClass().getSimpleName()).append(' '); return false; }
+    }
+    private void releaseVdWakeLock() {
+        try {
+            if (vdWakeLock != null) {
+                Object held = vdWakeLock.getClass().getMethod("isHeld").invoke(vdWakeLock);
+                if (Boolean.TRUE.equals(held))
+                    vdWakeLock.getClass().getMethod("release").invoke(vdWakeLock);
+            }
+        } catch (Exception ignored) {}
+    }
+    private boolean tryUserActivity(StringBuilder tried) {
+        try {
+            Class<?> sm = Class.forName("android.os.ServiceManager");
+            Object binder = sm.getMethod("getService", String.class).invoke(null, "power");
+            if (binder == null) { tried.append("ua:no-binder "); return false; }
+            Class<?> stub = Class.forName("android.os.IPowerManager$Stub");
+            Object pm = stub.getMethod("asInterface", android.os.IBinder.class).invoke(null, binder);
+            long now = SystemClock.uptimeMillis();
+            // userActivity(displayId, eventTime, eventType=OTHER(0), flags=0);
+            // fall back to the older (eventTime,eventType,flags,displayId) order
+            try {
+                pm.getClass().getMethod("userActivity", int.class, long.class, int.class, int.class)
+                    .invoke(pm, vdDisplayId, now, 0, 0);
+            } catch (NoSuchMethodException e) {
+                pm.getClass().getMethod("userActivity", long.class, int.class, int.class, int.class)
+                    .invoke(pm, now, 0, 0, vdDisplayId);
+            }
+            tried.append("ua:ok ");
+            return true;
+        } catch (Exception e) {
+            Throwable c = e instanceof java.lang.reflect.InvocationTargetException
+                ? ((java.lang.reflect.InvocationTargetException) e).getCause() : e;
+            tried.append("ua:").append(c == null ? "?" : c.getClass().getSimpleName()).append(' ');
+            return false;
+        }
+    }
     @Override public void destroy() { releaseDisplay(); System.exit(0); }
 }

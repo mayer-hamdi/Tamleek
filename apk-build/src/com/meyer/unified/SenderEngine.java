@@ -24,6 +24,17 @@ public class SenderEngine {
  // Background VD created with ALWAYS_UNLOCKED: sending may continue locked.
  static boolean canSendWhileLocked(Context c){
   return SenderVd.active(c)&&p(c).getBoolean("vd_always_unlocked",false);}
+ // WhatsApp open on the MAIN display (user typing there): the batch must
+ // fully pause -- no VD chat launches, no reopen, no accessibility press --
+ // or every launch churns the same WhatsApp process and drops the user's
+ // keyboard. The timestamp is refreshed by SenderAccessibility scans for
+ // as long as WhatsApp stays in front, so a 4.5s window only expires after
+ // the user actually leaves WhatsApp. A locked phone is NOT "WhatsApp in
+ // front of the user": the WA window can stay focused under the keyguard
+ // and refreshing the timestamp there paused locked sending forever.
+ static boolean mainWaForeground(Context c){
+  return !deviceLocked(c)
+   &&System.currentTimeMillis()-p(c).getLong("main_wa_at",0)<4500;}
  static boolean batteryUnrestricted(Context c){
   try{android.os.PowerManager pm=(android.os.PowerManager)
     c.getSystemService(Context.POWER_SERVICE);
@@ -180,6 +191,7 @@ public class SenderEngine {
    o.put("keepAwake",keepAwake(c));o.put("screenAwake",BubbleService.awakeHeld());
    o.put("cpuAwake",BubbleService.cpuHeld());o.put("deviceLocked",deviceLocked(c));
    o.put("canSendWhileLocked",canSendWhileLocked(c));
+   o.put("diag",p(c).getString("diag","لسه مفيش فحص"));
    o.put("batteryUnrestricted",batteryUnrestricted(c));
    JSONObject vd=SenderVd.state(c);
    java.util.Iterator<String> vk=vd.keys();while(vk.hasNext()){String k=vk.next();o.put(k,vd.opt(k));}
@@ -211,6 +223,7 @@ public class SenderEngine {
    setPhase(c,"preparing","بيجهّز الشاشة الافتراضية للإرسال في الخلفية…");
    SenderVd.ensure(c,new Runnable(){public void run(){
      if(!running(c))return;
+     SenderVd.setKeepAwake(c,true);
      setPhase(c,"sending",canSendWhileLocked(c)
        ?"بيبعت في الخلفية — اقفل الموبايل بزر الباور عادي والإرسال هيكمل"
        :"بيبعت في الخلفية — شاشتك حرة تستخدم الموبايل");
@@ -225,7 +238,10 @@ public class SenderEngine {
   return running(c)?"بدأ الإرسال — بيبعت دلوقتي":"ما بدأش: "+p(c).getString("last","");
  }
  static void stop(Context c,String why){
-  SenderVd.release(c);
+  // Suspend, don't tear the VD down: release() cleared the
+  // always-unlocked capability and raced the next start, which then
+  // paused as "cannot send while locked" or lost the display mid-batch.
+  SenderVd.suspend(c);
   p(c).edit().putBoolean("running",false).putInt("gen",p(c).getInt("gen",0)+1)
    .putString("phase","stopped").putString("last",why==null?"واقف":why).apply();
   BubbleService.update(c);
@@ -261,11 +277,11 @@ public class SenderEngine {
   // chat on the virtual display competes in the same WhatsApp process
   // and makes opening/using WhatsApp lag badly. Pause between leads
   // (current lead already finished) and resume by itself once they leave.
-  if(SenderVd.active(c)&&System.currentTimeMillis()-p(c).getLong("main_wa_at",0)<3000){
-   setPhase(c,"paused_whatsapp","واقف مؤقتًا عشان واتساب مفتوح قدامك — هيكمل لوحده لما تخرج منه، مفيش ليد هيتخطى");
+  if(SenderVd.active(c)&&mainWaForeground(c)){
+   setPhase(c,"paused_whatsapp","واقف مؤقتًا عشان واتساب مفتوح قدامك — اكتب براحتك، هيكمل لوحده أول ما تخرج منه، مفيش ليد هيتخطى");
    if(!lockWaitScheduled){lockWaitScheduled=true;
     new Handler(Looper.getMainLooper()).postDelayed(new Runnable(){public void run(){
-     lockWaitScheduled=false;if(running(c))next(c);}},2000);}
+     lockWaitScheduled=false;if(running(c))next(c);}},1500);}
    return null;}
   JSONArray q=queue(c);int idx=p(c).getInt("idx",0);
   if(idx>=q.length()){String m="الطابور خلص — اتبعت "+p(c).getInt("batch_sent",0)+" في الدفعة دي";stop(c,m);return m;}
@@ -285,16 +301,39 @@ public class SenderEngine {
     new Handler(Looper.getMainLooper()).postDelayed(new Runnable(){public void run(){next(c);}},300);
     return null;}
    lead.put("number",num);
+   // Re-check duplicate protection at open time, not only when the queue
+   // was prepared: a queue can outlive the batch that sent this number
+   // (stopped, resumed next day, goPrev), and reopening it with the text
+   // plants a duplicate Draft under a message already sent.
+   Set<String> sentBefore=p(c).getStringSet("sent_before",new HashSet<String>());
+   Set<String> blockedNow=p(c).getStringSet("blocked",new HashSet<String>());
+   if(sentBefore.contains(num)||blockedNow.contains(num)){
+    addReport(c,lead,"اتبعت قبل كده","اتخطى عند الفتح — الرقم في سجل المبعوت/المحظور");
+    p(c).edit().putInt("idx",idx+1)
+     .putInt("batch_skipped",p(c).getInt("batch_skipped",0)+1).apply();
+    setPhase(c,"skipped",lead.optString("name",num)+" اتبعتله قبل كده — اتخطى من غير ما نفتح الشات، اللي بعده…");
+    new Handler(Looper.getMainLooper()).postDelayed(new Runnable(){public void run(){next(c);}},300);
+    return null;}
+   // Restarting after a Draft stop on this same lead: the composer may
+   // already hold our text. Reopen payload-free and inspect/press the
+   // existing draft; re-injecting the text is what created the duplicate
+   // draft under an already-sent message.
+   boolean resumeDraft=num.equals(p(c).getString("current",""))
+    &&(p(c).getBoolean("draft_seen",false)||p(c).getInt("send_attempts",0)>0)
+    &&!p(c).getBoolean("clicked",false);
    final int gen=p(c).getInt("gen",0)+1;
    p(c).edit().putInt("gen",gen).putString("current",num).putString("current_lead",lead.toString())
     .putLong("opened_at",System.currentTimeMillis()).putBoolean("clicked",false)
-    .putInt("send_attempts",0).putLong("send_attempt_at",0).putBoolean("draft_seen",false)
-    .putBoolean("chat_seen",false).putInt("watchdog_retries",0).putInt("identity_gen",-1).remove("launched_at")
+    .putInt("send_attempts",0).putLong("send_attempt_at",0).putBoolean("draft_seen",resumeDraft)
+    .putBoolean("chat_seen",resumeDraft).putInt("watchdog_retries",0).putInt("identity_gen",-1).remove("launched_at")
     .putString("phase","opening")
     .putString("last","بيفتح شات "+lead.optString("name",num)+" ("+(idx+1)+"/"+q.length()+")").apply();
    BubbleService.show(c);BubbleService.update(c);
-   SenderImages.openChatAuto(c,num,p(c).getString("message",""));
-   setPhase(c,"waiting_send","فاتح شات "+lead.optString("name",num)+" — مستني يدوس إرسال…");
+   if(resumeDraft)SenderImages.reopenChatAuto(c,num);
+   else SenderImages.openChatAuto(c,num,p(c).getString("message",""));
+   setPhase(c,"waiting_send",resumeDraft
+     ?"بيكمل عند "+lead.optString("name",num)+" — بيفتح الشات من غير ما يزرع الرسالة تاني وبيتأكد من الـDraft…"
+     :"فاتح شات "+lead.optString("name",num)+" — مستني يدوس إرسال…");
    new Handler(Looper.getMainLooper()).postDelayed(new Runnable(){public void run(){
     watchdog(c,gen,lead,num);}},SenderImages.openTimeoutMs(c));
    return null;
@@ -311,6 +350,28 @@ public class SenderEngine {
    new Handler(Looper.getMainLooper()).postDelayed(new Runnable(){public void run(){
     watchdog(c,gen,lead,num);}},15000);
    return;}
+  if(SenderVd.active(c)&&mainWaForeground(c)){
+   // User is typing in WhatsApp: reopening the VD chat now drops their
+   // keyboard. Wait without consuming a retry; scans keep verifying.
+   setPhase(c,"paused_whatsapp","واقف مؤقتًا عشان واتساب مفتوح قدامك — هيكمل لوحده أول ما تخرج منه، مفيش ليد هيتخطى");
+   new Handler(Looper.getMainLooper()).postDelayed(new Runnable(){public void run(){
+    watchdog(c,gen,lead,num);}},3000);
+   return;}
+  if(deviceLocked(c)&&SenderVd.active(c)){
+   // Locked: accessibility verification can go quiet under the keyguard
+   // even on the always-unlocked VD. Give this lead a grace window
+   // instead of burning watchdog retries and stopping the whole batch;
+   // scans still press/verify meanwhile, and unlocking ends the wait.
+   long since=p(c).getInt("locked_wait_gen",-1)==gen?p(c).getLong("locked_wait_at",0):0;
+   if(since==0){since=System.currentTimeMillis();
+    p(c).edit().putInt("locked_wait_gen",gen).putLong("locked_wait_at",since).apply();}
+   long waited=(System.currentTimeMillis()-since)/1000;
+   if(waited<45){
+    SenderVd.pulse(c);
+    setPhase(c,"paused_locked","الموبايل مقفول — مستني تأكيد الرسالة الحالية (مهلة قفل 45 ثانية، عدّى "+waited+" ثانية) ومش هيوقف الدفعة قبلها، هيكمل لوحده");
+    new Handler(Looper.getMainLooper()).postDelayed(new Runnable(){public void run(){
+     watchdog(c,gen,lead,num);}},15000);
+    return;}}
   int retries=p(c).getInt("watchdog_retries",0);
   boolean draftSeen=p(c).getBoolean("draft_seen",false);
   int attempts=p(c).getInt("send_attempts",0);
@@ -382,6 +443,30 @@ public class SenderEngine {
    SenderVd.pressBack(c);}},500);
   int delay=p(c).getInt("delay",8)*1000;
   new Handler(Looper.getMainLooper()).postDelayed(new Runnable(){public void run(){next(c);}},Math.max(2500,delay));
+ }
+ // The exact message is already a bubble in this chat and the composer
+ // holds a duplicate draft of it (sent in an earlier batch / by hand, so
+ // sent_before never learned it). Never press send: record it as sent
+ // before, advance, and let the accessibility layer clear the draft.
+ static void onAlreadySent(final Context c,boolean countAsSent,boolean draftCleared){
+  if(!running(c)||p(c).getBoolean("clicked",false))return;
+  JSONObject lead=currentLead(c);String num=p(c).getString("current","");
+  Set<String> sent=new HashSet<>(p(c).getStringSet("sent_before",new HashSet<String>()));
+  sent.add(num);
+  SharedPreferences.Editor e=p(c).edit().putBoolean("clicked",true)
+   .putStringSet("sent_before",sent).putInt("idx",p(c).getInt("idx",0)+1);
+  if(countAsSent)e.putString("day",today()).putInt("day_count",sentToday(c)+1)
+   .putInt("batch_sent",p(c).getInt("batch_sent",0)+1);
+  else e.putInt("batch_skipped",p(c).getInt("batch_skipped",0)+1);
+  e.apply();
+  addReport(c,lead,"اتبعت قبل كده",draftCleared
+    ?"الرسالة موجودة في الشات أصلًا — اتشالت المسودة المكررة وما اتبعتتش تاني"
+    :"الرسالة موجودة في الشات أصلًا — ما اتبعتتش تاني، امسح المسودة من الشات يدوي");
+  String nm=lead!=null?lead.optString("name",num):num;
+  setPhase(c,"skipped",nm+" اتبعتله الرسالة دي قبل كده — ما بعتينهاش تاني"
+   +(draftCleared?" وشيلنا المسودة المكررة":"، امسح المسودة من الشات")+"، اللي بعده…");
+  int delay=countAsSent?Math.max(2500,p(c).getInt("delay",8)*1000):900;
+  new Handler(Looper.getMainLooper()).postDelayed(new Runnable(){public void run(){next(c);}},delay);
  }
  static void onNoWhatsApp(final Context c){
   if(!running(c)||p(c).getBoolean("clicked",false))return;

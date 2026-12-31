@@ -74,7 +74,7 @@
 
   /* ---------------- Khalwa ---------------- */
   function spiritTabs(cur){
-    return '<div class="chips">'+[["study","دراسة"],["khalwa","خلوة"],["recovery","تعافي"]].map(function(t){
+    return '<div class="chips">'+[["study","دراسة"],["khalwa","خلوة"],["recovery","تعافي"],["adhd","جلسة ADHD"]].map(function(t){
       return '<button type="button" class="chip'+(t[0]===cur?' on':'')+'" data-spirit="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>';
   }
   function wireSpirit(ctx,el){
@@ -92,11 +92,36 @@
       st={idx:idx,lastDone:"",pending:false,notes:{},extra:[],playlists:[]}; save(key,st);
     }
     st.notes=st.notes||{}; st.extra=st.extra||[]; st.playlists=st.playlists||[];
-    if(st.pending && st.lastDone && st.lastDone<iso){st.idx++;st.pending=false;save(key,st);}
+    var book=ls("mc_study_book",{});
+    var slotToday = kind==="recovery" ? (new Date(iso+"T12:00:00").getDay()===6 || iso==="2026-12-30")
+      : ([1,4].includes(new Date(iso+"T12:00:00").getDay()) || (book.finished && book.finishedDate && book.finishedDate<iso));
+    if(st.pending && st.lastDone && st.lastDone<iso && slotToday){st.idx++;st.pending=false;save(key,st);}
     var eps=base.episodes.concat(st.extra);
     var ep=eps[st.idx], doneToday=!!(st.pending&&st.lastDone===iso);
-    var title=kind==="study"?"دراسة — نظرة عامة على الكتاب المقدس":"تعافي — حلقات د. عماد رشاد";
-    el.innerHTML=spiritTabs(kind)+"<h2>"+title+'</h2><p class="dim">حلقة واحدة بس هي اللي عليها الدور. اللي بعدها تظهر بكرة بعد ما تخلص دي، ولو ما خلصتهاش تفضل هي هي.</p>'+
+    var title=kind==="study"?"دراسة — كتاب المسيح، من هو؟ + نظرة عامة على الكتاب المقدس":"تعافي — حلقات د. عماد رشاد";
+    var bookCard="";
+    if(kind==="study"){
+      var bDone=book.dailyDone===iso;
+      bookCard='<div class="card"><span class="badge">الكتاب اللي شغال عليه كل يوم</span>'+
+      '<h3 style="font-size:17px;line-height:1.7">المسيح، من هو؟ — طبيعة شخصه وعمله الكفاري</h3>'+
+      '<p class="dim">د. القس أشرف عزمي · الكتاب 509 صفحة: صفحة واحدة كل يوم + موضوع الصفحة. لو الموضوع بيخلص في أول الصفحة اللي بعدها كمّله. نظرة عامة ماشية جنبه حلقتين في الأسبوع (الاثنين والخميس)، وبعد ما تخلص الكتاب هتبقى كل يوم.</p>'+
+      (function(){var log=(ls("ml_rollover",{}).log||{})["study-book"]||[];var doneN=log.filter(function(d){return d<iso}).length;var pg=Math.min(509,doneN+1);book._pg=pg;
+        return '<p><b>صفحة النهاردة: '+pg+' من 509</b> <span class="dim">· خلصت '+doneN+' · فاضل '+(509-doneN)+' صفحة · على صفحة في اليوم تخلص في حوالي '+Math.ceil((509-doneN)/30)+' شهر</span></p>'+
+        '<label><b>موضوع صفحة '+pg+' إيه؟</b></label><input id="mc-book-topic" placeholder="عنوان/موضوع الصفحة" value="'+esc((book.topics||{})[pg]||"")+'">';})()+
+      (book.finished?'<p><b>خلصت الكتاب ✓</b> <span class="dim">('+esc(book.finishedDate||"")+')</span></p>'
+        :'<label><b>وصلت لصفحة كام؟</b></label><input id="mc-book-page" inputmode="numeric" placeholder="رقم الصفحة" value="'+esc(book.page||"")+'">')+
+      '<label><b>أنا اتعلمت إيه من الكتاب؟</b></label><textarea id="mc-book-note" rows="4" placeholder="اكتب اللي اتعلمته…">'+esc(book.note||"")+'</textarea>'+
+      '<p class="dim">بيتحفظ على الجهاز وأنت بتكتب.</p><div class="row">'+
+      (book.finished?'<button type="button" class="btn ghost" id="mc-book-unfinish">لسه ما خلصتش الكتاب — إلغاء</button>'
+        :'<button type="button" class="btn'+(bDone?' ghost':'')+'" id="mc-book-done">'+(bDone?'✓ خلصت جزء النهاردة — دوس للإلغاء':'خلصت جزء النهاردة')+'</button>'+
+         '<button type="button" class="btn ghost" id="mc-book-finish">خلصت الكتاب كله ✓</button>')+
+      '</div></div>';
+    }
+    var schedNote=kind==="study"
+      ? (book.finished?"حلقة واحدة بس هي اللي عليها الدور، كل يوم دلوقتي بعد ما خلصت الكتاب. لو ما خلصتهاش تفضل هي هي بكرة."
+                      :"نظرة عامة: حلقتين في الأسبوع، الاثنين والخميس، جنب الكتاب. حلقة واحدة بس هي اللي عليها الدور، ولو فاتتك تفضل هي هي في الميعاد اللي بعده.")
+      :"حلقة واحدة بس هي اللي عليها الدور، كل يوم سبت بس (والنهاردة 30 ديسمبر حلقة استثنائية عشان عايز تتفرج النهاردة). لو فاتتك تفضل هي هي السبت اللي بعده.";
+    el.innerHTML=spiritTabs(kind)+"<h2>"+title+'</h2>'+bookCard+'<p class="dim">'+schedNote+'</p>'+
       (ep?'<div class="card"><span class="badge">الحلقة '+(st.idx+1)+' من '+eps.length+'</span>'+
         '<h3 style="font-size:17px;line-height:1.7">'+esc(ep.title)+'</h3>'+
         (ep.duration?'<p class="dim">المدة: '+esc(ep.duration)+'</p>':'')+
@@ -104,7 +129,7 @@
         '<label><b>أنا اتعلمت إيه؟</b></label><textarea id="mc-ep-note" rows="5" placeholder="اكتب اللي اتعلمته من الحلقة…">'+esc(st.notes[st.idx]||"")+'</textarea>'+
         '<p class="dim">بيتحفظ على الجهاز وأنت بتكتب.</p>'+
         '<div class="row"><button type="button" class="btn'+(doneToday?' ghost':'')+'" id="mc-ep-done">'+(doneToday?'✓ خلصت حلقة النهاردة — دوس للإلغاء':'خلصت الحلقة')+'</button></div>'+
-        (doneToday?'<p class="dim">تمام. الحلقة اللي بعدها هتظهر بكرة.</p>':'')+'</div>'
+        (doneToday?'<p class="dim">تمام. الحلقة اللي بعدها هتظهر في ميعادها اللي جاي.</p>':'')+'</div>'
       :'<div class="card"><h3>خلصت كل الحلقات الحالية ✓</h3><p class="dim">ضيف بلاي ليست أو حلقات جديدة تحت وهتكمل من هنا.</p></div>')+
       '<details><summary>ضيف بلاي ليست أو حلقة بعد كده</summary><div class="card">'+
       '<input id="mc-pl-title" placeholder="اسم البلاي ليست"><input id="mc-pl-url" placeholder="لينك البلاي ليست على يوتيوب"><button type="button" class="btn ghost" id="mc-pl-add">احفظ البلاي ليست</button>'+
@@ -112,6 +137,24 @@
       '<hr style="border-color:rgba(142,180,240,.2)"><input id="mc-ep-title" placeholder="عنوان حلقة جديدة"><input id="mc-ep-url" placeholder="لينك الحلقة على يوتيوب"><button type="button" class="btn ghost" id="mc-ep-add">ضيف الحلقة لآخر الدور</button>'+
       '<p class="dim">البلاي ليست بتتحفظ هنا، والحلقات اللي تضيفها بتكمل بعد الحالية بالترتيب.</p></div></details>';
     wireSpirit(ctx,el);
+    if(kind==="study"){
+      var bNote=el.querySelector("#mc-book-note"), bPage=el.querySelector("#mc-book-page"), bTopic=el.querySelector("#mc-book-topic");
+      if(bTopic)bTopic.addEventListener("input",function(){book.topics=book.topics||{};book.topics[book._pg]=bTopic.value;save("mc_study_book",book);});
+      if(bNote)bNote.addEventListener("input",function(){book.note=bNote.value;save("mc_study_book",book);});
+      if(bPage)bPage.addEventListener("input",function(){book.page=bPage.value;save("mc_study_book",book);});
+      var bDoneBtn=el.querySelector("#mc-book-done");
+      if(bDoneBtn)bDoneBtn.addEventListener("click",function(){
+        var nowDone=book.dailyDone!==iso; book.dailyDone=nowDone?iso:"";
+        save("mc_study_book",book); ctx.onTick("study-book","__all__",nowDone); renderKhalwa(ctx);});
+      var bFin=el.querySelector("#mc-book-finish");
+      if(bFin)bFin.addEventListener("click",function(){
+        book.finished=true; book.finishedDate=iso; book.dailyDone=iso;
+        save("mc_study_book",book); ctx.onTick("study-book","__all__",true); renderKhalwa(ctx);});
+      var bUn=el.querySelector("#mc-book-unfinish");
+      if(bUn)bUn.addEventListener("click",function(){
+        book.finished=false; book.finishedDate="";
+        save("mc_study_book",book); renderKhalwa(ctx);});
+    }
     var note=el.querySelector("#mc-ep-note");
     if(note)note.addEventListener("input",function(){st.notes[st.idx]=note.value;save(key,st);});
     var doneBtn=el.querySelector("#mc-ep-done");
@@ -128,22 +171,81 @@
       st.extra.push({title:el.querySelector("#mc-ep-title").value.trim()||"حلقة جديدة",url:u}); save(key,st); renderKhalwa(ctx);});
   }
 
+  var ADHD_SESSIONS=[
+   ["فهم ADHD ونظام واحد للمهام","اكتب أكتر 3 حاجات بتضيع منك، واختار مكان واحد بس للمهام."],
+   ["تقويم واحد وقائمة مهام واحدة","انقل كل مواعيدك ومهامك لمكان واحد، وبص عليه الصبح وبالليل."],
+   ["ترتيب الأولويات وتقسيم المهمة الكبيرة","اختار مهمة واحدة كبيرة وقسمها لخطوات صغيرة واضحة."],
+   ["بداية 5 دقايق ضد التأجيل","أي مهمة تقيلة: اشتغل 5 دقايق بس، وبعدها قرر تكمل ولا لأ."],
+   ["تقليل المشتتات: الموبايل والمكان","اقفل الإشعارات وقت الشغل، وحط الموبايل بعيد عن إيدك."],
+   ["ورقة الأفكار المشتتة وارجع للمهمة","أي فكرة تقطعك اكتبها في ورقة وكمل اللي في إيدك."],
+   ["إدارة الوقت والمنبهات","حط منبه لبداية ونهاية كل مهمة، وقدّر وقتها قبل ما تبدأ."],
+   ["الأفكار اللي بتوقفك وتعديلها","اكتب فكرة «أنا دايمًا بفشل» ورد عليها بجملة عملية واقعية."],
+   ["حل المشكلات خطوة خطوة","مشكلة واحدة: عرّفها، اقترح حلول، اختار واحد وجربه أسبوع."],
+   ["الاندفاع: وقف وفكر واتصرف","قبل أي رد سريع: وقف 10 ثواني، فكر في النتيجة، بعدين اتصرف."],
+   ["مراجعة الأسبوع وتثبيت العادات","راجع إيه نفع وإيه لأ، وثبّت عادة واحدة بس للأسبوع اللي جاي."],
+   ["خطة الاستمرار ومنع الانتكاس","اكتب هتعمل إيه لما تقع أسبوع، وازاي ترجع من غير جلد ذات."]];
+  function renderAdhd(ctx){
+    var el=ctx.el, iso=today();
+    var st=ls("mc_adhd",{idx:0,lastDone:"",pending:false,notes:{}});
+    var isSat=new Date(iso+"T12:00:00").getDay()===6;
+    if(st.pending&&st.lastDone&&st.lastDone<iso&&isSat){st.idx++;st.pending=false;save("mc_adhd",st);}
+    var n=st.idx%ADHD_SESSIONS.length, ses=ADHD_SESSIONS[n], doneToday=!!(st.pending&&st.lastDone===iso);
+    el.innerHTML=spiritTabs("adhd")+"<h2>جلسة ADHD الأسبوعية — كل يوم سبت</h2>"+
+      '<p class="dim">جلسة مهارات عملية مرة في الأسبوع (تنظيم وتقليل تشتت)، مش تشخيص ولا بديل عن متخصص. لو فاتتك جلسة تفضل هي هي السبت اللي بعده.</p>'+
+      '<div class="card"><span class="badge">الجلسة '+(n+1)+' من '+ADHD_SESSIONS.length+'</span>'+
+      '<h3 style="font-size:17px;line-height:1.7">'+esc(ses[0])+'</h3><p>'+esc(ses[1])+'</p>'+
+      '<label><b>طبقت إيه الأسبوع ده؟</b></label><textarea id="mc-adhd-note" rows="4" placeholder="اكتب اللي طبقته…">'+esc(st.notes[st.idx]||"")+'</textarea>'+
+      '<p class="dim">بيتحفظ على الجهاز وأنت بتكتب.</p><div class="row">'+
+      '<button type="button" class="btn'+(doneToday?' ghost':'')+'" id="mc-adhd-done">'+(doneToday?'✓ خلصت جلسة النهاردة — دوس للإلغاء':'خلصت الجلسة')+'</button></div>'+
+      (doneToday?'<p class="dim">تمام. الجلسة اللي بعدها السبت اللي جاي.</p>':(isSat?'':'<p class="dim">الجلسة ميعادها السبت، دي معاينة بس.</p>'))+'</div>';
+    wireSpirit(ctx,el);
+    var note=el.querySelector("#mc-adhd-note");
+    if(note)note.addEventListener("input",function(){st.notes[st.idx]=note.value;save("mc_adhd",st);});
+    var btn=el.querySelector("#mc-adhd-done");
+    if(btn)btn.addEventListener("click",function(){
+      if(doneToday){st.pending=false;st.lastDone="";}else{st.pending=true;st.lastDone=iso;}
+      save("mc_adhd",st); ctx.onTick("adhd","__all__",!doneToday); renderAdhd(ctx);});
+  }
   function renderKhalwa(ctx) {
     return ctx.get("khalwa.json").then(function (D) {
       var spirit = ctx.spiritTab || ls("mc_spirit_tab", "khalwa");
+      if (spirit === "adhd") { renderAdhd(ctx); return; }
       if (spirit === "study" || spirit === "recovery") { renderEpisode(ctx, D, spirit); return; }
       var el = ctx.el, iso = today(), di = dayIndex();
-      // Sequential portion: same psalm + Mark chapter every day until the
-      // whole khalwa is finished (rollover), then advance next day.
+      // Sequential portion (user 2026-12-31): Lamentations one chapter a
+      // day first (5 days), then 5 psalms a day in order 1..150. Psalm 119
+      // counts as its 22 sections (8 verses each), each section one of the
+      // day's five, so it spreads over the days around it. The same portion
+      // returns unchanged every day until the whole khalwa is finished
+      // (rollover); the next portion appears only the day after finishing.
       var seq = ls("mc_khalwa_seq", null);
-      if (!seq) { seq = { i: 0, lastDone: "", pending: false }; save("mc_khalwa_seq", seq); }
+      if (!seq || seq.v !== 2) { seq = { i: 0, lastDone: "", pending: false, v: 2 }; save("mc_khalwa_seq", seq); }
       if (seq.pending && seq.lastDone && seq.lastDone < iso) {
         seq.i++; seq.pending = false; save("mc_khalwa_seq", seq);
       }
       var seqKey = "seq" + seq.i;
       var st = ls("mc_khalwa_" + seqKey, null) || ls("mc_khalwa_" + iso, {});
       var line = ls("mc_khalwa_line_" + seqKey, ls("mc_khalwa_line_" + iso, ""));
-      var psalm = D.psalms[seq.i % D.psalms.length], reading = D.readings[seq.i % D.readings.length];
+      var reading = D.readings[seq.i % D.readings.length];
+      function numbered(v, start) { return v.map(function (t, k) { return (start + k) + " " + t; }); }
+      var portion = [], portionTitle = "";
+      if (seq.i < 5 && D.lamentations && D.lamentations[seq.i]) {
+        var lam = D.lamentations[seq.i];
+        portion = [{ ref: "مراثي إرميا " + lam.n, verses: numbered(lam.v, 1) }];
+        portionTitle = "مراثي إرميا — إصحاح " + lam.n + " من 5، وبعدها المزامير 5 كل يوم";
+      } else if (D.psalmsFull) {
+        var units = [];
+        D.psalmsFull.forEach(function (p) {
+          if (p.n !== 119) { units.push({ ref: "مزمور " + p.n, verses: numbered(p.v, 1) }); return; }
+          (p.qa || []).forEach(function (label, j) {
+            units.push({ ref: "مزمور 119 · جزء " + label + " (آيات " + (j * 8 + 1) + "–" + (j * 8 + 8) + ")",
+                         verses: numbered(p.v.slice(j * 8, j * 8 + 8), j * 8 + 1) });
+          });
+        });
+        var base = ((seq.i - 5) * 5) % units.length;
+        for (var u = 0; u < 5; u++) portion.push(units[(base + u) % units.length]);
+        portionTitle = "المزامير الخمسة بالترتيب";
+      }
       var week = Math.floor(di / 7);
       // memorization: same 4 verses stay until all 4 are ticked, even into
       // the next week; the next set starts the week after completion
@@ -165,7 +267,8 @@
         spiritTabs("khalwa") + "<h2>الخلوة</h2><p class=\"dim\">" + esc(D.intro) + "</p>" +
         '<div class="card"><h3>خلوة النهاردة — خطوات تفاعلية بالترتيب</h3>' +
         '<div class="step">' + tickBtn("silence") + '<div style="flex:1"><b>1 · الصمت</b> <span class="badge">دقيقتين</span><div class="clock" id="mc-clock">2:00</div><div class="row"><button class="btn ghost" id="mc-clock-btn" type="button">ابدأ</button></div></div></div>' +
-        '<div class="step">' + tickBtn("psalm") + '<div><b>2 · المزمور</b> <span class="badge">حوالي 5 دقايق</span><p><b>' + esc(psalm.ref) + "</b></p>" + verses(psalm.verses) + "</div></div>" +
+        '<div class="step">' + tickBtn("psalm") + '<div style="flex:1"><b>2 · قراءة الخلوة</b> <span class="badge">' + esc(portionTitle) + "</span>" +
+        portion.map(function (p) { return "<p><b>" + esc(p.ref) + "</b></p>" + verses(p.verses); }).join("") + "</div></div>" +
         '<div class="step">' + tickBtn("reading") + '<div style="flex:1"><b>3 · قراءة النهاردة: ' + esc(reading.ref) + '</b>' +
         verses(reading.verses) + "</div></div>" +
         '<div class="step">' + tickBtn("study") + '<div style="flex:1"><b>4 · أسئلة الدراسة</b> <span class="badge">على قراءة النهاردة</span>' +
@@ -183,8 +286,8 @@
         '<div class="card"><h3>الحفظ — 4 آيات في الأسبوع</h3>' + memPair.map(function (m, i) {
           return '<div class="step"><button type="button" class="tick' + (memDone[i] ? " on" : "") + '" data-mem="' + i + '">' + (memDone[i] ? "✓" : "") + "</button><div><b>" + esc(m.ref) + '</b><p class="verses">' + esc(m.text) + "</p></div></div>";
         }).join("") + "</div>" +
-        '<details><summary>كل المزامير (' + D.psalms.length + ') والقراءات (' + D.readings.length + ")</summary>" +
-        D.psalms.concat(D.readings).map(function (p) { return "<h3>" + esc(p.ref) + "</h3>" + verses(p.verses); }).join("") + "</details>";
+        '<details><summary>القراءات (' + D.readings.length + ")</summary>" +
+        D.readings.map(function (p) { return "<h3>" + esc(p.ref) + "</h3>" + verses(p.verses); }).join("") + "</details>";
       var STEP_IDS = ["silence", "psalm", "reading", "study", "prayer", "line"];
       var wasAll = null;
       function paintProg() {

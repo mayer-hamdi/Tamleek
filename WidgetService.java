@@ -60,10 +60,10 @@ public class WidgetService extends RemoteViewsService {
             try { arr = new JSONArray(p.getString("tasks_json", "[]")); }
             catch (Exception e) { arr = new JSONArray(); }
 
-            // Group by section, preserving first-appearance order of sections
-            // and original order of tasks inside each section.
-            Map<String, List<Row>> groups = new LinkedHashMap<>();
-            String logicalToday = MeyerWidget.logicalTodayIso();
+            // Render in exact payload order (= notebook order): a header
+            // whenever the section changes, never regrouping/reordering.
+            String lastCat = null;
+            Row curHeader = null;
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject t = arr.optJSONObject(i);
                 if (t == null) continue;
@@ -75,7 +75,6 @@ public class WidgetService extends RemoteViewsService {
                 r.task = t;
                 String text = t.optString("text", "");
                 String cat = t.optString("cat", "");
-                // Legacy payloads embedded the section as a "[section] " prefix.
                 if (cat.isEmpty() && text.startsWith("[")) {
                     int close = text.indexOf(']');
                     if (close > 1) {
@@ -86,20 +85,16 @@ public class WidgetService extends RemoteViewsService {
                 if (cat.isEmpty()) cat = "أخرى";
                 r.cat = cat;
                 r.text = text;
-                List<Row> g = groups.get(cat);
-                if (g == null) { g = new ArrayList<>(); groups.put(cat, g); }
-                g.add(r);
-            }
-            for (Map.Entry<String, List<Row>> e : groups.entrySet()) {
-                Row h = new Row();
-                h.header = true;
-                h.name = e.getKey();
-                h.total = e.getValue().size();
-                int d = 0;
-                for (Row r : e.getValue()) if (r.task.optBoolean("done", false)) d++;
-                h.done = d;
-                rows.add(h);
-                rows.addAll(e.getValue());
+                if (!cat.equals(lastCat)) {
+                    curHeader = new Row();
+                    curHeader.header = true;
+                    curHeader.name = cat;
+                    rows.add(curHeader);
+                    lastCat = cat;
+                }
+                curHeader.total++;
+                if (t.optBoolean("done", false)) curHeader.done++;
+                rows.add(r);
             }
         }
 

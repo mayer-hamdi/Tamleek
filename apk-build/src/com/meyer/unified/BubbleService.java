@@ -17,11 +17,12 @@ public class BubbleService extends Service{
   tick.postDelayed(this,15000);}};
  Runnable scanner=new Runnable(){public void run(){
   if(SenderEngine.running(BubbleService.this))SenderAccessibility.scanNow();
-  boolean mainWa=System.currentTimeMillis()
-   -SenderEngine.p(BubbleService.this).getLong("main_wa_at",0)<3000;
+  boolean mainWa=SenderEngine.mainWaForeground(BubbleService.this);
   String ph=SenderEngine.p(BubbleService.this).getString("phase","");
   boolean active="opening".equals(ph)||"waiting_send".equals(ph)||"verifying_send".equals(ph);
-  tick.postDelayed(this,mainWa?2500:(active?750:1800));}};
+  // while the user is in WhatsApp, scan often enough to keep the
+  // main-WA timestamp (and thus the keyboard-safe pause) refreshed
+  tick.postDelayed(this,mainWa?1500:(active?750:1800));}};
  public IBinder onBind(Intent i){return null;}
  static void show(Context c){try{c.startService(new Intent(c,BubbleService.class));}catch(Exception e){}}
  static void hide(Context c){try{c.stopService(new Intent(c,BubbleService.class));}catch(Exception e){}}

@@ -4,6 +4,19 @@ import android.os.Build; import android.os.Handler; import android.os.HandlerThr
 import android.view.accessibility.*; import java.util.*;
 public class SenderAccessibility extends AccessibilityService{
  static boolean connected=false; static SenderAccessibility inst; static long lastScanAt=0,lastNoWaScanAt=0;
+ // On the virtual display only: while the phone is locked the VD power
+ // group can report nodes isVisibleToUser=false even though the chat is
+ // there. Relaxing visibility there is safe because every press still
+ // requires the exact draft text, a non-mic send label and chat identity.
+ static volatile boolean relaxedVisibility=false;
+ static long lastDiagAt=0; static String lastDiag="";
+ static void diag(android.content.Context c,String s){
+  long now=System.currentTimeMillis();
+  if(s.equals(lastDiag)&&now-lastDiagAt<8000)return;
+  lastDiag=s;lastDiagAt=now;
+  SenderEngine.p(c).edit().putString("diag",
+   new java.text.SimpleDateFormat("HH:mm:ss",java.util.Locale.US).format(new java.util.Date(now))
+   +" "+s).apply();}
  static HandlerThread scanThread; static Handler scanHandler; static boolean scanQueued=false; static long lastMainCheckAt=0; static String msgCacheRaw=null,msgCacheNorm="";
  protected void onServiceConnected(){connected=true;inst=this;
   if(scanThread==null||!scanThread.isAlive()){scanThread=new HandlerThread("meyer-sender-scan");scanThread.start();scanHandler=new Handler(scanThread.getLooper());}}
@@ -20,7 +33,7 @@ public class SenderAccessibility extends AccessibilityService{
  }
  static AccessibilityNodeInfo clickableAncestor(AccessibilityNodeInfo n){
   AccessibilityNodeInfo x=n;int i=0;
-  while(x!=null&&i++<6){if(x.isClickable()&&x.isVisibleToUser())return x;x=x.getParent();}
+  while(x!=null&&i++<6){if(x.isClickable()&&(relaxedVisibility||x.isVisibleToUser()))return x;x=x.getParent();}
   return null;
  }
  static boolean clickByText(AccessibilityNodeInfo root,String[] texts){
@@ -47,20 +60,24 @@ public class SenderAccessibility extends AccessibilityService{
  void scan(){queueScan(false);}
  void scan(boolean force){
   long now=System.currentTimeMillis();
-  boolean mainWa=now-SenderEngine.p(this).getLong("main_wa_at",0)<3000;
+  boolean mainWa=SenderEngine.mainWaForeground(this);
   if(!force&&now-lastScanAt<(mainWa?2500:700))return;
   lastScanAt=now;
   if(!SenderEngine.running(this))return;
   String wa=SenderEngine.waPackage(this);
-  if(SenderEngine.p(this).getBoolean("clicked",false))return;
   if(SenderVd.active(this)&&Build.VERSION.SDK_INT>=30){
    // background mode: only the virtual display's WhatsApp window counts,
    // never whatever WhatsApp the user may open on the main screen
    SparseArray<List<AccessibilityWindowInfo>> all=getWindowsOnAllDisplays();
-   // Is the user looking at WhatsApp on the main display right now?
-   // SenderEngine pauses launching the NEXT lead while so (no competing
-   // activity starts / tree walks in the same WhatsApp process = no lag).
-   if(now-lastMainCheckAt>=3000){lastMainCheckAt=now;
+   // Is the user looking at WhatsApp on the main display right now? This
+   // check must run BEFORE the clicked early-return and keep refreshing
+   // while they type in one chat: window-state events stop once the chat
+   // is open, so the old 3s timestamp went stale mid-typing, the pause
+   // expired, and launching the next VD chat dropped their keyboard.
+   // A locked phone does not count (WA window stays focused under the
+   // keyguard and used to pause locked sending forever).
+   if(now-lastMainCheckAt>=1200){lastMainCheckAt=now;
+   if(!SenderEngine.deviceLocked(this))
    for(int di=0;di<all.size();di++){int did=all.keyAt(di);
     if(did==SenderVd.displayId)continue;
     List<AccessibilityWindowInfo> mw=all.get(did);
@@ -70,13 +87,25 @@ public class SenderAccessibility extends AccessibilityService{
       if(mr!=null&&mr.getPackageName()!=null&&wa.equals(mr.getPackageName().toString()))
        SenderEngine.p(this).edit().putLong("main_wa_at",System.currentTimeMillis()).apply();
      }}}}
+   // Hard pause while the user is in WhatsApp: no VD tree walk, no press,
+   // no launch -- nothing that churns their keyboard. The timestamp
+   // refresh above keeps this alive until they leave WhatsApp.
+   if(SenderEngine.mainWaForeground(this))return;
+   if(SenderEngine.p(this).getBoolean("clicked",false))return;
    List<AccessibilityWindowInfo> wins=all.get(SenderVd.displayId);
-   if(wins!=null)for(AccessibilityWindowInfo w:wins){
-    AccessibilityNodeInfo r=w.getRoot();
-    if(r!=null&&handleRoot(r,wa))return;
-   }
+   relaxedVisibility=true;
+   try{
+    if(wins==null||wins.isEmpty())
+     diag(this,"فحص: مفيش نوافذ على الشاشة الافتراضية "+SenderVd.displayId
+       +(SenderEngine.deviceLocked(this)?" والموبايل مقفول":""));
+    else for(AccessibilityWindowInfo w:wins){
+     AccessibilityNodeInfo r=w.getRoot();
+     if(r!=null&&handleRoot(r,wa))return;
+    }
+   }finally{relaxedVisibility=false;}
    return;
   }
+  if(SenderEngine.p(this).getBoolean("clicked",false))return;
   AccessibilityNodeInfo root=getRootInActiveWindow(); if(root==null)return;
   handleRoot(root,wa);
  }
@@ -87,7 +116,8 @@ public class SenderAccessibility extends AccessibilityService{
   // so typing there never triggers a scan of the virtual display.
   if(SenderVd.active(this)&&Build.VERSION.SDK_INT>=30
      &&ev.getDisplayId()!=SenderVd.displayId){
-   SenderEngine.p(this).edit().putLong("main_wa_at",System.currentTimeMillis()).apply();
+   if(!SenderEngine.deviceLocked(this))
+    SenderEngine.p(this).edit().putLong("main_wa_at",System.currentTimeMillis()).apply();
    return;}
   scan();
  }
@@ -113,12 +143,15 @@ public class SenderAccessibility extends AccessibilityService{
  static String nodeText(AccessibilityNodeInfo n){
   CharSequence t=n==null?null:n.getText();return t==null?"":t.toString().trim();}
  static boolean usable(AccessibilityNodeInfo n,Rect rootB){
-  if(n==null||!n.isVisibleToUser()||!n.isEnabled())return false;
+  if(n==null||(!relaxedVisibility&&!n.isVisibleToUser())||!n.isEnabled())return false;
   Rect b=new Rect();n.getBoundsInScreen(b);
-  return b.width()>=24&&b.height()>=24&&b.centerY()>rootB.top+rootB.height()*0.4f;}
+  if(b.width()<24||b.height()<24)return false;
+  // asleep VD can report an empty root rect; don't reject on position then
+  if(rootB.width()<=0||rootB.height()<=0)return relaxedVisibility;
+  return b.centerY()>rootB.top+rootB.height()*0.4f;}
  AccessibilityNodeInfo findEntry(AccessibilityNodeInfo root,String wa,Rect rootB){
   for(AccessibilityNodeInfo n:byIds(root,wa,ENTRY_IDS))
-   if(n.isVisibleToUser())return n;
+   if(relaxedVisibility||n.isVisibleToUser())return n;
   return null;}
  static String norm(String t){return t==null?"":t.replaceAll("\\s+"," ").trim();}
  boolean exactDraft(String draft){
@@ -190,7 +223,9 @@ public class SenderAccessibility extends AccessibilityService{
    String d=SenderEngine.digits(t);
    if(!suffix.isEmpty()&&d.contains(suffix)){
     SenderEngine.p(this).edit().putInt("identity_gen",gen).apply();return true;}
-   if(name.length()>=3&&t.toLowerCase(Locale.US).contains(name)){
+   String tl=t.toLowerCase(Locale.US);
+   // header may show a shorter saved-contact name than the lead record
+   if(name.length()>=3&&(tl.contains(name)||(tl.length()>=4&&name.contains(tl)))){
     SenderEngine.p(this).edit().putInt("identity_gen",gen).apply();return true;}
    if(d.length()>=9)otherPhone=true;}
   if(otherPhone)return false;
@@ -220,16 +255,48 @@ public class SenderAccessibility extends AccessibilityService{
    if(SenderVd.active(this)&&Build.VERSION.SDK_INT>=30)gb.setDisplayId(SenderVd.displayId);
    return dispatchGesture(gb.build(),null,null);
   }catch(Exception ignored){return false;}}
+ // Is our exact message already a bubble in this chat (outside the
+ // composer)? Bounded walk on the scan thread; text nodes only.
+ boolean historyHasMessage(AccessibilityNodeInfo root,AccessibilityNodeInfo entry){
+  String raw=SenderEngine.p(this).getString("message","");
+  if(!raw.equals(msgCacheRaw)){msgCacheRaw=raw;msgCacheNorm=norm(raw);}
+  String msg=msgCacheNorm; if(msg.length()<40)return false;
+  String head=msg.substring(0,Math.min(80,msg.length()));
+  Rect eb=new Rect(); entry.getBoundsInScreen(eb);
+  return historyWalk(root,msg,head,eb,0,new int[]{260});}
+ boolean historyWalk(AccessibilityNodeInfo n,String msg,String head,Rect eb,int depth,int[] budget){
+  if(n==null||depth>14||budget[0]--<=0)return false;
+  Rect b=new Rect(); n.getBoundsInScreen(b);
+  boolean inEntry=b.width()>0&&eb.contains(b.centerX(),b.centerY());
+  if(!inEntry){
+   String t=norm(nodeText(n));
+   if(t.length()>=40&&(t.equals(msg)||t.startsWith(head)
+      ||msg.startsWith(t.substring(0,Math.min(80,t.length())))))return true;}
+  for(int i=0;i<n.getChildCount();i++)
+   if(historyWalk(n.getChild(i),msg,head,eb,depth+1,budget))return true;
+  return false;}
+ boolean clearEntry(AccessibilityNodeInfo entry){
+  try{android.os.Bundle args=new android.os.Bundle();
+   args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"");
+   if(entry.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,args))return true;
+  }catch(Exception ignored){}
+  return isHint(nodeText(entry));}
  boolean handleRoot(AccessibilityNodeInfo root,String wa){
   if(root==null||root.getPackageName()==null
      ||!wa.equals(root.getPackageName().toString()))return false;
   Rect rootB=new Rect();root.getBoundsInScreen(rootB);
-  if(rootB.width()<=0||rootB.height()<=0)return false;
+  if((rootB.width()<=0||rootB.height()<=0)&&!relaxedVisibility)return false;
   AccessibilityNodeInfo entry=findEntry(root,wa,rootB);
   String draft=entry==null?"":nodeText(entry);
   boolean hasDraft=exactDraft(draft);
   boolean images=SenderImages.hasImages(this);
   AccessibilityNodeInfo send=findSend(root,wa,rootB,hasDraft||images);
+  diag(this,"فحص: شاشة "+(relaxedVisibility?SenderVd.displayId:"رئيسية")
+   +" · نوافذ واتساب موجودة · خانة الكتابة "+(entry!=null?"اتلقت":"مش موجودة")
+   +" · زرار الإرسال "+(send!=null?"اتلقى":"مش موجود")
+   +" · المسودة "+(hasDraft?"مطابقة للرسالة":(isHint(draft)?"فاضية":"نص تاني"))
+   +" · محاولات "+SenderEngine.p(this).getInt("send_attempts",0)
+   +(SenderEngine.deviceLocked(this)?" · الموبايل مقفول":""));
   int attempts=SenderEngine.p(this).getInt("send_attempts",0);
   long attemptAt=SenderEngine.p(this).getLong("send_attempt_at",0);
   long now=System.currentTimeMillis();
@@ -239,13 +306,36 @@ public class SenderAccessibility extends AccessibilityService{
    // expected now and must not block verification (v4.37 voice notes).
    SenderEngine.onSendClicked(this);return true;}
   if(send!=null&&(hasDraft||images)){
-   if(attempts>=3)return true; // watchdog reopens payload-free / stops
-   if(attempts>0&&now-attemptAt<1800)return true; // let the press land
    long opened=SenderEngine.p(this).getLong("opened_at",0);
    if(attempts==0&&opened>0&&now-opened<400)return true; // chat transition
    if(!identityOk(root,rootB))return true; // stale/other chat: don't press
+   // Already-sent guard: our exact message is already a bubble in this
+   // (positively identified) chat and the composer holds a duplicate
+   // draft -- sent in an earlier batch or by hand, so sent_before never
+   // learned it. Pressing send would duplicate it. Clear the draft and
+   // advance without sending. Positive identity only, never the
+   // settled-chat fallback, so a stale chat cannot burn a lead.
+   if(hasDraft&&entry!=null
+      &&SenderEngine.p(this).getInt("identity_gen",-1)
+        ==SenderEngine.p(this).getInt("gen",0)
+      &&historyHasMessage(root,entry)){
+    boolean cleared=clearEntry(entry);
+    SenderEngine.onAlreadySent(this,attempts>0,cleared);
+    return true;}
+   if(attempts>=3)return true; // watchdog reopens payload-free / stops
+   if(attempts>0&&now-attemptAt<1800)return true; // let the press land
    if(pressSend(send))SenderEngine.onSendAttempt(this,"click");
    return true;}
+  // Draft was seen earlier, composer now empty, and our message is a
+  // bubble in this positively identified chat: it was sent (by us or by
+  // hand after a stop). Record + advance instead of watchdog-stopping.
+  if(!hasDraft&&attempts==0&&entry!=null&&isHint(draft)
+     &&SenderEngine.p(this).getBoolean("draft_seen",false)
+     &&identityOk(root,rootB)
+     &&SenderEngine.p(this).getInt("identity_gen",-1)
+       ==SenderEngine.p(this).getInt("gen",0)
+     &&historyHasMessage(root,entry)){
+   SenderEngine.onAlreadySent(this,false,true);return true;}
   if(hasDraft||attempts>0)return true; // draft exists: never no-WhatsApp/skip
   // No draft and no press yet: only then look for the no-WhatsApp dialog,
   // with a hard node budget so a long chat list cannot stall the thread.

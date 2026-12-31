@@ -23,6 +23,28 @@ public class SenderVd {
     static boolean listenersRegistered = false;
     static Runnable pendingReady, pendingFail;
     static Context appCtx;
+    static volatile String keepAwakeDiag = "لسه ما اتفعّلش";
+    /** Hold ONLY the virtual display awake while a batch runs (locked
+     *  sending). No-op unless the VD is ALWAYS_UNLOCKED in its own power
+     *  group, so the physical panel is never woken. Async: binder call. */
+    static void setKeepAwake(final Context c, final boolean on) {
+        if (svc == null) { if (on) keepAwakeDiag = "مفيش خدمة Shizuku"; return; }
+        if (on && !SenderEngine.p(c).getBoolean("vd_always_unlocked", false)) {
+            keepAwakeDiag = "الشاشة الافتراضية من غير always-unlocked — مش هنصحّي الشاشة الرئيسية";
+            return;
+        }
+        new Thread(new Runnable() { public void run() {
+            try { keepAwakeDiag = svc.setKeepAwake(on); }
+            catch (Throwable e) { keepAwakeDiag = "غلطة keepAwake: " + e; }
+        }}).start();
+    }
+    static void pulse(final Context c) {
+        if (svc == null || !active(c)) return;
+        new Thread(new Runnable() { public void run() {
+            try { keepAwakeDiag = svc.pulse(); }
+            catch (Throwable e) { keepAwakeDiag = "غلطة pulse: " + e; }
+        }}).start();
+    }
 
     static boolean modeOn(Context c) {
         return SenderEngine.p(c).getBoolean("vd_mode", true);
@@ -55,6 +77,7 @@ public class SenderVd {
             o.put("vdStatus", status);
             o.put("shizukuRunning", shizukuRunning());
             o.put("shizukuPerm", shizukuPerm());
+            o.put("vdKeepAwake", keepAwakeDiag);
         } catch (Exception ignored) {}
         return o;
     }
@@ -123,7 +146,7 @@ public class SenderVd {
             Shizuku.UserServiceArgs args = new Shizuku.UserServiceArgs(
                 new ComponentName(c.getPackageName(), VdShellService.class.getName()))
                 .daemon(false).processNameSuffix("vd").debuggable(true)
-                .version(6).tag("meyer-life-vd");
+                .version(7).tag("meyer-life-vd");
             Shizuku.bindUserService(args, conn);
             status = "بيربط خدمة الشاشة الافتراضية…";
         } catch (Throwable e) {
@@ -236,13 +259,21 @@ public class SenderVd {
         }}).start();
     }
 
+    /** Batch stopped: keep the display + its always-unlocked capability
+     *  ready for the next start. Tearing it down here cleared the
+     *  capability flag and raced a quick restart into "cannot send while
+     *  locked" / a display dying mid-batch. */
+    static void suspend(final Context c) {
+        setKeepAwake(c, false);
+        SenderEngine.p(c).edit().putBoolean("vd_active", false).apply();
+    }
+
     static void release(final Context c) {
-        SenderEngine.p(c).edit().putBoolean("vd_active", false)
-            .putBoolean("vd_always_unlocked", false).apply();
-        if (svc == null) { displayId = -1; return; }
+        SenderEngine.p(c).edit().putBoolean("vd_active", false).apply();
+        displayId = -1;
+        if (svc == null) { return; }
         new Thread(new Runnable() { public void run() {
             try { svc.releaseDisplay(); } catch (Throwable ignored) {}
-            displayId = -1;
         }}).start();
     }
 }
